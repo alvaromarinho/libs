@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <title>Prova do ui-core</title>
+    <link rel="stylesheet" href="/node_modules/bootstrap/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="/projects/ui-core/ui-core.css">
+    <link rel="stylesheet" href="/projects/ui-bootstrap/ui-bootstrap.css">
+    <style>
+        .layout {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .longo {
+            block-size: 300vh;
+        }
+
+        @media (width >= 768px) {
+            .so-celular {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="layout p-3">
+
+        <!-- Coluna no desktop; no celular, o mesmo conteúdo vai na gaveta -->
+        <nav class="d-none d-md-block" aria-label="Menu">
+            <a href="#inicio" class="d-block">Início</a>
+            <a href="#plantas" class="d-block">Plantas</a>
+        </nav>
+
+        <main class="flex-grow-1">
+            <h1 class="h3">Prova do ui-core</h1>
+            <div class="d-flex flex-wrap gap-2 mb-3">
+                <button type="button" class="btn btn-outline-secondary so-celular" data-open="gaveta">Abrir menu</button>
+                <button type="button" id="abrir-a" class="btn btn-primary" data-open="dialog-a">Editar planta</button>
+                <button type="button" class="btn btn-success" data-toast="Salvo" data-style="success">Toast de sucesso</button>
+                <button type="button" id="menu-botao" class="btn btn-outline-secondary" popovertarget="menu">Opções</button>
+                <ul id="menu" class="am-menu" popover>
+                    <li><button type="button" class="dropdown-item">Duplicar</button></li>
+                    <li><button type="button" class="dropdown-item">Apagar</button></li>
+                </ul>
+            </div>
+            <p>Escolhido: <output id="escolhido"></output></p>
+
+            <details class="am-details mb-3">
+                <summary>Detalhes</summary>
+                <p>Conteúdo do details.</p>
+            </details>
+
+            <div class="longo">Página longa para testar a trava da rolagem.</div>
+        </main>
+    </div>
+
+    <!-- Gaveta do celular -->
+    <dialog id="gaveta" class="am-drawer" aria-labelledby="gaveta-titulo">
+        <div class="am-dialog-header">
+            <h2 id="gaveta-titulo" class="am-dialog-title">Menu</h2>
+            <button type="button" class="btn-close" aria-label="Fechar" data-close></button>
+        </div>
+        <nav class="am-dialog-body" aria-label="Menu">
+            <a href="#inicio" class="d-block">Início</a>
+            <a href="#plantas" class="d-block">Plantas</a>
+        </nav>
+    </dialog>
+
+    <!-- Dialog A -->
+    <dialog id="dialog-a" class="am-dialog" aria-labelledby="dialog-a-titulo">
+        <div class="am-dialog-header">
+            <h2 id="dialog-a-titulo" class="am-dialog-title">Editar planta</h2>
+            <button type="button" class="btn-close" aria-label="Fechar" data-close></button>
+        </div>
+        <div class="am-dialog-body">
+            <label class="form-label" for="nome">Nome</label>
+            <input id="nome" class="form-control">
+        </div>
+        <div class="am-dialog-footer">
+            <button type="button" class="btn btn-danger" data-toast="Falhou ao salvar" data-style="danger">Erro</button>
+            <button type="button" id="abrir-b" class="btn btn-outline-danger" data-open="dialog-b">Apagar</button>
+        </div>
+    </dialog>
+
+    <!-- Dialog B (por cima do A) -->
+    <dialog id="dialog-b" class="am-dialog" aria-labelledby="dialog-b-titulo">
+        <div class="am-dialog-header">
+            <h2 id="dialog-b-titulo" class="am-dialog-title">Apagar planta?</h2>
+            <button type="button" class="btn-close" aria-label="Fechar" data-close></button>
+        </div>
+        <div class="am-dialog-body">Essa ação não pode ser desfeita.</div>
+        <div class="am-dialog-footer">
+            <button type="button" class="btn btn-danger" data-toast="Não apagou" data-style="danger">Erro</button>
+            <button type="button" class="btn btn-secondary" data-close>Cancelar</button>
+        </div>
+    </dialog>
+
+    <script type="module">
+        import { configureToast, toast } from '/projects/ui-core/dist/toast.js';
+        import { lightDismiss, lockScroll } from '/projects/ui-core/dist/dialog.js';
+
+        configureToast({ regionLabel: 'Notificações', closeLabel: 'Fechar' });
+        document.querySelectorAll('dialog').forEach(dialog => lightDismiss(dialog));
+        document.querySelectorAll('[data-open]').forEach(button => {
+            button.addEventListener('click', () => {
+                const dialog = document.getElementById(button.dataset.open);
+                dialog.showModal();
+                lockScroll(dialog);
+            });
+        });
+        document.querySelectorAll('[data-close]').forEach(button => {
+            button.addEventListener('click', () => button.closest('dialog').close());
+        });
+        document.querySelectorAll('[data-toast]').forEach(button => {
+            button.addEventListener('click', () => toast.send(button.dataset.toast, 'Mensagem do toast.', button.dataset.style, Infinity));
+        });
+        document.getElementById('menu').addEventListener('click', event => {
+            const item = event.target.closest('button');
+            if (item) {
+                document.getElementById('escolhido').textContent = item.textContent;
+                event.currentTarget.hidePopover();
+            }
+        });
+        window.amToast = toast;
+    </script>
+</body>
+</html>

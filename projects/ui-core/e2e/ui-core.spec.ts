@@ -1,0 +1,228 @@
+import { type Page, expect, test } from '@playwright/test';
+
+const PAGINA = '/projects/ui-core/e2e/pagina.html';
+
+async function abrirA(page: Page): Promise<void> {
+    await page.locator('#abrir-a').focus();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('dialog', { name: 'Editar planta' })).toBeVisible();
+}
+
+function regiaoPai(page: Page): Promise<string> {
+    return page.locator('.am-toast-region').evaluate(r => r.parentElement!.id || r.parentElement!.tagName);
+}
+
+test.beforeEach(async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto(PAGINA);
+});
+
+test.describe('dialog', () => {
+
+    test('Esc fecha e o foco volta ao botão que abriu', async ({ page }) => {
+        await abrirA(page);
+        await page.keyboard.press('Escape');
+        await expect(page.locator('#dialog-a')).not.toHaveAttribute('open');
+        await expect(page.locator('#abrir-a')).toBeFocused();
+    });
+
+    test('tocar fora fecha; tocar dentro não', async ({ page }) => {
+        await abrirA(page);
+        await page.getByLabel('Nome').click();
+        await expect(page.locator('#dialog-a')).toHaveAttribute('open');
+        await page.mouse.click(8, 8);
+        await expect(page.locator('#dialog-a')).not.toHaveAttribute('open');
+    });
+
+    test('arrastar de dentro para fora não fecha', async ({ page }) => {
+        await abrirA(page);
+        const box = (await page.getByLabel('Nome').boundingBox())!;
+        await page.mouse.move(box.x + 5, box.y + 5);
+        await page.mouse.down();
+        await page.mouse.move(8, 8);
+        await page.mouse.up();
+        await expect(page.locator('#dialog-a')).toHaveAttribute('open');
+    });
+
+    test('dois dialogs empilhados: Esc fecha só o de cima', async ({ page }) => {
+        await abrirA(page);
+        await page.locator('#abrir-b').click();
+        await expect(page.getByRole('dialog', { name: 'Apagar planta?' })).toBeVisible();
+        await page.keyboard.press('Escape');
+        await expect(page.locator('#dialog-b')).not.toHaveAttribute('open');
+        await expect(page.locator('#dialog-a')).toHaveAttribute('open');
+    });
+
+    test('trava a rolagem enquanto houver dialog aberto', async ({ page }) => {
+        await abrirA(page);
+        await page.locator('#abrir-b').click();
+        const trava = page.locator('html');
+        await expect(trava).toHaveAttribute('data-am-scroll-lock');
+        await page.keyboard.press('Escape');
+        await expect(trava).toHaveAttribute('data-am-scroll-lock');
+        await page.keyboard.press('Escape');
+        await expect(trava).not.toHaveAttribute('data-am-scroll-lock');
+    });
+
+    test('árvore de acessibilidade: modal nomeado e o resto inerte', async ({ page }) => {
+        await abrirA(page);
+        const dialog = page.locator('#dialog-a');
+        expect(await dialog.evaluate(d => d.matches(':modal'))).toBe(true);
+        await expect(dialog).toMatchAriaSnapshot(`
+            - dialog "Editar planta":
+              - heading "Editar planta" [level=2]
+              - button "Fechar"
+              - text: Nome
+              - textbox "Nome"
+              - button "Erro"
+              - button "Apagar"
+        `);
+        expect(await page.locator('#abrir-a').evaluate(b => {
+            const { x, y, width, height } = b.getBoundingClientRect();
+            return document.elementFromPoint(x + width / 2, y + height / 2) === b;
+        })).toBe(false);
+    });
+
+});
+
+test.describe('dialog: cancel ao tocar fora', () => {
+
+    for (const semRequestClose of [false, true]) {
+        test(`preventDefault no cancel mantém aberto${semRequestClose ? ' (sem requestClose)' : ''}`, async ({ page }) => {
+            if (semRequestClose) {
+                await page.addInitScript(() => {
+                    Object.defineProperty(HTMLDialogElement.prototype, 'requestClose', { value: undefined });
+                });
+                await page.goto(PAGINA);
+            }
+            await abrirA(page);
+            await page.locator('#dialog-a').evaluate(d => {
+                d.addEventListener('cancel', event => {
+                    event.preventDefault();
+                }, { once: true });
+            });
+            await page.mouse.click(8, 8);
+            await expect(page.locator('#dialog-a')).toHaveAttribute('open');
+            await page.mouse.click(8, 8);
+            await expect(page.locator('#dialog-a')).not.toHaveAttribute('open');
+        });
+    }
+
+});
+
+test.describe('toast', () => {
+
+    test('sem modal: região nomeada no body, toast clicável', async ({ page }) => {
+        await page.getByRole('button', { name: 'Toast de sucesso' }).click();
+        const regiao = page.getByRole('region', { name: 'Notificações' });
+        await expect(regiao.getByRole('status')).toContainText('Salvo');
+        expect(await regiaoPai(page)).toBe('BODY');
+        await regiao.getByRole('button', { name: 'Fechar' }).click();
+        await expect(page.locator('.am-toast')).toHaveCount(0);
+    });
+
+    test('com um modal: o toast fica na frente e recebe o clique', async ({ page }) => {
+        await abrirA(page);
+        await page.locator('#dialog-a').getByRole('button', { name: 'Erro' }).click();
+        await expect(page.getByRole('alert')).toContainText('Falhou ao salvar');
+        expect(await regiaoPai(page)).toBe('dialog-a');
+        await page.getByRole('alert').getByRole('button', { name: 'Fechar' }).click();
+        await expect(page.locator('.am-toast')).toHaveCount(0);
+        await expect(page.locator('#dialog-a')).toHaveAttribute('open');
+    });
+
+    test('com dois modais: vai para o de cima e volta ao fechar cada um', async ({ page }) => {
+        await abrirA(page);
+        await page.locator('#dialog-a').getByRole('button', { name: 'Erro' }).click();
+        await page.locator('#abrir-b').click();
+        await page.locator('#dialog-b').getByRole('button', { name: 'Erro' }).click();
+        await expect(page.getByRole('alert')).toHaveCount(2);
+        expect(await regiaoPai(page)).toBe('dialog-b');
+        await page.getByRole('alert').filter({ hasText: 'Não apagou' }).getByRole('button', { name: 'Fechar' }).click();
+        await expect(page.getByRole('alert')).toHaveCount(1);
+
+        await page.keyboard.press('Escape');
+        await expect.poll(() => regiaoPai(page)).toBe('dialog-a');
+        await expect(page.getByRole('alert')).toBeVisible();
+        await page.getByRole('alert').getByRole('button', { name: 'Fechar' }).click();
+        await expect(page.getByRole('alert')).toHaveCount(0);
+
+        await page.getByRole('button', { name: 'Fechar' }).first().focus();
+        await page.keyboard.press('Escape');
+        await page.evaluate(() => {
+            void (window as unknown as { amToast: { send: (t: string) => Promise<void> } }).amToast.send('Depois');
+        });
+        await expect.poll(() => regiaoPai(page)).toBe('BODY');
+        await expect(page.getByRole('region', { name: 'Notificações' }).getByRole('status')).toContainText('Depois');
+    });
+
+    test('dialog removido aberto: a região volta ao body', async ({ page }) => {
+        await abrirA(page);
+        await page.locator('#dialog-a').getByRole('button', { name: 'Erro' }).click();
+        await page.locator('#dialog-a').evaluate(d => d.remove());
+        await expect.poll(() => regiaoPai(page)).toBe('BODY');
+        await expect(page.getByRole('alert')).toBeVisible();
+        await page.getByRole('alert').getByRole('button', { name: 'Fechar' }).click();
+        await expect(page.getByRole('alert')).toHaveCount(0);
+    });
+
+});
+
+test.describe('menu', () => {
+
+    test('abre perto do botão e fecha ao escolher', async ({ page }) => {
+        await page.getByRole('button', { name: 'Opções' }).click();
+        const menu = page.locator('#menu');
+        await expect(menu).toBeVisible();
+        const botao = (await page.locator('#menu-botao').boundingBox())!;
+        const caixa = (await menu.boundingBox())!;
+        expect(Math.abs(caixa.y - (botao.y + botao.height))).toBeLessThan(16);
+        await menu.getByRole('button', { name: 'Apagar' }).click();
+        await expect(menu).toBeHidden();
+        await expect(page.locator('#escolhido')).toHaveText('Apagar');
+    });
+
+    test('Esc fecha o menu', async ({ page }) => {
+        await page.getByRole('button', { name: 'Opções' }).click();
+        await expect(page.locator('#menu')).toBeVisible();
+        await page.keyboard.press('Escape');
+        await expect(page.locator('#menu')).toBeHidden();
+    });
+
+});
+
+test.describe('gaveta', () => {
+
+    test('desktop: coluna é navegação e não há diálogo na árvore', async ({ page }) => {
+        await expect(page.getByRole('navigation', { name: 'Menu' })).toBeVisible();
+        await expect(page.getByRole('dialog')).toHaveCount(0);
+        await expect(page.getByRole('button', { name: 'Abrir menu' })).toBeHidden();
+    });
+
+    test('celular: gaveta abre como modal presa à esquerda e fecha ao tocar fora', async ({ page }) => {
+        await page.setViewportSize({ width: 390, height: 844 });
+        await expect(page.getByRole('navigation', { name: 'Menu' })).toBeHidden();
+        await page.getByRole('button', { name: 'Abrir menu' }).click();
+        const gaveta = page.getByRole('dialog', { name: 'Menu' });
+        await expect(gaveta).toBeVisible();
+        await gaveta.evaluate(d => Promise.all(d.getAnimations().map(a => a.finished)));
+        const caixa = (await gaveta.boundingBox())!;
+        expect(caixa.x).toBe(0);
+        expect(caixa.height).toBeGreaterThanOrEqual(843);
+        await page.mouse.click(385, 400);
+        await expect(page.locator('#gaveta')).not.toHaveAttribute('open');
+    });
+
+});
+
+test('animação infinita no toast não segura a saída', async ({ page }) => {
+    await page.addStyleTag({ content: '@keyframes pulso { to { opacity: 0.8; } } .am-toast { animation: pulso 1s infinite; }' });
+    const fechou = await page.evaluate(async () => {
+        const toast = (window as unknown as { amToast: { send: (t: string, m: null, s: string, d: number) => Promise<void> } }).amToast;
+        const inicio = performance.now();
+        await toast.send('Pulsa', null, 'success', 100);
+        return performance.now() - inicio;
+    });
+    expect(fechou).toBeLessThan(500);
+    await expect(page.locator('.am-toast')).toHaveCount(0);
+});
