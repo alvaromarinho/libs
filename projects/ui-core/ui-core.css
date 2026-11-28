@@ -213,6 +213,7 @@
    ===================================================================== */
 
 .am-toast-region {
+    box-sizing: border-box;
     position: fixed;
     inset: 0 0 auto auto;
     margin: 0;
@@ -232,6 +233,13 @@
 
 .am-toast-region:where(:empty) {
     display: none;
+}
+
+/* Narrow screens: full width, like the toast of most mobile apps. */
+@media (width < 36rem) {
+    .am-toast-region {
+        inline-size: 100%;
+    }
 }
 
 .am-toast {

@@ -121,6 +121,17 @@ test.describe('toast', () => {
         await expect(page.locator('.am-toast')).toHaveCount(0);
     });
 
+    test('celular: região ocupa a largura da tela; desktop: largura fixa à direita', async ({ page }) => {
+        await page.addStyleTag({ content: '*, ::before, ::after { box-sizing: content-box; }' });
+        await page.getByRole('button', { name: 'Toast de sucesso' }).click();
+        const regiao = page.getByRole('region', { name: 'Notificações' });
+        expect((await regiao.boundingBox())!.width).toBeLessThan(400);
+        await page.setViewportSize({ width: 390, height: 844 });
+        const caixa = (await regiao.boundingBox())!;
+        expect(caixa.x).toBe(0);
+        expect(caixa.width).toBe(390);
+    });
+
     test('com um modal: o toast fica na frente e recebe o clique', async ({ page }) => {
         await abrirA(page);
         await page.locator('#dialog-a').getByRole('button', { name: 'Erro' }).click();
