@@ -1,0 +1,337 @@
+/* =====================================================================
+   @alvaromarinho/ui-core: neutral structure
+   Only --am-* tokens with fallbacks. Selectors weigh one class (the
+   component's); states and children sit in :where(). They beat a reset's
+   element rules and lose to any project rule with a class loaded later.
+   The skin sets the tokens.
+   ===================================================================== */
+
+/* =====================================================================
+   Scroll lock (lockScroll)
+   ===================================================================== */
+
+:where(html[data-am-scroll-lock]) {
+    overflow: hidden;
+    padding-inline-end: var(--am-scrollbar-width, 0px);
+}
+
+/* =====================================================================
+   Dialog, drawer and sheet
+   ===================================================================== */
+
+:is(.am-dialog, .am-drawer, .am-sheet) {
+    padding: 0;
+    border: var(--am-border-width, 1px) solid var(--am-border-color, rgb(0 0 0 / 0.175));
+    background: var(--am-bg, Canvas);
+    color: var(--am-fg, CanvasText);
+    box-shadow: var(--am-shadow-lg, 0 1rem 3rem rgb(0 0 0 / 0.175));
+    overflow: auto;
+    overscroll-behavior: contain;
+}
+
+/* Literal color: before Safari 17.4, ::backdrop does not inherit custom properties. */
+:is(.am-dialog, .am-drawer, .am-sheet)::backdrop {
+    background: rgb(0 0 0 / 0.5);
+}
+
+.am-dialog {
+    inline-size: min(var(--am-dialog-width, 32rem), 100% - 2 * var(--am-space, 1rem));
+    max-inline-size: none;
+    max-block-size: calc(100svh - 2 * var(--am-space, 1rem));
+    border-radius: var(--am-radius-lg, 0.5rem);
+}
+
+.am-dialog-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--am-space, 1rem);
+    padding: var(--am-space, 1rem);
+    border-block-end: var(--am-border-width, 1px) solid var(--am-border-color, rgb(0 0 0 / 0.175));
+}
+
+.am-dialog-title {
+    margin: 0;
+    font-size: 1.25rem;
+    line-height: 1.5;
+    text-wrap: balance;
+}
+
+.am-dialog-body {
+    padding: var(--am-space, 1rem);
+}
+
+.am-dialog-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: calc(var(--am-space, 1rem) / 2);
+    padding: calc(var(--am-space, 1rem) * 0.75) var(--am-space, 1rem);
+    border-block-start: var(--am-border-width, 1px) solid var(--am-border-color, rgb(0 0 0 / 0.175));
+}
+
+/* Side drawer: pinned to one side, full height, safe areas. */
+.am-drawer {
+    inset-block: 0;
+    margin-block: 0;
+    margin-inline: 0 auto;
+    inline-size: min(var(--am-drawer-width, 20rem), 85vw);
+    max-inline-size: none;
+    block-size: 100svh;
+    max-block-size: none;
+    border-block: 0;
+    border-inline-start: 0;
+    padding-block: env(safe-area-inset-top) env(safe-area-inset-bottom);
+    padding-inline-start: env(safe-area-inset-left);
+}
+
+.am-drawer:where([data-am-side="end"]) {
+    margin-inline: auto 0;
+    border-inline-start: var(--am-border-width, 1px) solid var(--am-border-color, rgb(0 0 0 / 0.175));
+    border-inline-end: 0;
+    padding-inline: 0 env(safe-area-inset-right);
+}
+
+/* Bottom sheet: pinned to the bottom, rounded top corners, above the gesture bar. */
+.am-sheet {
+    margin: auto 0 0;
+    inline-size: 100%;
+    max-inline-size: none;
+    max-block-size: calc(100svh - 2 * var(--am-space, 1rem));
+    border-block-end: 0;
+    border-inline: 0;
+    border-radius: var(--am-radius-lg, 0.5rem) var(--am-radius-lg, 0.5rem) 0 0;
+    padding-block-end: env(safe-area-inset-bottom);
+}
+
+/* Entry (progressive: without @starting-style it opens without animation). No permanent transform:
+   it would become the containing block of the fixed toast region moved into the dialog. */
+:is(.am-dialog, .am-drawer, .am-sheet):where([open]) {
+    transition: opacity 0.15s ease-out, translate 0.2s ease-out;
+}
+
+@starting-style {
+    .am-dialog:where([open]) {
+        opacity: 0;
+        translate: 0 1rem;
+    }
+
+    .am-drawer:where([open]) {
+        translate: -100% 0;
+    }
+
+    .am-drawer:where([data-am-side="end"][open]) {
+        translate: 100% 0;
+    }
+
+    .am-sheet:where([open]) {
+        translate: 0 100%;
+    }
+}
+
+/* =====================================================================
+   Menu and toggletip in a popover (anchor with fallback)
+   ===================================================================== */
+
+:is(.am-menu, .am-tip) {
+    margin: 0;
+    padding: calc(var(--am-space, 1rem) / 2) 0;
+    border: var(--am-border-width, 1px) solid var(--am-border-color, rgb(0 0 0 / 0.175));
+    border-radius: var(--am-radius, 0.375rem);
+    background: var(--am-bg, Canvas);
+    color: var(--am-fg, CanvasText);
+    box-shadow: var(--am-shadow, 0 0.5rem 1rem rgb(0 0 0 / 0.15));
+    list-style: none;
+}
+
+.am-menu {
+    min-inline-size: 10rem;
+}
+
+.am-tip {
+    max-inline-size: min(18rem, 100vw - 2 * var(--am-space, 1rem));
+    padding: calc(var(--am-space, 1rem) / 2) calc(var(--am-space, 1rem) * 0.75);
+}
+
+:is(.am-menu, .am-tip):popover-open {
+    display: block;
+}
+
+/* Without anchor positioning, the popover stays centered (browser default). */
+@supports (position-area: block-end) {
+    :is(.am-menu, .am-tip) {
+        position: fixed;
+        inset: auto;
+        margin-block: var(--am-menu-gap, 0.25rem);
+        position-anchor: auto;
+        position-try-fallbacks: flip-block;
+    }
+
+    .am-menu {
+        position-area: block-end span-inline-start;
+    }
+
+    .am-tip {
+        position-area: block-end;
+    }
+}
+
+/* =====================================================================
+   <details> with arrow
+   ===================================================================== */
+
+.am-details > :where(summary) {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--am-space, 1rem) / 2);
+    list-style: none;
+    cursor: pointer;
+}
+
+.am-details > :where(summary)::-webkit-details-marker {
+    display: none;
+}
+
+.am-details > :where(summary)::after {
+    content: "";
+    flex: none;
+    inline-size: 1em;
+    block-size: 1em;
+    margin-inline-start: auto;
+    background: currentColor;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708'/%3E%3C/svg%3E") center / contain no-repeat;
+    transition: rotate 0.2s ease-out;
+}
+
+.am-details:where([open]) > :where(summary)::after {
+    rotate: 180deg;
+}
+
+/* =====================================================================
+   Toast
+   ===================================================================== */
+
+.am-toast-region {
+    position: fixed;
+    inset: 0 0 auto auto;
+    margin: 0;
+    padding: max(var(--am-space, 1rem), env(safe-area-inset-top)) max(var(--am-space, 1rem), env(safe-area-inset-right)) var(--am-space, 1rem) var(--am-space, 1rem);
+    inline-size: min(var(--am-toast-width, 22rem), 100%);
+    max-block-size: 100svh;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    overflow: visible;
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--am-space, 1rem) / 2);
+    pointer-events: none;
+    z-index: var(--am-toast-z, 1090);
+}
+
+.am-toast-region:where(:empty) {
+    display: none;
+}
+
+.am-toast {
+    --am-toast-accent: currentColor;
+    pointer-events: auto;
+    display: flex;
+    align-items: flex-start;
+    gap: calc(var(--am-space, 1rem) * 0.75);
+    padding: calc(var(--am-space, 1rem) * 0.75);
+    border: var(--am-border-width, 1px) solid var(--am-toast-border, var(--am-border-color, rgb(0 0 0 / 0.175)));
+    border-radius: var(--am-radius, 0.375rem);
+    background: var(--am-toast-bg, Canvas);
+    color: var(--am-toast-fg, CanvasText);
+    box-shadow: var(--am-shadow, 0 0.5rem 1rem rgb(0 0 0 / 0.15));
+    transition: opacity 0.2s ease-out, translate 0.2s ease-out;
+}
+
+@starting-style {
+    .am-toast {
+        opacity: 0;
+        translate: 0 -0.5rem;
+    }
+}
+
+.am-toast:where([data-am-closing]) {
+    opacity: 0;
+    translate: 0 -0.5rem;
+}
+
+.am-toast:where([data-am-style="success"]) { --am-toast-accent: var(--am-success, currentColor); }
+.am-toast:where([data-am-style="danger"]) { --am-toast-accent: var(--am-danger, currentColor); }
+.am-toast:where([data-am-style="warning"]) { --am-toast-accent: var(--am-warning, currentColor); }
+.am-toast:where([data-am-style="info"]) { --am-toast-accent: var(--am-info, currentColor); }
+.am-toast:where([data-am-style="primary"]) { --am-toast-accent: var(--am-primary, currentColor); }
+
+.am-toast-icon {
+    flex: none;
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
+    color: var(--am-toast-icon-color, var(--am-toast-accent));
+}
+
+.am-toast-text {
+    flex: 1;
+    min-inline-size: 0;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+}
+
+.am-toast-title {
+    display: block;
+    font-weight: 700;
+}
+
+.am-toast-message {
+    margin: 0.25rem 0 0;
+}
+
+.am-toast-close {
+    flex: none;
+    display: grid;
+    place-items: center;
+    min-inline-size: 1.5rem;
+    min-block-size: 1.5rem;
+    margin-block: -0.25rem 0;
+    margin-inline: 0 -0.25rem;
+    padding: 0.25rem;
+    border: 0;
+    border-radius: var(--am-radius, 0.375rem);
+    background: transparent;
+    color: inherit;
+    opacity: 0.75;
+    cursor: pointer;
+}
+
+.am-toast-close:where(:hover, :focus-visible) {
+    opacity: 1;
+}
+
+.am-toast-close-icon {
+    inline-size: 1rem;
+    block-size: 1rem;
+}
+
+@media (pointer: coarse) {
+    .am-toast-close {
+        min-inline-size: 2.75rem;
+        min-block-size: 2.75rem;
+        margin-block: -0.75rem;
+        margin-inline: 0 -0.75rem;
+    }
+}
+
+/* =====================================================================
+   Reduced motion
+   ===================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+    :is(.am-dialog, .am-drawer, .am-sheet, .am-toast),
+    .am-details > :where(summary)::after {
+        transition: none;
+    }
+}

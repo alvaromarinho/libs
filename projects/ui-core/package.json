@@ -1,0 +1,48 @@
+{
+  "name": "@alvaromarinho/ui-core",
+  "version": "0.1.0",
+  "description": "Framework-free UI pieces on top of native HTML: toast and dialog helpers, plus a neutral stylesheet",
+  "author": "Alvaro Marinho",
+  "license": "MIT",
+  "keywords": [
+    "dialog",
+    "toast",
+    "popover",
+    "ui",
+    "native"
+  ],
+  "homepage": "https://github.com/alvaromarinho/libs/tree/master/projects/ui-core#readme",
+  "bugs": {
+    "url": "https://github.com/alvaromarinho/libs/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/alvaromarinho/libs/tree/master/projects/ui-core"
+  },
+  "type": "module",
+  "exports": {
+    "./toast": {
+      "types": "./dist/toast.d.ts",
+      "default": "./dist/toast.js"
+    },
+    "./dialog": {
+      "types": "./dist/dialog.d.ts",
+      "default": "./dist/dialog.js"
+    },
+    "./ui-core.css": "./ui-core.css"
+  },
+  "files": [
+    "dist",
+    "ui-core.css",
+    "README.md"
+  ],
+  "sideEffects": [
+    "*.css"
+  ],
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.json",
+    "test": "vitest run",
+    "prepack": "npm run build",
+    "e2e": "playwright test"
+  }
+}
