@@ -135,7 +135,7 @@
    ===================================================================== */
 
 :is(.am-menu, .am-tip) {
-    margin: 0;
+    margin: auto;
     padding: calc(var(--am-space, 1rem) / 2) 0;
     border: var(--am-border-width, 1px) solid var(--am-border-color, rgb(0 0 0 / 0.175));
     border-radius: var(--am-radius, 0.375rem);
@@ -163,7 +163,7 @@
     :is(.am-menu, .am-tip) {
         position: fixed;
         inset: auto;
-        margin-block: var(--am-menu-gap, 0.25rem);
+        margin: var(--am-menu-gap, 0.25rem) 0;
         position-anchor: auto;
         position-try-fallbacks: flip-block;
     }

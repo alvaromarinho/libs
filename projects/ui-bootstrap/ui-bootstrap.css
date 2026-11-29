@@ -38,7 +38,7 @@
 .am-toast:where([data-am-style="dark"]) { --am-toast-bg: var(--bs-dark); --am-toast-fg: #fff; }
 
 /* =====================================================================
-   Menu: .dropdown-item reads variables Bootstrap only sets on .dropdown-menu
+   Menu: .dropdown-item, -divider and -header read variables Bootstrap only sets on .dropdown-menu
    ===================================================================== */
 
 .am-menu {
@@ -51,4 +51,9 @@
     --bs-dropdown-link-active-color: #fff;
     --bs-dropdown-link-active-bg: var(--bs-primary);
     --bs-dropdown-link-disabled-color: var(--bs-tertiary-color);
+    --bs-dropdown-divider-bg: var(--bs-border-color-translucent);
+    --bs-dropdown-divider-margin-y: 0.5rem;
+    --bs-dropdown-header-color: var(--bs-secondary-color);
+    --bs-dropdown-header-padding-x: 1rem;
+    --bs-dropdown-header-padding-y: 0.5rem;
 }

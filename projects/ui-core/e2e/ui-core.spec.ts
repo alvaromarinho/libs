@@ -200,6 +200,30 @@ test.describe('menu', () => {
         await expect(page.locator('#menu')).toBeHidden();
     });
 
+    test('divisor com a margem e a cor do dropdown do Bootstrap', async ({ page }) => {
+        await page.getByRole('button', { name: 'Opções' }).click();
+        const divisor = await page.locator('#menu .dropdown-divider').evaluate(d => {
+            const estilo = getComputedStyle(d);
+            return { margem: estilo.marginTop, borda: estilo.borderTopWidth, cor: estilo.borderTopColor, texto: estilo.color };
+        });
+        expect(divisor.margem).toBe('8px');
+        expect(divisor.borda).toBe('1px');
+        expect(divisor.cor).not.toBe(divisor.texto);
+    });
+
+    test('sem anchor positioning: o menu fica no centro da tela', async ({ page }) => {
+        await page.route('**/ui-core.css', async rota => {
+            const resposta = await rota.fetch();
+            const css = (await resposta.text()).replace('@supports (position-area: block-end)', '@supports (sem-suporte: sim)');
+            await rota.fulfill({ response: resposta, body: css });
+        });
+        await page.goto(PAGINA);
+        await page.getByRole('button', { name: 'Opções' }).click();
+        const caixa = (await page.locator('#menu').boundingBox())!;
+        expect(Math.abs(caixa.x + caixa.width / 2 - 640)).toBeLessThan(2);
+        expect(Math.abs(caixa.y + caixa.height / 2 - 400)).toBeLessThan(2);
+    });
+
 });
 
 test.describe('gaveta', () => {
