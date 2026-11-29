@@ -57,3 +57,15 @@
     --bs-dropdown-header-padding-x: 1rem;
     --bs-dropdown-header-padding-y: 0.5rem;
 }
+
+/* =====================================================================
+   Dialog: showModal() focuses the close button; Bootstrap paints the ring on :focus,
+   so it showed on every open by mouse or touch. Keyboard keeps the ring.
+   ===================================================================== */
+
+.am-dialog .btn-close:not(:focus-visible),
+.am-sheet .btn-close:not(:focus-visible),
+.am-drawer .btn-close:not(:focus-visible) {
+    --bs-btn-close-focus-shadow: none;
+    --bs-btn-close-focus-opacity: var(--bs-btn-close-opacity);
+}

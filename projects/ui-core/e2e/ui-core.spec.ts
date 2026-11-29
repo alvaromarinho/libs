@@ -26,6 +26,18 @@ test.describe('dialog', () => {
         await expect(page.locator('#abrir-a')).toBeFocused();
     });
 
+    test('X focado ao abrir: anel só quando abriu pelo teclado', async ({ page, browserName }) => {
+        test.skip(browserName === 'webkit', 'no WebKit o X focado pelo showModal() casa com :focus-visible mesmo após clique');
+        const anel = () => page.locator('#dialog-a .btn-close').evaluate(b => getComputedStyle(b).boxShadow);
+        await page.locator('#abrir-a').click();
+        await expect(page.locator('#dialog-a .btn-close')).toBeFocused();
+        expect(await anel()).toBe('none');
+        await page.keyboard.press('Escape');
+        await abrirA(page);
+        await expect(page.locator('#dialog-a .btn-close')).toBeFocused();
+        expect(await anel()).not.toBe('none');
+    });
+
     test('tocar fora fecha; tocar dentro não', async ({ page }) => {
         await abrirA(page);
         await page.getByLabel('Nome').click();
