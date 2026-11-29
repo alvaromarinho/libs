@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <title>Prova da tabela e paginação</title>
+    <link rel="stylesheet" href="/node_modules/bootstrap/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="/projects/ui-core/ui-core.css">
+    <link rel="stylesheet" href="/projects/ui-bootstrap/ui-bootstrap.css">
+</head>
+<body class="p-3">
+    <main>
+        <h1 class="h3">Tabela e paginação</h1>
+
+        <div id="moldura" class="am-table-wrap am-table-cards">
+            <table id="tabela" class="table table-sm table-hover mb-0">
+                <caption>Plantas</caption>
+                <tfoot>
+                    <tr><td colspan="4">Rodapé do projeto</td></tr>
+                </tfoot>
+            </table>
+        </div>
+        <p>Ação: <output id="acao"></output> · Ordem: <output id="ordem"></output></p>
+
+        <p id="info" class="text-secondary small"></p>
+        <nav id="paginacao" class="am-pagination" aria-label="Paginação">
+            <ul class="pagination mb-0"></ul>
+        </nav>
+
+        <h2 class="h5 mt-4">Vazia</h2>
+        <div class="am-table-wrap am-table-cards">
+            <table id="vazia" class="table"></table>
+        </div>
+    </main>
+
+    <script type="module">
+        import { createTable } from '/projects/ui-core/dist/table.js';
+        import { pageCount, pageRange, pages } from '/projects/ui-core/dist/pagination.js';
+
+        const POR_PAGINA = 5;
+        const plantas = Array.from({ length: 23 }, (_, i) => ({ id: i + 1, nome: `Planta ${String(i + 1).padStart(2, '0')}`, rega: i % 3 === 0 ? null : (i % 7) + 1 }));
+        let pagina = 1;
+        let ordem = null;
+
+        function botao(texto, rotulo) {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'btn btn-sm btn-link';
+            b.textContent = texto;
+            b.setAttribute('aria-label', rotulo);
+            return b;
+        }
+
+        function carregar() {
+            const lista = ordem
+                ? plantas.toSorted((a, b) => (String(a[ordem.field] ?? '').localeCompare(String(b[ordem.field] ?? ''), 'pt-BR', { numeric: true })) * (ordem.direction === 'asc' ? 1 : -1))
+                : plantas;
+            tabela.update({ loading: true });
+            setTimeout(() => {
+                tabela.update({ rows: lista.slice((pagina - 1) * POR_PAGINA, pagina * POR_PAGINA), loading: false });
+                paginar();
+            }, 50);
+        }
+
+        const tabela = createTable(document.getElementById('tabela'), {
+            columns: [
+                { label: 'Nome', field: 'nome', sortable: true },
+                { label: 'Rega', field: 'rega', sortable: true, align: 'end', format: v => (v == null ? 'sem rega' : `${v} dias`) },
+                { label: 'Selo', render: p => (p.rega == null ? Object.assign(document.createElement('span'), { className: 'badge text-bg-warning', textContent: '<b>sem</b>' }) : null) },
+                { label: '', align: 'end', render: p => botao('Editar', `Editar ${p.nome}`), click: p => { document.getElementById('acao').textContent = `editar ${p.id}`; } },
+            ],
+            labels: { empty: 'Nenhuma planta', loading: 'Carregando…' },
+            onSort: s => {
+                ordem = s;
+                document.getElementById('ordem').textContent = s ? `${s.field} ${s.direction}` : 'nenhuma';
+                pagina = 1;
+                carregar();
+            },
+        });
+
+        function paginar() {
+            const total = pageCount(plantas.length, POR_PAGINA);
+            const { start, end } = pageRange(pagina, POR_PAGINA, plantas.length);
+            document.getElementById('info').textContent = `Mostrando ${start}–${end} de ${plantas.length}`;
+            const item = (rotulo, alvo, opcoes = {}) => {
+                const li = document.createElement('li');
+                li.className = 'page-item';
+                const b = document.createElement('button');
+                b.type = 'button';
+                b.className = 'page-link';
+                b.textContent = rotulo;
+                if (opcoes.aria) b.setAttribute('aria-label', opcoes.aria);
+                if (alvo === pagina && !opcoes.aria) b.setAttribute('aria-current', 'page');
+                b.disabled = alvo < 1 || alvo > total || (opcoes.aria && alvo === pagina);
+                b.addEventListener('click', () => { pagina = alvo; carregar(); });
+                li.append(b);
+                return li;
+            };
+            const lista = [item('‹', pagina - 1, { aria: 'Página anterior' })];
+            for (const p of pages(pagina, total, 3)) {
+                if (p === '…') {
+                    const li = document.createElement('li');
+                    li.className = 'page-item';
+                    li.append(Object.assign(document.createElement('span'), { className: 'page-link', textContent: '…' }));
+                    lista.push(li);
+                } else {
+                    lista.push(item(String(p), p));
+                }
+            }
+            lista.push(item('›', pagina + 1, { aria: 'Próxima página' }));
+            document.querySelector('#paginacao ul').replaceChildren(...lista);
+        }
+
+        createTable(document.getElementById('vazia'), { columns: [{ label: 'Nome' }, { label: 'Rega' }], labels: { empty: 'Nenhuma planta' } });
+        carregar();
+    </script>
+</body>
+</html>

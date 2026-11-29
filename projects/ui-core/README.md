@@ -6,7 +6,9 @@ Framework-free helpers on top of native HTML (`<dialog>`, popover, `<details>`),
 |---|---|
 | `@alvaromarinho/ui-core/toast` | `toast.send`, `dismiss`, `dismissAll`, `configureToast`, `toastDuration` |
 | `@alvaromarinho/ui-core/dialog` | `lightDismiss`, `lockScroll` |
-| `@alvaromarinho/ui-core/ui-core.css` | Structure for dialog, drawer, sheet, menu, toggletip, `<details>` and toast |
+| `@alvaromarinho/ui-core/table` | `createTable` |
+| `@alvaromarinho/ui-core/pagination` | `pages`, `pageCount`, `pageRange` |
+| `@alvaromarinho/ui-core/ui-core.css` | Structure for dialog, drawer, sheet, menu, toggletip, `<details>`, toast, table and pagination |
 
 Skin: `@alvaromarinho/ui-bootstrap` maps the `--am-*` tokens to Bootstrap variables. Without a skin, the pieces use neutral system colors.
 
@@ -50,6 +52,52 @@ const release = lockScroll(dialog); // on every open
 - `lightDismiss(dialog)`: closes when a press starts and ends outside the box (the backdrop). Fallback for `closedby="any"`. Fires `cancel` first (`requestClose()` where available), so `preventDefault()` there keeps it open. Returns the function that removes the listeners.
 - `lockScroll(dialog)`: locks the page scroll until the dialog closes, keeping the scrollbar width. Nested dialogs share the lock. Calling it again for the same dialog returns the same release function; a `close` that arrives after a reopen in the same task is ignored. A dialog removed from the page while open fires no `close`: call the returned function on destroy.
 
+## Table
+
+```ts
+import { createTable } from '@alvaromarinho/ui-core/table';
+
+const table = createTable(tableElement, {
+    columns: [
+        { label: 'Name', field: 'name', sortable: true },
+        { label: 'Water', field: 'water', align: 'end', format: v => `${v} days` },
+        { label: '', render: row => editButton(row), click: row => edit(row) },
+    ],
+    labels: { empty: 'No plants', loading: 'Loading…' },
+    onSort: sort => load(sort), // the table never reorders rows
+});
+table.update({ loading: true });
+table.update({ rows, loading: false, sort });
+table.destroy();
+```
+
+```html
+<div class="am-table-wrap am-table-cards">
+    <table class="table"><caption>Plants</caption></table>
+</div>
+```
+
+- Column: `label`, `field`, `format(value, row) → string`, `render(row) → Node | string | null`, `sortable` (needs `field`), `align` (`start`, `center`, `end`), `width` (on the `th`), `classes` (on the `th` and every `td`), `click(row, event)`.
+- Content is text: a string from `format` or `render` never becomes markup. Build buttons, links and badges as elements in `render`. Empty values show `labels.missing` (`—`).
+- `click` fires only when the click comes from a `button` or `a` inside the cell, so the keyboard works without extra code.
+- Sorting: a sortable header is a `<button>` in the `th`; clicks cycle ascending, descending, none, set `aria-sort` on that `th` and call `onSort({ field, direction } | null)`. `update({ sort })` sets it from outside without rebuilding the header, so focus stays on the button.
+- `update({ rows?, loading?, sort? })`: rows are replaced; while `loading`, the table gets `aria-busy="true"` and the current rows fade (their nodes stay, so focus and input state survive). With no rows, one cell spanning all columns shows `labels.empty` or `labels.loading`.
+- Only its own `thead` and `tbody` are created (after `caption` and `colgroup`); a `tfoot` or another `tbody` of the project stays. `destroy()` removes them.
+- Card mode (opt-in): `.am-table-cards` on the `.am-table-wrap` turns each row into a card below 36rem of the **wrapper** width, with the column label before each value (from `data-label`, kept out of the accessible name). The wrapper is required: size containment does not apply to table boxes. The table, its header cells and cells stay in the accessibility tree (Chromium and WebKit). Sorting is not offered in card mode.
+
+## Pagination
+
+```ts
+import { pageCount, pageRange, pages } from '@alvaromarinho/ui-core/pagination';
+
+pages(10, 20);          // [1, '…', 8, 9, 10, 11, 12, '…', 20]
+pageCount(25, 10);      // 3
+pageRange(3, 10, 25);   // { start: 21, end: 25 }, for "Showing 21–25 of 25"
+```
+
+- `pages(current, total, span = 5)`: the first, the last and `span` pages around the current one; a gap that would hide a single page shows the page.
+- The markup is the project's: `<nav class="am-pagination" aria-label="…">` with buttons or links, `aria-current="page"` on the current one, `disabled` on previous or next at the edges and `aria-label` on icon-only buttons. The stylesheet gives every control a 24 px target (44 px with a coarse pointer).
+
 ## CSS
 
 ```css
@@ -63,6 +111,8 @@ const release = lockScroll(dialog); // on every open
 | `.am-sheet` | Bottom sheet |
 | `.am-menu`, `.am-tip` | Popover menu and toggletip anchored to the invoker (`popovertarget`); centered without anchor positioning |
 | `details.am-details` | Rotating arrow on the `summary` |
+| `.am-table-wrap` (`.am-table-cards`) | Container for `createTable`, horizontal scroll, optional card mode |
+| `nav.am-pagination` | Targets and current page for pagination |
 
 Drawer next to a fixed column on wider screens: render the content twice (a `<nav>` column shown from the breakpoint and the `.am-drawer` for small screens; in Angular, one `ng-template` used in both). A closed `<dialog>` shown as a column keeps the `dialog` role in the accessibility tree, so the library does not offer that.
 

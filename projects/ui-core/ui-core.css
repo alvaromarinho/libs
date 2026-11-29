@@ -334,12 +334,167 @@
 }
 
 /* =====================================================================
+   Table (createTable): wrapper, sort button, alignment, loading
+   ===================================================================== */
+
+/* Size containment does not apply to table boxes: the wrapper is the container. */
+.am-table-wrap {
+    container: am-table / inline-size;
+    overflow-x: auto;
+}
+
+.am-table :where([data-am-align="start"]) { text-align: start; }
+.am-table :where([data-am-align="center"]) { text-align: center; }
+.am-table :where([data-am-align="end"]) { text-align: end; }
+
+.am-table :where(.am-table-empty) {
+    padding-block: calc(var(--am-space, 1rem) * 1.5);
+    text-align: center;
+    opacity: 0.75;
+}
+
+.am-table :where(.am-table-body) {
+    transition: opacity 0.2s;
+}
+
+.am-table:where([aria-busy]) :where(.am-table-body) {
+    opacity: 0.5;
+}
+
+.am-table-sort {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25em;
+    min-block-size: 24px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    text-align: inherit;
+    text-transform: inherit;
+    cursor: pointer;
+}
+
+.am-table-sort::after {
+    content: "↕";
+    content: "↕" / "";
+    opacity: 0.4;
+}
+
+:where([aria-sort="ascending"]) > .am-table-sort::after {
+    content: "↑";
+    content: "↑" / "";
+    opacity: 1;
+}
+
+:where([aria-sort="descending"]) > .am-table-sort::after {
+    content: "↓";
+    content: "↓" / "";
+    opacity: 1;
+}
+
+@media (pointer: coarse) {
+    .am-table-sort {
+        min-block-size: 2.75rem;
+    }
+}
+
+/* Card mode (opt-in with .am-table-cards on the wrapper): one card per row, label before each value. */
+@container am-table (width < 36rem) {
+    .am-table-cards :where(.am-table, .am-table-body, .am-table-body > tr, .am-table-body > tr > td) {
+        display: block;
+    }
+
+    .am-table-cards :where(.am-table-head) {
+        position: absolute;
+        inline-size: 1px;
+        block-size: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+
+    .am-table-cards :where(.am-table-body > tr) {
+        margin-block-end: calc(var(--am-space, 1rem) / 2);
+        padding: calc(var(--am-space, 1rem) / 2) var(--am-space, 1rem);
+        border: var(--am-border-width, 1px) solid var(--am-border-color, rgb(0 0 0 / 0.175));
+        border-radius: var(--am-radius, 0.375rem);
+        background: var(--am-bg, Canvas);
+    }
+
+    .am-table-cards :where(.am-table-body > tr > td) {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: var(--am-space, 1rem);
+        padding-block: 0.25rem;
+        text-align: end;
+    }
+
+    .am-table-cards :where(.am-table-body > tr > td:not(.am-table-empty))::before {
+        content: attr(data-label);
+        content: attr(data-label) / "";
+        font-weight: 600;
+        text-align: start;
+    }
+
+    .am-table-cards :where(.am-table-body > tr > td.am-table-empty) {
+        justify-content: center;
+    }
+
+    .am-table-cards :where(.am-table-body > tr > td:empty) {
+        display: none;
+    }
+}
+
+/* =====================================================================
+   Pagination: <nav class="am-pagination" aria-label="…">, current page with aria-current="page"
+   ===================================================================== */
+
+.am-pagination :where(ul, ol) {
+    display: flex;
+    flex-wrap: wrap;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.am-pagination :where(button, a, span) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: 24px;
+    min-block-size: 24px;
+}
+
+.am-pagination :where([aria-current="page"]) {
+    background: var(--am-primary, Highlight);
+    color: var(--am-primary-fg, HighlightText);
+}
+
+.am-pagination :where(button:disabled) {
+    opacity: 0.5;
+    cursor: default;
+}
+
+@media (pointer: coarse) {
+    .am-pagination :where(button, a, span) {
+        min-inline-size: 2.75rem;
+        min-block-size: 2.75rem;
+    }
+}
+
+/* =====================================================================
    Reduced motion
    ===================================================================== */
 
 @media (prefers-reduced-motion: reduce) {
     :is(.am-dialog, .am-drawer, .am-sheet, .am-toast),
-    .am-details > :where(summary)::after {
+    .am-details > :where(summary)::after,
+    .am-table :where(.am-table-body) {
         transition: none;
     }
 }

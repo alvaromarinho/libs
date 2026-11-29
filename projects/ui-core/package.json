@@ -1,13 +1,15 @@
 {
   "name": "@alvaromarinho/ui-core",
   "version": "0.1.0",
-  "description": "Framework-free UI pieces on top of native HTML: toast and dialog helpers, plus a neutral stylesheet",
+  "description": "Framework-free UI pieces on top of native HTML: toast, dialog, table and pagination helpers, plus a neutral stylesheet",
   "author": "Alvaro Marinho",
   "license": "MIT",
   "keywords": [
     "dialog",
     "toast",
     "popover",
+    "table",
+    "pagination",
     "ui",
     "native"
   ],
@@ -28,6 +30,14 @@
     "./dialog": {
       "types": "./dist/dialog.d.ts",
       "default": "./dist/dialog.js"
+    },
+    "./table": {
+      "types": "./dist/table.d.ts",
+      "default": "./dist/table.js"
+    },
+    "./pagination": {
+      "types": "./dist/pagination.d.ts",
+      "default": "./dist/pagination.js"
     },
     "./ui-core.css": "./ui-core.css"
   },
