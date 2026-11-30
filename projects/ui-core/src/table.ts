@@ -43,6 +43,16 @@ export interface TableHandle<T> {
     destroy(): void;
 }
 
+interface FocusedControl {
+    row: number;
+    cell: number;
+    name: string;
+}
+
+function accessibleName(element: Element): string {
+    return element.getAttribute('aria-label') ?? element.textContent?.trim() ?? '';
+}
+
 const DEFAULT_LABELS: TableLabels = { empty: 'No data', loading: 'Loading…', missing: '—' };
 
 const ARIA_SORT: Record<SortDirection, 'ascending' | 'descending'> = { asc: 'ascending', desc: 'descending' };
@@ -65,6 +75,7 @@ export function createTable<T>(table: HTMLTableElement, options: TableOptions<T>
     let rows = options.rows ?? [];
     let loading = options.loading ?? false;
     let sort = options.sort ?? null;
+    let ownTabIndex = false;
     let destroyed = false;
 
     const head = document.createElement('thead');
@@ -155,6 +166,7 @@ export function createTable<T>(table: HTMLTableElement, options: TableOptions<T>
 
     function paintBody(): void {
         paintBusy();
+        const focused = focusedControl();
         if (rows.length === 0) {
             const tr = document.createElement('tr');
             const td = document.createElement('td');
@@ -163,9 +175,37 @@ export function createTable<T>(table: HTMLTableElement, options: TableOptions<T>
             td.textContent = loading ? labels.loading : labels.empty;
             tr.append(td);
             body.replaceChildren(tr);
+        } else {
+            body.replaceChildren(...rows.map(bodyRow));
+        }
+        restoreFocus(focused);
+    }
+
+    function focusedControl(): FocusedControl | null {
+        const active = document.activeElement;
+        const td = active instanceof HTMLElement && body.contains(active) ? active.closest('td') : null;
+        if (!active || !td || !(td.parentElement instanceof HTMLTableRowElement)) {
+            return null;
+        }
+        return { row: td.parentElement.sectionRowIndex, cell: td.cellIndex, name: accessibleName(active) };
+    }
+
+    function restoreFocus(focused: FocusedControl | null): void {
+        if (!focused) {
             return;
         }
-        body.replaceChildren(...rows.map(bodyRow));
+        const cell = body.rows[focused.row]?.cells[focused.cell];
+        const controls = cell ? [...cell.querySelectorAll<HTMLElement>('button, a[href], input, select, textarea')] : [];
+        const same = controls.find(control => accessibleName(control) === focused.name);
+        if (same) {
+            same.focus();
+            return;
+        }
+        if (!table.hasAttribute('tabindex')) {
+            table.tabIndex = -1;
+            ownTabIndex = true;
+        }
+        table.focus();
     }
 
     function bodyRow(row: T): HTMLTableRowElement {
@@ -253,6 +293,9 @@ export function createTable<T>(table: HTMLTableElement, options: TableOptions<T>
             body.remove();
             table.classList.remove('am-table');
             table.removeAttribute('aria-busy');
+            if (ownTabIndex) {
+                table.removeAttribute('tabindex');
+            }
         },
     };
 }

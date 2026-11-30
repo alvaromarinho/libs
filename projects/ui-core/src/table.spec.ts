@@ -157,6 +157,36 @@ describe('createTable', () => {
         expect(table.getAttribute('aria-busy')).toBe('true');
     });
 
+    it('new rows keep focus on the same control of the same row and cell', () => {
+        const action = (label: string) => () => Object.assign(document.createElement('button'), { textContent: label });
+        handle = createTable(table, { columns: [{ label: 'Editar', render: action('Editar') }, { label: 'Apagar', render: action('Apagar') }], rows: PLANTS });
+        table.querySelectorAll<HTMLButtonElement>('.am-table-body tr')[1].querySelectorAll('button')[1].focus();
+        handle.update({ rows: [...PLANTS] });
+        const focused = document.activeElement as HTMLButtonElement;
+        expect(focused.textContent).toBe('Apagar');
+        expect((focused.closest('tr') as HTMLTableRowElement).sectionRowIndex).toBe(1);
+    });
+
+    it('focus goes to the table when the focused row is gone, and destroy removes the tabindex it added', () => {
+        handle = createTable(table, { columns: [{ label: 'Ação', render: () => Object.assign(document.createElement('button'), { textContent: 'Apagar' }) }], rows: PLANTS });
+        table.querySelectorAll<HTMLButtonElement>('.am-table-body button')[1].focus();
+        handle.update({ rows: [PLANTS[0]] });
+        expect(document.activeElement).toBe(table);
+        expect(table.getAttribute('tabindex')).toBe('-1');
+        handle.destroy();
+        handle = undefined;
+        expect(table.hasAttribute('tabindex')).toBe(false);
+    });
+
+    it('focus outside the table is left alone', () => {
+        const outside = document.body.appendChild(document.createElement('button'));
+        handle = createTable(table, { columns: [{ label: 'Nome', field: 'name' }], rows: PLANTS });
+        outside.focus();
+        handle.update({ rows: [] });
+        expect(document.activeElement).toBe(outside);
+        outside.remove();
+    });
+
     it('update after destroy does nothing', () => {
         handle = createTable(table, { columns: [{ label: 'Nome', field: 'name' }], rows: PLANTS });
         handle.destroy();
