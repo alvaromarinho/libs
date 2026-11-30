@@ -17,6 +17,10 @@
     --am-danger: var(--bs-danger);
     --am-warning: var(--bs-warning);
     --am-info: var(--bs-info);
+    --am-primary-fg: var(--bs-white);
+    --am-muted: var(--bs-secondary-color);
+    --am-hover: var(--bs-tertiary-bg);
+    --am-focus: rgba(var(--bs-primary-rgb), 0.5);
 }
 
 /* =====================================================================

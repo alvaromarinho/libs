@@ -8,7 +8,8 @@ Framework-free helpers on top of native HTML (`<dialog>`, popover, `<details>`),
 | `@alvaromarinho/ui-core/dialog` | `lightDismiss`, `lockScroll` |
 | `@alvaromarinho/ui-core/table` | `createTable` |
 | `@alvaromarinho/ui-core/pagination` | `pages`, `pageCount`, `pageRange` |
-| `@alvaromarinho/ui-core/ui-core.css` | Structure for dialog, drawer, sheet, menu, toggletip, `<details>`, toast, table and pagination |
+| `@alvaromarinho/ui-core/calendar-grid` | `createCalendarGrid` and date-string helpers |
+| `@alvaromarinho/ui-core/ui-core.css` | Structure for dialog, drawer, sheet, menu, toggletip, `<details>`, toast, table, pagination and calendar grid |
 
 Skin: `@alvaromarinho/ui-bootstrap` maps the `--am-*` tokens to Bootstrap variables. Without a skin, the pieces use neutral system colors.
 
@@ -98,6 +99,31 @@ pageRange(3, 10, 25);   // { start: 21, end: 25 }, for "Showing 21–25 of 25"
 - `pages(current, total, span = 5)`: the first, the last and `span` pages around the current one; a gap that would hide a single page shows the page.
 - The markup is the project's: `<nav class="am-pagination" aria-label="…">` with buttons or links, `aria-current="page"` on the current one, `disabled` on previous or next at the edges and `aria-label` on icon-only buttons. The stylesheet gives every control a 24 px target (44 px with a coarse pointer).
 
+## Calendar grid
+
+```ts
+import { createCalendarGrid } from '@alvaromarinho/ui-core/calendar-grid';
+
+const grid = createCalendarGrid(element, {
+    value: '2026-11-10',
+    min: '2026-01-01',
+    locale: 'pt-BR',
+    labels: { previous: 'Mês anterior', next: 'Próximo mês' },
+    onSelect: date => save(date),       // '2026-11-12'
+    onMonthChange: month => load(month), // '2026-12'
+});
+grid.update({ value: '2026-12-01', max: '2026-12-31' });
+grid.focus();
+grid.destroy();
+```
+
+- Dates are `YYYY-MM-DD` strings in and out; no `Date` in local time on the way, so there is no time zone shift. `today` defaults to the device's date.
+- ARIA grid pattern: one day in the tab order; arrows move a day or a week, Home/End go to the start and end of the week, PageUp/PageDown change the month (with Shift, the year), Enter or Space selects. The left and right arrows swap in RTL.
+- Today has `aria-current="date"`, the selected day `aria-selected="true"`, days of the months around it `data-am-outside`, and days outside `min`/`max` `aria-disabled="true"` (they keep the focus but do not select). The month buttons use `aria-disabled` at the bounds too, so the focus never drops.
+- The first day of the week comes from the locale (`Intl.Locale` week info, else CLDR data for the region); `firstDay` (1 = Monday … 7 = Sunday) overrides it.
+- `renderDay(date)` adds content after the day number (`Node`, or a string as text).
+- Pure helpers for the same strings: `isDate`, `today`, `addDays`, `addMonths` (31/01 + 1 month = last day of February), `weekday`, `firstDayOfWeek`, `monthWeeks`, `moveDate`, `clampDate`.
+
 ## CSS
 
 ```css
@@ -113,10 +139,11 @@ pageRange(3, 10, 25);   // { start: 21, end: 25 }, for "Showing 21–25 of 25"
 | `details.am-details` | Rotating arrow on the `summary` |
 | `.am-table-wrap` (`.am-table-cards`) | Container for `createTable`, horizontal scroll, optional card mode |
 | `nav.am-pagination` | Targets and current page for pagination |
+| `.am-calendar` | Month grid built by `createCalendarGrid`: 36 px days (44 px with a coarse pointer), today, selected, outside and disabled states |
 
 Drawer next to a fixed column on wider screens: render the content twice (a `<nav>` column shown from the breakpoint and the `.am-drawer` for small screens; in Angular, one `ng-template` used in both). A closed `<dialog>` shown as a column keeps the `dialog` role in the accessibility tree, so the library does not offer that.
 
-Selectors weigh one class (the component's); states and children sit in `:where()`. They beat the element rules of a CSS reset (Bootstrap's reboot) and lose to any project rule with a class loaded later. Tokens (all optional): `--am-bg`, `--am-fg`, `--am-border-color`, `--am-border-width`, `--am-radius`, `--am-radius-lg`, `--am-shadow`, `--am-shadow-lg`, `--am-space`, `--am-dialog-width`, `--am-drawer-width`, `--am-menu-gap`, `--am-toast-width`, `--am-toast-z`, `--am-toast-bg`, `--am-toast-fg`, `--am-toast-border`, `--am-toast-icon-color`, `--am-primary`, `--am-success`, `--am-danger`, `--am-warning`, `--am-info`.
+Selectors weigh one class (the component's); states and children sit in `:where()`. They beat the element rules of a CSS reset (Bootstrap's reboot) and lose to any project rule with a class loaded later. Tokens (all optional): `--am-bg`, `--am-fg`, `--am-border-color`, `--am-border-width`, `--am-radius`, `--am-radius-lg`, `--am-shadow`, `--am-shadow-lg`, `--am-space`, `--am-dialog-width`, `--am-drawer-width`, `--am-menu-gap`, `--am-toast-width`, `--am-toast-z`, `--am-toast-bg`, `--am-toast-fg`, `--am-toast-border`, `--am-toast-icon-color`, `--am-primary`, `--am-success`, `--am-danger`, `--am-warning`, `--am-info`, `--am-primary-fg`, `--am-muted`, `--am-hover`, `--am-focus`.
 
 ## Credits
 
