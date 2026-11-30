@@ -122,10 +122,12 @@ export function firstDayOfWeek(locale?: string): Weekday {
 export function monthWeeks(month: string, firstDay: Weekday = 1): string[][] {
     const first = `${month}-01`;
     const [year, monthNumber] = parts(first);
-    const last = format(year, monthNumber, daysInMonth(year, monthNumber));
-    let day = addDays(first, -((weekday(first) - firstDay + 7) % 7));
+    const offset = (weekday(first) - firstDay + 7) % 7;
+    // Counted, not compared as strings: '10000-01-01' sorts before '9999-12-31'.
+    const count = Math.ceil((offset + daysInMonth(year, monthNumber)) / 7);
+    let day = addDays(first, -offset);
     const weeks: string[][] = [];
-    while (day <= last) {
+    while (weeks.length < count) {
         const week: string[] = [];
         for (let i = 0; i < 7; i++) {
             week.push(day);
@@ -155,6 +157,21 @@ export function moveDate(date: string, key: string, options: { firstDay?: Weekda
         case 'PageDown': return addMonths(date, options.shift ? 12 : 1);
         default: return null;
     }
+}
+
+/** True when `element` is laid out right to left (`:dir(rtl)`, else the closest `dir` attribute). */
+export function isRtl(element: Element): boolean {
+    try {
+        return element.matches(':dir(rtl)');
+    } catch {
+        return element.closest('[dir]')?.getAttribute('dir')?.toLowerCase() === 'rtl';
+    }
+}
+
+/** A `Date` at 00:00 UTC of `date`, for `Intl.DateTimeFormat` with `timeZone: 'UTC'`. */
+export function toUtcDate(date: string): Date {
+    const [year, month, day] = parts(date);
+    return new Date(utcTime(year, month - 1, day));
 }
 
 /** `date` moved inside `[min, max]`; a missing or invalid bound is open. */
@@ -209,11 +226,6 @@ function validLocale(locale: string): string {
     }
 }
 
-function utc(date: string): Date {
-    const [year, month, day] = parts(date);
-    return new Date(utcTime(year, month - 1, day));
-}
-
 // ---------- grid ----------
 
 /**
@@ -231,8 +243,8 @@ export function createCalendarGrid(container: HTMLElement, options: CalendarGrid
             labels[key] = value;
         }
     }
-    const titleFormat = new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric', timeZone: 'UTC' });
-    const dayFormat = new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+    const titleFormat = new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric', calendar: 'gregory', timeZone: 'UTC' });
+    const dayFormat = new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', calendar: 'gregory', timeZone: 'UTC' });
 
     let value: string | null = isDate(options.value) ? options.value : null;
     let min: string | null = isDate(options.min) ? options.min : null;
@@ -282,11 +294,11 @@ export function createCalendarGrid(container: HTMLElement, options: CalendarGrid
     function weekdayRow(): HTMLTableSectionElement {
         const thead = document.createElement('thead');
         const tr = document.createElement('tr');
-        const short = new Intl.DateTimeFormat(locale, { weekday: 'short', timeZone: 'UTC' });
-        const long = new Intl.DateTimeFormat(locale, { weekday: 'long', timeZone: 'UTC' });
+        const short = new Intl.DateTimeFormat(locale, { weekday: 'short', calendar: 'gregory', timeZone: 'UTC' });
+        const long = new Intl.DateTimeFormat(locale, { weekday: 'long', calendar: 'gregory', timeZone: 'UTC' });
         // 2024-01-01 is a Monday (ISO 1).
         for (let i = 0; i < 7; i++) {
-            const date = utc(addDays('2024-01-01', (firstDay - 1 + i) % 7));
+            const date = toUtcDate(addDays('2024-01-01', (firstDay - 1 + i) % 7));
             const th = document.createElement('th');
             th.scope = 'col';
             th.abbr = long.format(date);
@@ -306,14 +318,14 @@ export function createCalendarGrid(container: HTMLElement, options: CalendarGrid
     }
 
     function disabled(date: string): boolean {
-        return (min !== null && date < min) || (max !== null && date > max);
+        return !isDate(date) || (min !== null && date < min) || (max !== null && date > max);
     }
 
     function render(): void {
         const hadFocus = body.contains(document.activeElement);
-        title.textContent = titleFormat.format(utc(`${shown}-01`));
+        title.textContent = titleFormat.format(toUtcDate(`${shown}-01`));
         setDisabled(previous, min !== null && `${shown}-01` <= min);
-        setDisabled(next, max !== null && addMonths(`${shown}-01`, 1) > max);
+        setDisabled(next, shown === '9999-12' || (max !== null && shown >= max.slice(0, 7)));
         body.replaceChildren(...monthWeeks(shown, firstDay).map(week => {
             const tr = document.createElement('tr');
             tr.append(...week.map(cell));
@@ -328,7 +340,7 @@ export function createCalendarGrid(container: HTMLElement, options: CalendarGrid
         const td = document.createElement('td');
         td.dataset['amDate'] = date;
         td.tabIndex = date === active ? 0 : -1;
-        td.setAttribute('aria-label', dayFormat.format(utc(date)));
+        td.setAttribute('aria-label', dayFormat.format(toUtcDate(date)));
         if (date === value) {
             td.setAttribute('aria-selected', 'true');
         }
@@ -442,7 +454,7 @@ export function createCalendarGrid(container: HTMLElement, options: CalendarGrid
             select(from);
             return;
         }
-        const rtl = getComputedStyle(container).direction === 'rtl';
+        const rtl = isRtl(container);
         const target = moveDate(from, event.key, { firstDay, shift: event.shiftKey, rtl });
         if (target) {
             event.preventDefault();

@@ -1,7 +1,7 @@
 {
   "name": "@alvaromarinho/ui-core",
   "version": "0.1.0",
-  "description": "Framework-free UI pieces on top of native HTML: toast, dialog, table, pagination and calendar grid helpers, plus a neutral stylesheet",
+  "description": "Framework-free UI pieces on top of native HTML: toast, dialog, table, pagination, calendar grid and date picker helpers, plus a neutral stylesheet",
   "author": "Alvaro Marinho",
   "license": "MIT",
   "keywords": [
@@ -12,6 +12,7 @@
     "pagination",
     "calendar",
     "date",
+    "datepicker",
     "ui",
     "native"
   ],
@@ -44,6 +45,10 @@
     "./calendar-grid": {
       "types": "./dist/calendar-grid.d.ts",
       "default": "./dist/calendar-grid.js"
+    },
+    "./date-picker": {
+      "types": "./dist/date-picker.d.ts",
+      "default": "./dist/date-picker.js"
     },
     "./ui-core.css": "./ui-core.css"
   },

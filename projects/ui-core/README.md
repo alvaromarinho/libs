@@ -9,7 +9,8 @@ Framework-free helpers on top of native HTML (`<dialog>`, popover, `<details>`),
 | `@alvaromarinho/ui-core/table` | `createTable` |
 | `@alvaromarinho/ui-core/pagination` | `pages`, `pageCount`, `pageRange` |
 | `@alvaromarinho/ui-core/calendar-grid` | `createCalendarGrid` and date-string helpers |
-| `@alvaromarinho/ui-core/ui-core.css` | Structure for dialog, drawer, sheet, menu, toggletip, `<details>`, toast, table, pagination and calendar grid |
+| `@alvaromarinho/ui-core/date-picker` | `createDatePicker`, `parseValue`, `formatValue`, `isValue` |
+| `@alvaromarinho/ui-core/ui-core.css` | Structure for dialog, drawer, sheet, menu, toggletip, `<details>`, toast, table, pagination, calendar grid and date picker |
 
 Skin: `@alvaromarinho/ui-bootstrap` maps the `--am-*` tokens to Bootstrap variables. Without a skin, the pieces use neutral system colors.
 
@@ -118,11 +119,44 @@ grid.destroy();
 ```
 
 - Dates are `YYYY-MM-DD` strings in and out; no `Date` in local time on the way, so there is no time zone shift. `today` defaults to the device's date.
-- ARIA grid pattern: one day in the tab order; arrows move a day or a week, Home/End go to the start and end of the week, PageUp/PageDown change the month (with Shift, the year), Enter or Space selects. The left and right arrows swap in RTL.
+- ARIA grid pattern: one day in the tab order; arrows move a day or a week, Home/End go to the start and end of the week, PageUp/PageDown change the month (with Shift, the year), Enter or Space selects. The left and right arrows swap in RTL, read from the `dir` attribute (`:dir(rtl)`), not from `direction` set only in CSS.
 - Today has `aria-current="date"`, the selected day `aria-selected="true"`, days of the months around it `data-am-outside`, and days outside `min`/`max` `aria-disabled="true"` (they keep the focus but do not select). The month buttons use `aria-disabled` at the bounds too, so the focus never drops.
 - The first day of the week comes from the locale (`Intl.Locale` week info, else CLDR data for the region); `firstDay` (1 = Monday … 7 = Sunday) overrides it.
 - `renderDay(date)` adds content after the day number (`Node`, or a string as text).
-- Pure helpers for the same strings: `isDate`, `today`, `addDays`, `addMonths` (31/01 + 1 month = last day of February), `weekday`, `firstDayOfWeek`, `monthWeeks`, `moveDate`, `clampDate`.
+- Pure helpers for the same strings: `isDate`, `today`, `addDays`, `addMonths` (31/01 + 1 month = last day of February), `weekday`, `firstDayOfWeek`, `monthWeeks`, `moveDate`, `clampDate`, `toUtcDate` (a `Date` at 00:00 UTC, for `Intl.DateTimeFormat` with `timeZone: 'UTC'`) and `isRtl(element)`.
+
+## Date picker
+
+```html
+<label for="start">Start</label>
+<div class="input-group">
+    <input id="start" class="form-control" autocomplete="off" inputmode="numeric" placeholder="dd/mm/aaaa">
+    <button id="start-pick" type="button" class="btn btn-outline-secondary"><i class="bi bi-calendar" aria-hidden="true"></i></button>
+</div>
+```
+
+```ts
+import { createDatePicker } from '@alvaromarinho/ui-core/date-picker';
+
+const picker = createDatePicker({
+    input: document.querySelector('#start'),
+    button: document.querySelector('#start-pick'),
+    popoverAfter: document.querySelector('#start-pick').closest('.input-group'),
+    value: '2026-11-03',
+    max: '2026-12-31',
+    locale: 'pt-BR',
+    labels: { open: 'Escolher data', previous: 'Mês anterior', next: 'Próximo mês', invalid: 'Data inválida' },
+    onChange: (value, { invalid }) => save(value, invalid),   // '2026-11-04', or '' with invalid: true while the text is not a date
+});
+picker.update({ min: '2026-11-01' });
+```
+
+- Modes: `date` (`YYYY-MM-DD`, month grid), `month` (`YYYY-MM`, twelve months) and `year` (`YYYY`, twelve years), years 0001 to 9999 (year 0 is 1 BC in `Intl`). Values are strings in and out; no time zone on the way. Dates are Gregorian and the field uses digits 0–9 in any locale (`th-TH`, `ar-EG`, `ja-JP-u-ca-japanese`); typing accepts the locale's own digits, Arabic-Indic, Persian and full-width digits too. A full date as `min`/`max` of a month or year picker is cut to the mode.
+- The field shows the value in the locale's numeric format and accepts typing in the locale's order with any separator, or digits alone (8, 6 or 4), as the iPhone numeric keypad has no separator. The year needs 4 digits. Text that is not a value gives `onChange('', { invalid: true })`, `invalid()` true and a native validation message (`labels.invalid`); a framework that sets `novalidate` (Angular) reads `invalid` instead, to tell "invalid date" from "required". A valid date outside `min`/`max` is kept, for the form to validate. `update({ value })` while the field has the focus rewrites its text on `change` or `blur` (an `update` with the same value keeps the invalid state while the person types); `form.reset()` resets the value and the hidden input; invalid text stays on `change`, so the person sees what to fix.
+- The popover opens from the button only (`popovertarget`), never on focus: on a phone the keyboard would cover it. It is created next to the button, or after `popoverAfter`, so it works inside a modal `<dialog>`. Inside Bootstrap's `.input-group`, pass the group as `popoverAfter`: as the group's last child the popover would take the button's corner radius and get the group's `-1px` margin. Anchored below the button with anchor positioning; centered without it. Esc and a click outside close it; picking a value closes it and returns the focus to the button (in the field, a phone would open the keyboard). `destroy()` closes it, returns the focus to the button and clears the validation message.
+- Without `input`, the button shows the value (`novembro de 2026`), for a filter with no field: `createDatePicker({ mode: 'month', button, onChange })`.
+- `name` adds an `<input type="hidden">` with the value, for a native form. In a framework, bind the value through `onChange` and `update({ value })`.
+- `parseValue(text, mode, locale)` returns the value, `''` for empty text or `null`; `formatValue(value, mode, locale)` gives the text for the field.
 
 ## CSS
 
@@ -139,6 +173,7 @@ grid.destroy();
 | `details.am-details` | Rotating arrow on the `summary` |
 | `.am-table-wrap` (`.am-table-cards`) | Container for `createTable`, horizontal scroll, optional card mode |
 | `nav.am-pagination` | Targets and current page for pagination |
+| `.am-datepicker` | Popover of `createDatePicker`, anchored to the button with fallback |
 | `.am-calendar` | Month grid built by `createCalendarGrid`: 36 px days (44 px with a coarse pointer), today, selected, outside and disabled states |
 
 Drawer next to a fixed column on wider screens: render the content twice (a `<nav>` column shown from the breakpoint and the `.am-drawer` for small screens; in Angular, one `ng-template` used in both). A closed `<dialog>` shown as a column keeps the `dialog` role in the accessibility tree, so the library does not offer that.

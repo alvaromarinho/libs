@@ -226,6 +226,26 @@ describe('createCalendarGrid', () => {
         expect(title()).toBe('dezembro de 2025');
     });
 
+    it('ends the weeks of December 9999', () => {
+        expect(monthWeeks('9999-12', 1)).toHaveLength(5);
+    });
+
+    it('stops at December 9999: no next month and no day of year 10000', () => {
+        grid = createCalendarGrid(container, { value: '9999-12-31', today: '2026-11-15' });
+        expect(container.querySelector('.am-calendar-next')!.getAttribute('aria-disabled')).toBe('true');
+        const after = [...container.querySelectorAll<HTMLElement>('td[data-am-date^="10000"]')];
+        expect(after.length).toBeGreaterThan(0);
+        expect(after.every(td => td.getAttribute('aria-disabled') === 'true')).toBe(true);
+    });
+
+    it('swaps the arrows inside dir="rtl"', () => {
+        container.dir = 'rtl';
+        grid = createCalendarGrid(container, { today: '2026-11-15' });
+        grid.focus();
+        key('ArrowRight');
+        expect(document.activeElement).toBe(cell('2026-11-14'));
+    });
+
     it('selects with Enter and Space', () => {
         const onSelect = vi.fn();
         grid = createCalendarGrid(container, { today: '2026-11-30', onSelect });

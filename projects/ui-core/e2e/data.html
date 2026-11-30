@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <title>Prova do seletor de data</title>
+    <link rel="stylesheet" href="/node_modules/bootstrap/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="/projects/ui-core/ui-core.css">
+    <link rel="stylesheet" href="/projects/ui-bootstrap/ui-bootstrap.css">
+</head>
+<body class="p-3">
+    <main>
+        <h1 class="h3">Seletor de data</h1>
+
+        <form id="formulario" class="d-grid gap-3 col-12 col-sm-6 col-lg-3">
+            <div>
+                <label for="inicio" class="form-label">Início</label>
+                <div class="input-group">
+                    <input id="inicio" class="form-control" autocomplete="off" inputmode="numeric" placeholder="dd/mm/aaaa">
+                    <button id="inicio-abrir" type="button" class="btn btn-outline-secondary">📅</button>
+                </div>
+            </div>
+            <p class="mb-0">Valor: <output id="valor-inicio"></output></p>
+
+            <div>
+                <label for="competencia" class="form-label">Competência</label>
+                <div class="input-group">
+                    <input id="competencia" class="form-control" autocomplete="off" inputmode="numeric" placeholder="mm/aaaa">
+                    <button id="competencia-abrir" type="button" class="btn btn-outline-secondary">📅</button>
+                </div>
+            </div>
+
+            <div>
+                <span class="form-label d-block">Filtro do mês</span>
+                <button id="filtro" type="button" class="btn btn-outline-primary"></button>
+                <output id="valor-filtro"></output>
+            </div>
+        </form>
+
+        <button id="abrir-modal" type="button" class="btn btn-primary mt-4">Abrir modal</button>
+        <dialog id="modal" class="am-dialog" aria-labelledby="modal-titulo">
+            <div class="am-dialog-header">
+                <h2 id="modal-titulo" class="am-dialog-title h5">Registrar</h2>
+            </div>
+            <div class="am-dialog-body">
+                <label for="no-modal" class="form-label">Data</label>
+                <div class="input-group">
+                    <input id="no-modal" class="form-control" autocomplete="off" inputmode="numeric">
+                    <button id="no-modal-abrir" type="button" class="btn btn-outline-secondary">📅</button>
+                </div>
+                <output id="valor-modal"></output>
+            </div>
+        </dialog>
+    </main>
+
+    <script type="module">
+        import { createDatePicker } from '/projects/ui-core/dist/date-picker.js';
+
+        const labels = { open: 'Escolher data', previous: 'Mês anterior', next: 'Próximo mês', invalid: 'Data inválida' };
+        const saida = id => value => {
+            document.querySelector(id).value = value;
+        };
+
+        const grupo = id => document.querySelector(id).closest('.input-group');
+
+        window.inicio = createDatePicker({
+            input: document.querySelector('#inicio'),
+            button: document.querySelector('#inicio-abrir'),
+            popoverAfter: grupo('#inicio-abrir'),
+            value: '2026-11-10',
+            today: '2026-11-30',
+            max: '2026-12-31',
+            name: 'inicio',
+            labels,
+            onChange: saida('#valor-inicio'),
+        });
+
+        createDatePicker({
+            mode: 'month',
+            input: document.querySelector('#competencia'),
+            button: document.querySelector('#competencia-abrir'),
+            popoverAfter: grupo('#competencia-abrir'),
+            today: '2026-11-30',
+            labels: { open: 'Escolher mês', previous: 'Ano anterior', next: 'Próximo ano', invalid: 'Mês inválido' },
+        });
+
+        createDatePicker({
+            mode: 'month',
+            button: document.querySelector('#filtro'),
+            value: '2026-11',
+            today: '2026-11-30',
+            labels: { open: 'Escolher mês', previous: 'Ano anterior', next: 'Próximo ano', empty: 'Escolher mês' },
+            onChange: saida('#valor-filtro'),
+        });
+
+        createDatePicker({
+            input: document.querySelector('#no-modal'),
+            button: document.querySelector('#no-modal-abrir'),
+            popoverAfter: grupo('#no-modal-abrir'),
+            today: '2026-11-30',
+            labels,
+            onChange: saida('#valor-modal'),
+        });
+
+        document.querySelector('#abrir-modal').addEventListener('click', () => {
+            document.querySelector('#modal').showModal();
+        });
+    </script>
+</body>
+</html>
