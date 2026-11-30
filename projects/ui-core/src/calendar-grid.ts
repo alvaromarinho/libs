@@ -22,6 +22,8 @@ export interface CalendarGridOptions {
     labels?: Partial<CalendarGridLabels>;
     /** Extra content for a day, after its number (events, marks). A string becomes text. */
     renderDay?: (date: string) => Node | string | null;
+    /** Text added to the day's accessible name (`3 de novembro de 2026, 2 eventos`), as the name hides the cell content. */
+    describeDay?: (date: string) => string | null;
     onSelect?: (date: string) => void;
     onMonthChange?: (month: string) => void;
 }
@@ -218,6 +220,11 @@ function defaultLocale(): string {
     return (typeof document !== 'undefined' && document.documentElement.lang) || (typeof navigator !== 'undefined' && navigator.language) || 'en';
 }
 
+/** Canonical form of `locale`, else of `<html lang>` or the browser's; `en` when malformed. */
+export function resolveLocale(locale?: string | null): string {
+    return validLocale(locale ?? defaultLocale());
+}
+
 function validLocale(locale: string): string {
     try {
         return Intl.getCanonicalLocales(locale)[0] ?? 'en';
@@ -235,7 +242,7 @@ function validLocale(locale: string): string {
  * `aria-disabled` and do not select.
  */
 export function createCalendarGrid(container: HTMLElement, options: CalendarGridOptions = {}): CalendarGridHandle {
-    const locale = validLocale(options.locale ?? defaultLocale());
+    const locale = resolveLocale(options.locale);
     const firstDay = options.firstDay ?? firstDayOfWeek(locale);
     const labels: CalendarGridLabels = { ...DEFAULT_LABELS };
     for (const [key, value] of Object.entries(options.labels ?? {}) as [keyof CalendarGridLabels, string | undefined][]) {
@@ -340,7 +347,8 @@ export function createCalendarGrid(container: HTMLElement, options: CalendarGrid
         const td = document.createElement('td');
         td.dataset['amDate'] = date;
         td.tabIndex = date === active ? 0 : -1;
-        td.setAttribute('aria-label', dayFormat.format(toUtcDate(date)));
+        const description = options.describeDay?.(date);
+        td.setAttribute('aria-label', description ? `${dayFormat.format(toUtcDate(date))}, ${description}` : dayFormat.format(toUtcDate(date)));
         if (date === value) {
             td.setAttribute('aria-selected', 'true');
         }

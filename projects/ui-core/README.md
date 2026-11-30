@@ -9,8 +9,9 @@ Framework-free helpers on top of native HTML (`<dialog>`, popover, `<details>`),
 | `@alvaromarinho/ui-core/table` | `createTable` |
 | `@alvaromarinho/ui-core/pagination` | `pages`, `pageCount`, `pageRange` |
 | `@alvaromarinho/ui-core/calendar-grid` | `createCalendarGrid` and date-string helpers |
+| `@alvaromarinho/ui-core/calendar` | `createCalendar`: month grid with events |
 | `@alvaromarinho/ui-core/date-picker` | `createDatePicker`, `parseValue`, `formatValue`, `isValue` |
-| `@alvaromarinho/ui-core/ui-core.css` | Structure for dialog, drawer, sheet, menu, toggletip, `<details>`, toast, table, pagination, calendar grid and date picker |
+| `@alvaromarinho/ui-core/ui-core.css` | Structure for dialog, drawer, sheet, menu, toggletip, `<details>`, toast, table, pagination, calendar grid, calendar with events and date picker |
 
 Skin: `@alvaromarinho/ui-bootstrap` maps the `--am-*` tokens to Bootstrap variables. Without a skin, the pieces use neutral system colors.
 
@@ -122,8 +123,36 @@ grid.destroy();
 - ARIA grid pattern: one day in the tab order; arrows move a day or a week, Home/End go to the start and end of the week, PageUp/PageDown change the month (with Shift, the year), Enter or Space selects. The left and right arrows swap in RTL, read from the `dir` attribute (`:dir(rtl)`), not from `direction` set only in CSS.
 - Today has `aria-current="date"`, the selected day `aria-selected="true"`, days of the months around it `data-am-outside`, and days outside `min`/`max` `aria-disabled="true"` (they keep the focus but do not select). The month buttons use `aria-disabled` at the bounds too, so the focus never drops.
 - The first day of the week comes from the locale (`Intl.Locale` week info, else CLDR data for the region); `firstDay` (1 = Monday … 7 = Sunday) overrides it.
-- `renderDay(date)` adds content after the day number (`Node`, or a string as text).
-- Pure helpers for the same strings: `isDate`, `today`, `addDays`, `addMonths` (31/01 + 1 month = last day of February), `weekday`, `firstDayOfWeek`, `monthWeeks`, `moveDate`, `clampDate`, `toUtcDate` (a `Date` at 00:00 UTC, for `Intl.DateTimeFormat` with `timeZone: 'UTC'`) and `isRtl(element)`.
+- `renderDay(date)` adds content after the day number (`Node`, or a string as text); `describeDay(date)` adds text to the day's accessible name, which hides that content.
+- Pure helpers for the same strings: `isDate`, `today`, `addDays`, `addMonths` (31/01 + 1 month = last day of February), `weekday`, `firstDayOfWeek`, `monthWeeks`, `moveDate`, `clampDate`, `resolveLocale`, `toUtcDate` (a `Date` at 00:00 UTC, for `Intl.DateTimeFormat` with `timeZone: 'UTC'`) and `isRtl(element)`.
+
+## Calendar with events
+
+```html
+<div id="agenda"></div>
+```
+
+```ts
+import { createCalendar } from '@alvaromarinho/ui-core/calendar';
+
+const calendar = createCalendar<Visit>(document.querySelector('#agenda'), {
+    locale: 'pt-BR',
+    labels: { previous: 'Mês anterior', next: 'Próximo mês', count: n => (n === 1 ? '1 evento' : `${n} eventos`), empty: 'Nenhum evento', allDay: 'Dia todo' },
+    onMonthChange: ({ first, last }) => load(first, last),
+    onEventClick: visit => openVisit(visit),   // the object given in events
+});
+load(calendar.range().first, calendar.range().last);
+
+function load(first: string, last: string): void {
+    api.visits(first, last).subscribe(events => calendar.update({ events }));
+}
+```
+
+- Event: `{ start, end?, title, color?, description? }` plus any field of yours (`createCalendar<T>`). `start`/`end` are `YYYY-MM-DD` (all day) or `YYYY-MM-DDTHH:mm`, read as written, with no time zone; an event shows on every day from `start` to `end`.
+- The cells only show the events: titles up to `maxPerDay` (default 3) and `+N`, or one dot per event when the container is narrower than 36rem. Nothing in a cell takes the focus, so the grid keeps one tab stop and its keyboard (see the month grid); the count goes in the day's accessible name (`labels.count`).
+- The selected day (`value`, default today) is listed below the grid as buttons with time, title and description; `onEventClick` gets the event. No tooltip: the list works on touch and with a screen reader.
+- `onMonthChange({ month, first, last })` gives the days on screen, with those of the months around it, to fetch the events; `range()` gives them for the first fetch. `update({ events, value, month, today })` redraws and keeps the focus.
+- The color goes in `--am-event-color`; titles are text.
 
 ## Date picker
 
@@ -173,6 +202,7 @@ picker.update({ min: '2026-11-01' });
 | `details.am-details` | Rotating arrow on the `summary` |
 | `.am-table-wrap` (`.am-table-cards`) | Container for `createTable`, horizontal scroll, optional card mode |
 | `nav.am-pagination` | Targets and current page for pagination |
+| `.am-events` | Calendar with events of `createCalendar`: day cells with event marks (dots when narrow) and the day's list |
 | `.am-datepicker` | Popover of `createDatePicker`, anchored to the button with fallback |
 | `.am-calendar` | Month grid built by `createCalendarGrid`: 36 px days (44 px with a coarse pointer), today, selected, outside and disabled states |
 

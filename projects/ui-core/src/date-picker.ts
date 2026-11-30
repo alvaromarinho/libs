@@ -1,4 +1,4 @@
-import { createCalendarGrid, isDate, isRtl, toUtcDate, today } from './calendar-grid.js';
+import { createCalendarGrid, isDate, isRtl, resolveLocale, toUtcDate, today } from './calendar-grid.js';
 import type { CalendarGridHandle, Weekday } from './calendar-grid.js';
 
 export type DatePickerMode = 'date' | 'month' | 'year';
@@ -95,7 +95,7 @@ export function formatValue(value: string, mode: DatePickerMode, locale?: string
     if (!isValue(value, mode)) {
         return '';
     }
-    return numericFormat(mode, validLocale(locale))
+    return numericFormat(mode, resolveLocale(locale))
         .formatToParts(toUtcDate(firstDay(value, mode)))
         .map(part => (part.type === 'year' ? part.value.padStart(4, '0') : part.value))
         .join('');
@@ -107,7 +107,7 @@ export function formatValue(value: string, mode: DatePickerMode, locale?: string
  * The year needs 4 digits. Returns `''` for empty text and `null` for text that is not a value.
  */
 export function parseValue(text: string, mode: DatePickerMode, locale?: string): string | null {
-    const tag = validLocale(locale);
+    const tag = resolveLocale(locale);
     const trimmed = latinDigits(text, tag).trim();
     if (trimmed === '') {
         return '';
@@ -186,15 +186,6 @@ function splitDigits(digits: string, order: Intl.DateTimeFormatPartTypes[]): str
         start += size;
         return group;
     });
-}
-
-function validLocale(locale?: string): string {
-    const tag = locale ?? ((typeof document !== 'undefined' && document.documentElement.lang) || (typeof navigator !== 'undefined' && navigator.language) || 'en');
-    try {
-        return Intl.getCanonicalLocales(tag)[0] ?? 'en';
-    } catch {
-        return 'en';
-    }
 }
 
 // ---------- month and year grid ----------
@@ -452,7 +443,7 @@ function createPeriodGrid(container: HTMLElement, unit: 'month' | 'year', locale
  */
 export function createDatePicker(options: DatePickerOptions): DatePickerHandle {
     const mode = options.mode ?? 'date';
-    const locale = validLocale(options.locale);
+    const locale = resolveLocale(options.locale);
     const button = options.button;
     const input = options.input ?? null;
     const labels: DatePickerLabels = { ...DEFAULT_LABELS[mode] };
