@@ -28,6 +28,7 @@ function mergeFirstLast(value: PaginationFirstLast | undefined): Required<Pagina
     imports: [NgTemplateOutlet],
     changeDetection: ChangeDetectionStrategy.OnPush,
     templateUrl: './ng-bs-pagination.component.html',
+    styleUrl: './ng-bs-pagination.component.css',
 })
 export class NgBsPaginationComponent {
 

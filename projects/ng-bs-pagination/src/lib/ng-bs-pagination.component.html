@@ -30,7 +30,7 @@
 
                 @for (page of pages(); track page) {
                     <li class="page-item" [class.active]="page === current()">
-                        <button class="page-link" type="button" (click)="goTo(page)">{{ page }}</button>
+                        <button class="page-link" type="button" (click)="goTo(page)" [attr.aria-current]="page === current() ? 'page' : null">{{ page }}</button>
                     </li>
                 }
 

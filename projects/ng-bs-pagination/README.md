@@ -153,6 +153,11 @@ export class AppComponent {
 | `first`  | `OutputEmitterRef<number>` | Emitted when the "first page" button is clicked     |
 | `last`   | `OutputEmitterRef<number>` | Emitted when the "last page" button is clicked      |
 
+### 2.0.1 (accessibility)
+
+- The current page button has `aria-current="page"`, so screen readers announce it.
+- Page buttons are at least 24×24 px, and 44×44 px on touch screens (`pointer: coarse`). On phones and tablets the buttons get larger, which may widen the pagination.
+
 ### Upgrading from 1.x
 
 2.0 uses signal inputs and `contentChild`, so it runs in zoneless apps (Angular 22 default) and still works with zone.js.

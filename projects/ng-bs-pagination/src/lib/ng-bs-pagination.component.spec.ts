@@ -129,6 +129,13 @@ describe('NgBsPaginationComponent', () => {
             await set(() => host.current.set(2));
             expect(el().querySelector('.page-item.active')?.textContent?.trim()).toBe('2');
         });
+
+        it('marks only the current page with aria-current', async () => {
+            await set(() => host.current.set(2));
+            const current = el().querySelectorAll('[aria-current="page"]');
+            expect(current.length).toBe(1);
+            expect(current[0].textContent?.trim()).toBe('2');
+        });
     });
 
     describe('info', () => {
