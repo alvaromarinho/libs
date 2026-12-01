@@ -1,0 +1,79 @@
+<page-header [(toggleCode)]="toggleCode">Máscara de campo</page-header>
+<ui-page-intro entry="@alvaromarinho/ui-core/input-mask" names="createMask, createNumberInput" />
+
+<p class="text-body-secondary">
+    Padrão com <code>0</code> (dígito), <code>9</code> (dígito opcional) e <code>A</code> (letra ou dígito); <code>||</code>
+    separa alternativas. O cursor fica junto do mesmo caractere ao editar no meio ou colar. O valor sai sem a máscara e com
+    <code>complete</code>, para o formulário validar. O campo de valor digita da direita, como numa maquininha.
+</p>
+
+<ng-collapse [toggle]="toggleCode()">
+    <div class="card mb-4">
+        <div class="card-header"><i class="bi bi-code-slash me-1" aria-hidden="true"></i> Código</div>
+        <div class="card-body style-code">
+<pre><code class="language-typescript">import &#123; createMask, createNumberInput &#125; from '&#64;alvaromarinho/ui-core/input-mask';
+
+const phone = createMask(input, &#123;
+    pattern: '(00) 0000-0000||(00) 00000-0000',
+    onChange: (value, &#123; complete &#125;) =&gt; save(value, complete),   // '11987654321', true
+&#125;);
+const price = createNumberInput(priceInput, &#123;
+    currency: 'BRL', locale: 'pt-BR',
+    onChange: value =&gt; save(value),                            // 1234.56 ou null
+&#125;);
+phone.update(&#123; value: '6133334444' &#125;);</code></pre>
+        </div>
+    </div>
+</ng-collapse>
+
+<section class="card mb-4" aria-labelledby="demo-masks">
+    <h2 class="card-header fs-6 fw-normal" id="demo-masks">Padrões comuns</h2>
+    <div class="card-body">
+        <div class="row g-3">
+            @for (field of fields; track field.id) {
+                <div class="col-12 col-md-6">
+                    <label class="form-label" [for]="'mask-' + field.id">{{ field.label }}</label>
+                    <input class="form-control" [id]="'mask-' + field.id" [attr.autocomplete]="field.autocomplete" [attr.aria-describedby]="'mask-' + field.id + '-value'">
+                    <div class="form-text" [id]="'mask-' + field.id + '-value'">
+                        @if (values()[field.id]; as state) {
+                            Valor <code>{{ state.value || '—' }}</code> · {{ state.complete ? 'completo' : 'incompleto' }}
+                        } @else {
+                            Padrão <code>{{ field.options.pattern }}</code>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+<section class="card mb-4" aria-labelledby="demo-numbers">
+    <h2 class="card-header fs-6 fw-normal" id="demo-numbers">Valor e unidade</h2>
+    <div class="card-body">
+        <div class="row g-3">
+            <div class="col-12 col-md-6">
+                <label class="form-label" for="mask-price">Preço</label>
+                <input #priceInput id="mask-price" class="form-control" autocomplete="off" aria-describedby="mask-price-value">
+                <div class="form-text" id="mask-price-value">Valor <code>{{ price() ?? 'null' }}</code></div>
+            </div>
+            <div class="col-12 col-md-6">
+                <label class="form-label" for="mask-area">Área do imóvel</label>
+                <input #areaInput id="mask-area" class="form-control" autocomplete="off" aria-describedby="mask-area-value">
+                <div class="form-text" id="mask-area-value">Valor <code>{{ area() ?? 'null' }}</code></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="card" aria-labelledby="demo-format">
+    <h2 class="card-header fs-6 fw-normal" id="demo-format">Formatar texto fora do campo</h2>
+    <div class="card-body">
+        <p class="small text-body-secondary">Para célula de tabela ou texto corrido.</p>
+        <dl class="value-list mb-0">
+            @for (sample of samples; track sample.code) {
+                <dt><code>{{ sample.code }}</code></dt>
+                <dd>{{ sample.result }}</dd>
+            }
+        </dl>
+    </div>
+</section>

@@ -24,7 +24,7 @@ Support: browsers with Baseline Widely features; iOS 17.0 and later. Newer featu
 ```ts
 import { toast } from '@alvaromarinho/ui-core/toast';
 
-toast.send('Salvo', 'Planta cadastrada.', 'success');
+toast.send('Salvo', 'Cliente cadastrado.', 'success');
 const closed = toast.send('Falhou', 'Tente de novo.', 'danger');
 toast.dismiss(closed);
 await closed; // resolves when the toast closes
@@ -65,10 +65,10 @@ import { createTable } from '@alvaromarinho/ui-core/table';
 const table = createTable(tableElement, {
     columns: [
         { label: 'Name', field: 'name', sortable: true },
-        { label: 'Water', field: 'water', align: 'end', format: v => `${v} days` },
+        { label: 'Due', field: 'term', align: 'end', format: v => `${v} days` },
         { label: '', render: row => editButton(row), click: row => edit(row) },
     ],
-    labels: { empty: 'No plants', loading: 'Loading…' },
+    labels: { empty: 'No customers', loading: 'Loading…' },
     onSort: sort => load(sort), // the table never reorders rows
 });
 table.update({ loading: true });
@@ -78,7 +78,7 @@ table.destroy();
 
 ```html
 <div class="am-table-wrap am-table-cards">
-    <table class="table"><caption>Plants</caption></table>
+    <table class="table"><caption>Customers</caption></table>
 </div>
 ```
 

@@ -1,14 +1,23 @@
-import { Component, signal } from '@angular/core';
-import { RouterOutlet, RouterLink, RouterLinkActive } from '@angular/router';
+import { Component, computed, inject, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { NgTemplateOutlet } from '@angular/common';
+import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { filter, map } from 'rxjs';
+import { configureToast } from '@alvaromarinho/ui-core/toast';
 import { NgCollapseComponent } from 'ng-collapse';
 import { NgBsModalServiceComponent } from 'ng-bs-modal-service';
 import { NgBsToastServiceComponent } from 'ng-bs-toast-service';
+import { SECTIONS, SectionId, sectionOf } from './navigation';
+
+function firstPath(id: SectionId): string {
+    return SECTIONS.find(section => section.id === id)?.items[0].path ?? '/';
+}
 
 @Component({
     selector: 'app-root',
     templateUrl: './app.component.html',
-    standalone: true,
     imports: [
+        NgTemplateOutlet,
         RouterOutlet,
         RouterLink,
         RouterLinkActive,
@@ -18,22 +27,42 @@ import { NgBsToastServiceComponent } from 'ng-bs-toast-service';
     ]
 })
 export class AppComponent {
+
+    readonly sections = SECTIONS;
     toggleNav = signal(false);
     darkMode = signal(false);
+    lastPath = signal<Record<SectionId, string>>({
+        angular: firstPath('angular'),
+        native: firstPath('native'),
+    });
 
-    navItems: { path: string; label: string; icon: string; }[] = [
-        { path: 'ng-bs-calendar', label: 'ng-bs-calendar', icon: 'bi-calendar3' },
-        { path: 'ng-bs-modal-service', label: 'ng-bs-modal-service', icon: 'bi-window-stack' },
-        { path: 'ng-bs-toast-service', label: 'ng-bs-toast-service', icon: 'bi-bell' },
-        { path: 'ng-bs-pagination', label: 'ng-bs-pagination', icon: 'bi-arrow-left-right' },
-        { path: 'ng-collapse', label: 'ng-collapse', icon: 'bi-arrows-collapse' },
-        { path: 'ng-dd-file', label: 'ng-dd-file', icon: 'bi-cloud-upload' },
-        { path: 'ng-month-year-picker', label: 'ng-month-year-picker', icon: 'bi-calendar-month' },
-        { path: 'ng-generate-table', label: 'ng-generate-table', icon: 'bi-table' },
-    ];
+    private router = inject(Router);
+    private url = toSignal(
+        this.router.events.pipe(
+            filter(event => event instanceof NavigationEnd),
+            map(event => event.urlAfterRedirects),
+        ),
+        { initialValue: this.router.url },
+    );
+
+    section = computed(() => sectionOf(this.url()));
+    current = computed(() => SECTIONS.find(section => section.id === this.section()) ?? null);
+    currentItem = computed(() => this.current()?.items.find(item => this.url().startsWith(item.path)) ?? null);
+
+    constructor() {
+        configureToast({ regionLabel: 'Notificações', closeLabel: 'Fechar' });
+        this.router.events.pipe(filter(event => event instanceof NavigationEnd)).subscribe(event => {
+            const id = sectionOf(event.urlAfterRedirects);
+            this.toggleNav.set(false);
+            if (id) {
+                this.lastPath.update(paths => ({ ...paths, [id]: event.urlAfterRedirects.split(/[?#]/)[0] }));
+            }
+        });
+    }
 
     toggleDarkMode() {
-        this.darkMode.update(v => !v);
+        this.darkMode.update(value => !value);
         document.documentElement.setAttribute('data-bs-theme', this.darkMode() ? 'dark' : 'light');
     }
+
 }

@@ -1,0 +1,67 @@
+<page-header [(toggleCode)]="toggleCode">Combobox</page-header>
+<ui-page-intro entry="@alvaromarinho/ui-core/combobox" names="createCombobox, includesText" />
+
+<p class="text-body-secondary">
+    Campo com lista filtrada no padrão ARIA de combobox: o foco fica no campo e as setas andam pela lista. Busca local
+    (ignora maiúsculas e acentos) ou remota com <code>load</code>, que cancela a busca anterior. Escolha única ou múltipla
+    com chips, grupos e criação do termo digitado. A pele deixa o contorno igual ao <code>.form-control</code>.
+</p>
+
+<ng-collapse [toggle]="toggleCode()">
+    <div class="card mb-4">
+        <div class="card-header"><i class="bi bi-code-slash me-1" aria-hidden="true"></i> Código</div>
+        <div class="card-body style-code">
+<pre><code class="language-html">&lt;label class="form-label" for="city"&gt;Cidade&lt;/label&gt;
+&lt;div class="am-combobox"&gt;
+    &lt;input #city id="city"&gt;
+&lt;/div&gt;</code></pre>
+<pre><code class="language-typescript">import &#123; createCombobox, includesText &#125; from '&#64;alvaromarinho/ui-core/combobox';
+
+const city = createCombobox&lt;City&gt;(input, &#123;
+    items: cities,
+    label: city =&gt; city.name,
+    value: city =&gt; city.id,
+    group: city =&gt; city.state,
+    search: (city, term) =&gt; includesText(city.name, term) || includesText(city.state, term),
+    onChange: (items, values) =&gt; save(values[0] ?? null),
+&#125;);
+city.update(&#123; values: ['bsb'] &#125;);</code></pre>
+        </div>
+    </div>
+</ng-collapse>
+
+<section class="card" aria-labelledby="demo-combobox">
+    <h2 class="card-header fs-6 fw-normal" id="demo-combobox">Escolha única, múltipla, remota e com criação</h2>
+    <div class="card-body">
+        <div class="row g-3">
+            <div class="col-12 col-md-6">
+                <label class="form-label" for="cb-city">Cidade</label>
+                <div class="am-combobox">
+                    <input #cityInput id="cb-city" aria-describedby="cb-city-value">
+                </div>
+                <div class="form-text" id="cb-city-value">Agrupada por estado; busca também pela sigla. Valor <code>{{ city().join(', ') || '—' }}</code></div>
+            </div>
+            <div class="col-12 col-md-6">
+                <label class="form-label" for="cb-clients">Clientes</label>
+                <div class="am-combobox">
+                    <input #clientsInput id="cb-clients" aria-describedby="cb-clients-value">
+                </div>
+                <div class="form-text" id="cb-clients-value">Várias escolhas; a lista fica aberta. Valor <code>{{ clients().join(', ') || '—' }}</code></div>
+            </div>
+            <div class="col-12 col-md-6">
+                <label class="form-label" for="cb-user">Responsável</label>
+                <div class="am-combobox">
+                    <input #userInput id="cb-user" aria-describedby="cb-user-value">
+                </div>
+                <div class="form-text" id="cb-user-value">Busca remota a partir de 3 letras. Valor <code>{{ user().join(', ') || '—' }}</code></div>
+            </div>
+            <div class="col-12 col-md-6">
+                <label class="form-label" for="cb-tags">Etiquetas</label>
+                <div class="am-combobox">
+                    <input #tagsInput id="cb-tags" aria-describedby="cb-tags-value">
+                </div>
+                <div class="form-text" id="cb-tags-value">Digite uma etiqueta nova e tecle Enter. Valor <code>{{ tags().join(', ') || '—' }}</code></div>
+            </div>
+        </div>
+    </div>
+</section>

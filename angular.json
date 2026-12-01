@@ -77,6 +77,8 @@
               "projects/test-libs/src/assets"
             ],
             "styles": [
+              "projects/ui-core/ui-core.css",
+              "projects/ui-bootstrap/ui-bootstrap.css",
               "projects/test-libs/src/styles.css"
             ],
             "scripts": [],

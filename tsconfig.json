@@ -36,6 +36,9 @@
       ],
       "ng-month-year-picker": [
         "./dist/ng-month-year-picker"
+      ],
+      "@alvaromarinho/ui-core/*": [
+        "./projects/ui-core/src/*"
       ]
     },
     "declaration": false,

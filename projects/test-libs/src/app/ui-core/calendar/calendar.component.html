@@ -1,0 +1,58 @@
+<page-header [(toggleCode)]="toggleCode">Calendário</page-header>
+<ui-page-intro entry="@alvaromarinho/ui-core/calendar" names="createCalendar" />
+
+<p class="text-body-secondary">
+    Datas entram e saem como texto <code>AAAA-MM-DD</code>, sem <code>Date</code> no caminho, então não há salto de fuso.
+    A grade segue o padrão ARIA de grid: um dia na ordem do Tab, setas andam dia e semana, PageUp e PageDown trocam o mês.
+    O primeiro dia da semana vem do idioma.
+</p>
+
+<ng-collapse [toggle]="toggleCode()">
+    <div class="card mb-4">
+        <div class="card-header"><i class="bi bi-code-slash me-1" aria-hidden="true"></i> Código</div>
+        <div class="card-body style-code">
+<pre><code class="language-typescript">import &#123; createCalendarGrid &#125; from '&#64;alvaromarinho/ui-core/calendar-grid';
+import &#123; createCalendar &#125; from '&#64;alvaromarinho/ui-core/calendar';
+
+const grid = createCalendarGrid(element, &#123;
+    value: '2026-12-01', min: '2026-11-01', max: '2027-01-31', locale: 'pt-BR',
+    labels: &#123; previous: 'Mês anterior', next: 'Próximo mês' &#125;,
+    onSelect: date =&gt; grid.update(&#123; value: date &#125;),
+&#125;);
+
+const agenda = createCalendar&lt;Visit&gt;(container, &#123;
+    locale: 'pt-BR',
+    labels: &#123; count: n =&gt; `$&#123;n&#125; eventos`, empty: 'Nenhum evento neste dia', allDay: 'Dia todo' &#125;,
+    onMonthChange: (&#123; first, last &#125;) =&gt; load(first, last),
+    onEventClick: visit =&gt; open(visit),
+&#125;);
+agenda.update(&#123; events &#125;);</code></pre>
+        </div>
+    </div>
+</ng-collapse>
+
+<div class="row g-4">
+    <div class="col-12 col-xl-5">
+        <section class="card" aria-labelledby="demo-grid">
+            <h2 class="card-header fs-6 fw-normal" id="demo-grid">Grade do mês</h2>
+            <div class="card-body">
+                <p class="small text-body-secondary">Só 30 dias para trás e 60 para a frente: os outros ficam desabilitados, mas recebem o foco.</p>
+                <div #grid></div>
+                <p class="small mt-3 mb-0">Escolhido: <output aria-live="polite">{{ selected() }}</output></p>
+            </div>
+        </section>
+    </div>
+    <div class="col-12 col-xl-7">
+        <section class="card" aria-labelledby="demo-agenda">
+            <h2 class="card-header fs-6 fw-normal" id="demo-agenda">Calendário com eventos</h2>
+            <div class="card-body">
+                <p class="small text-body-secondary">A lista do dia escolhido fica embaixo da grade; em contêiner estreito, cada evento vira um ponto.</p>
+                <div #agenda></div>
+                <p class="small mt-3 mb-0">
+                    Evento clicado: <output aria-live="polite">{{ clicked() }}</output><br>
+                    Dias na tela: <output>{{ range() }}</output>
+                </p>
+            </div>
+        </section>
+    </div>
+</div>

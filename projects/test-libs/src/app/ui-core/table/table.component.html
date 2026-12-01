@@ -1,0 +1,92 @@
+<page-header [(toggleCode)]="toggleCode">Tabela e paginação</page-header>
+<ui-page-intro entry="@alvaromarinho/ui-core/table" names="createTable" />
+
+<p class="text-body-secondary">
+    <code>createTable</code> monta o <code>thead</code> e o <code>tbody</code> de uma <code>&lt;table&gt;</code> do projeto:
+    ordenação por botão no cabeçalho com <code>aria-sort</code>, estados de carregando e vazio, e modo cartão abaixo de
+    36rem de largura do contêiner. A tabela nunca reordena sozinha: a ordem e a página vêm de quem chama.
+    A paginação (<code>&#64;alvaromarinho/ui-core/pagination</code>) só calcula as páginas; o markup é do projeto.
+</p>
+
+<ng-collapse [toggle]="toggleCode()">
+    <div class="card mb-4">
+        <div class="card-header"><i class="bi bi-code-slash me-1" aria-hidden="true"></i> Código</div>
+        <div class="card-body style-code">
+<pre><code class="language-html">&lt;div class="am-table-wrap am-table-cards"&gt;
+    &lt;table #table class="table"&gt;&lt;caption&gt;Clientes&lt;/caption&gt;&lt;/table&gt;
+&lt;/div&gt;
+&lt;nav class="am-pagination" aria-label="Páginas dos clientes"&gt;
+    &lt;ul class="pagination"&gt;
+        &#64;for (item of items(); track $index) &#123; ... aria-current="page" na atual ... &#125;
+    &lt;/ul&gt;
+&lt;/nav&gt;</code></pre>
+<pre><code class="language-typescript">import &#123; createTable &#125; from '&#64;alvaromarinho/ui-core/table';
+import &#123; pageCount, pageRange, pages &#125; from '&#64;alvaromarinho/ui-core/pagination';
+
+const table = createTable&lt;Client&gt;(element, &#123;
+    columns: [
+        &#123; label: 'Nome', field: 'name', sortable: true &#125;,
+        &#123; label: 'Prazo', field: 'term', align: 'end', format: v =&gt; `$&#123;v&#125; dias` &#125;,
+        &#123; label: '', render: client =&gt; editButton(client), click: client =&gt; edit(client) &#125;,
+    ],
+    labels: &#123; empty: 'Nenhum cliente cadastrado', loading: 'Carregando…' &#125;,
+    onSort: sort =&gt; load(sort),
+&#125;);
+table.update(&#123; rows, loading: false, sort &#125;);
+
+pages(3, 20);          // [1, '…', 2, 3, 4, 5, '…', 20]
+pageRange(3, 5, 23);   // &#123; start: 11, end: 15 &#125;</code></pre>
+        </div>
+    </div>
+</ng-collapse>
+
+<section class="card" aria-labelledby="demo-table">
+    <h2 class="card-header fs-6 fw-normal" id="demo-table">Clientes, 5 por página</h2>
+    <div class="card-body">
+        <div class="d-flex flex-wrap gap-3 mb-3">
+            <div class="form-check form-switch mb-0">
+                <input class="form-check-input" type="checkbox" role="switch" id="table-loading" [checked]="loading()" (change)="setLoading(!loading())">
+                <label class="form-check-label" for="table-loading">Carregando</label>
+            </div>
+            <div class="form-check form-switch mb-0">
+                <input class="form-check-input" type="checkbox" role="switch" id="table-empty" [checked]="empty()" (change)="setEmpty(!empty())">
+                <label class="form-check-label" for="table-empty">Lista vazia</label>
+            </div>
+        </div>
+
+        <div class="am-table-wrap am-table-cards">
+            <table #table class="table table-hover mb-0">
+                <caption class="visually-hidden">Clientes</caption>
+            </table>
+        </div>
+
+        @if (total() > 0) {
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-3">
+                <p class="small text-body-secondary mb-0" aria-live="polite">Mostrando {{ range().start }}–{{ range().end }} de {{ total() }}</p>
+                <nav class="am-pagination" aria-label="Páginas dos clientes">
+                    <ul class="pagination mb-0">
+                        <li class="page-item">
+                            <button type="button" class="page-link" aria-label="Página anterior" [disabled]="page() === 1" (click)="goTo(page() - 1)">
+                                <i class="bi bi-chevron-left" aria-hidden="true"></i>
+                            </button>
+                        </li>
+                        @for (item of items(); track $index) {
+                            <li class="page-item">
+                                @if (item === '…') {
+                                    <span class="page-link">…</span>
+                                } @else {
+                                    <button type="button" class="page-link" [attr.aria-current]="item === page() ? 'page' : null" (click)="goTo(item)">{{ item }}</button>
+                                }
+                            </li>
+                        }
+                        <li class="page-item">
+                            <button type="button" class="page-link" aria-label="Próxima página" [disabled]="page() === lastPage()" (click)="goTo(page() + 1)">
+                                <i class="bi bi-chevron-right" aria-hidden="true"></i>
+                            </button>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+        }
+    </div>
+</section>

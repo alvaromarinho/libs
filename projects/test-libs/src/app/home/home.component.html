@@ -1,0 +1,30 @@
+<h1 class="fs-3 fw-light mb-2">Libs de front-end</h1>
+<p class="text-body-secondary mb-4">
+    Demonstração das libs publicadas no npm por Alvaro Marinho. Escolha uma das duas famílias: as duas usam o Bootstrap 5,
+    mas só a primeira depende do Angular.
+</p>
+
+<div class="row row-cols-1 row-cols-lg-2 g-3">
+    @for (section of sections; track section.id) {
+        <div class="col">
+            <section class="card h-100" [attr.aria-labelledby]="'home-' + section.id">
+                <div class="card-body">
+                    <h2 class="fs-5 mb-1" [id]="'home-' + section.id">{{ section.label }}</h2>
+                    <p class="small text-body-secondary mb-2"><code>{{ section.packages.join(' + ') }}</code></p>
+                    <p>{{ section.description }}</p>
+                    <pre class="home-install"><code>{{ install[section.id] }}</code></pre>
+                    <ul class="home-list">
+                        @for (item of section.items; track item.path) {
+                            <li>
+                                <a [routerLink]="item.path">
+                                    <i class="bi {{ item.icon }}" aria-hidden="true"></i>
+                                    {{ item.label }}
+                                </a>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            </section>
+        </div>
+    }
+</div>

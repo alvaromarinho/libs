@@ -1,0 +1,52 @@
+<page-header [(toggleCode)]="toggleCode">Toast</page-header>
+<ui-page-intro entry="@alvaromarinho/ui-core/toast" names="toast, configureToast" />
+
+<p class="text-body-secondary">
+    Aviso de resultado de ação numa região <code>popover="manual"</code>, criada no primeiro envio. Título e mensagem
+    são texto, nunca markup. Pausa com o ponteiro em cima ou o foco dentro; erro (<code>danger</code>) é
+    <code>role="alert"</code>, o resto <code>role="status"</code>. Com um modal aberto, a região entra nele e o toast continua clicável.
+</p>
+
+<ng-collapse [toggle]="toggleCode()">
+    <div class="card mb-4">
+        <div class="card-header"><i class="bi bi-code-slash me-1" aria-hidden="true"></i> Código</div>
+        <div class="card-body style-code">
+<pre><code class="language-typescript">import &#123; configureToast, toast &#125; from '&#64;alvaromarinho/ui-core/toast';
+
+configureToast(&#123; regionLabel: 'Notificações', closeLabel: 'Fechar' &#125;);   // uma vez, no início
+
+toast.send('Registro salvo', 'As alterações foram gravadas.', 'success');
+const closed = toast.send('Sem prazo', 'Este só fecha pelo X.', 'info', Infinity);
+await closed;   // resolve quando o toast fecha
+toast.dismissAll();</code></pre>
+        </div>
+    </div>
+</ng-collapse>
+
+<!-- Estilos -->
+<section class="card mb-4" aria-labelledby="demo-styles">
+    <h2 class="card-header fs-6 fw-normal" id="demo-styles">Estilos</h2>
+    <div class="card-body">
+        <p class="small text-body-secondary">Aviso fica 7 s, erro 10 s e o resto 4 s.</p>
+        <div class="d-flex flex-wrap gap-2">
+            @for (item of styles; track item.style) {
+                <button type="button" class="btn btn-{{ item.style === 'light' ? 'outline-secondary' : item.style }}" (click)="send(item.style, item.title, item.message)">
+                    {{ item.label }}
+                </button>
+            }
+        </div>
+    </div>
+</section>
+
+<!-- Fila e duração -->
+<section class="card" aria-labelledby="demo-queue">
+    <h2 class="card-header fs-6 fw-normal" id="demo-queue">Fila e duração</h2>
+    <div class="card-body">
+        <div class="d-flex flex-wrap gap-2 mb-2">
+            <button type="button" class="btn btn-outline-secondary" (click)="sendMany()">Mandar 8 de uma vez</button>
+            <button type="button" class="btn btn-outline-secondary" (click)="sendSticky()">Mandar sem prazo</button>
+            <button type="button" class="btn btn-outline-danger" (click)="dismissAll()">Fechar todos</button>
+        </div>
+        <p class="small mb-0">Toasts sem prazo fechados: <output aria-live="polite">{{ closed() }}</output></p>
+    </div>
+</section>

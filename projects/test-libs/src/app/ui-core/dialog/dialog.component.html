@@ -1,0 +1,140 @@
+<page-header [(toggleCode)]="toggleCode">Dialog, gaveta e menu</page-header>
+<ui-page-intro entry="@alvaromarinho/ui-core/dialog" names="lightDismiss, lockScroll" />
+
+<p class="text-body-secondary">
+    Cada tela tem o próprio <code>&lt;dialog&gt;</code> e chama <code>showModal()</code>: o navegador cuida do foco, do Esc
+    e do fundo inerte. O ui-core acrescenta o fechar ao tocar fora (<code>lightDismiss</code>) e a trava da rolagem
+    (<code>lockScroll</code>). Menu e dica usam <code>popover</code>; a expansão, <code>&lt;details&gt;</code>. Nada disso precisa do JS do Bootstrap.
+</p>
+
+<ng-collapse [toggle]="toggleCode()">
+    <div class="card mb-4">
+        <div class="card-header"><i class="bi bi-code-slash me-1" aria-hidden="true"></i> Código</div>
+        <div class="card-body style-code">
+<pre><code class="language-html">&lt;button type="button" class="btn btn-primary" (click)="open(edit)"&gt;Editar registro&lt;/button&gt;
+
+&lt;dialog #edit class="am-dialog" aria-labelledby="edit-title"&gt;
+    &lt;div class="am-dialog-header"&gt;
+        &lt;h2 id="edit-title" class="am-dialog-title"&gt;Editar registro&lt;/h2&gt;
+        &lt;button type="button" class="btn-close" aria-label="Fechar" (click)="edit.close()"&gt;&lt;/button&gt;
+    &lt;/div&gt;
+    &lt;div class="am-dialog-body"&gt;...&lt;/div&gt;
+    &lt;div class="am-dialog-footer"&gt;...&lt;/div&gt;
+&lt;/dialog&gt;
+
+&lt;button type="button" class="btn btn-outline-secondary" popovertarget="actions"&gt;Ações&lt;/button&gt;
+&lt;ul id="actions" class="am-menu" popover&gt;
+    &lt;li&gt;&lt;button type="button" class="dropdown-item"&gt;Duplicar&lt;/button&gt;&lt;/li&gt;
+&lt;/ul&gt;</code></pre>
+<pre><code class="language-typescript">import &#123; lightDismiss, lockScroll &#125; from '&#64;alvaromarinho/ui-core/dialog';
+
+const off = lightDismiss(dialog);     // uma vez, depois que o dialog existe
+dialog.showModal();
+const release = lockScroll(dialog);   // a cada abertura
+// ao destruir: off(); release();</code></pre>
+        </div>
+    </div>
+</ng-collapse>
+
+<!-- Modal -->
+<section class="card mb-4" aria-labelledby="demo-modal">
+    <h2 class="card-header fs-6 fw-normal" id="demo-modal">Modal, com outro por cima</h2>
+    <div class="card-body">
+        <p class="small text-body-secondary">Esc, o X ou um toque fora fecham. "Apagar" abre a confirmação por cima; o toast aparece na frente dos dois.</p>
+        <button type="button" class="btn btn-primary" (click)="open(edit)">Editar registro</button>
+    </div>
+</section>
+
+<!-- Gaveta e folha -->
+<section class="card mb-4" aria-labelledby="demo-drawer">
+    <h2 class="card-header fs-6 fw-normal" id="demo-drawer">Gaveta lateral e folha inferior</h2>
+    <div class="card-body">
+        <p class="small text-body-secondary">O mesmo <code>&lt;dialog&gt;</code> com outra classe: <code>.am-drawer</code> (<code>data-am-side="start|end"</code>) e <code>.am-sheet</code>.</p>
+        <div class="d-flex flex-wrap gap-2">
+            <button type="button" class="btn btn-outline-secondary" (click)="open(drawer)">Abrir gaveta</button>
+            <button type="button" class="btn btn-outline-secondary" (click)="open(sheet)">Abrir folha</button>
+        </div>
+    </div>
+</section>
+
+<!-- Menu, dica e details -->
+<section class="card" aria-labelledby="demo-popover">
+    <h2 class="card-header fs-6 fw-normal" id="demo-popover">Menu, dica e detalhes</h2>
+    <div class="card-body">
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+            <button type="button" class="btn btn-outline-secondary" popovertarget="demo-actions">
+                Ações <i class="bi bi-chevron-down" aria-hidden="true"></i>
+            </button>
+            <ul id="demo-actions" #actions class="am-menu" popover>
+                <li><button type="button" class="dropdown-item" (click)="choose('Duplicar', actions)">Duplicar</button></li>
+                <li><button type="button" class="dropdown-item" (click)="choose('Mover', actions)">Mover</button></li>
+                <li><hr class="dropdown-divider"></li>
+                <li><button type="button" class="dropdown-item text-danger" (click)="choose('Apagar', actions)">Apagar</button></li>
+            </ul>
+            <span class="small">Ação escolhida: <output aria-live="polite">{{ chosen() }}</output></span>
+        </div>
+        <p class="mb-3">
+            Prazo de 7 dias
+            <button type="button" class="btn btn-sm btn-link p-1" popovertarget="demo-tip" aria-label="Por que 7 dias?">
+                <i class="bi bi-info-circle" aria-hidden="true"></i>
+            </button>
+            <span id="demo-tip" class="am-tip" popover>O prazo padrão de resposta do contrato.</span>
+        </p>
+        <details class="am-details">
+            <summary>Histórico de alterações</summary>
+            <p class="mt-2 mb-0">12/11, 05/11 e 29/10.</p>
+        </details>
+    </div>
+</section>
+
+<!-- Dialogs da página -->
+<dialog #edit class="am-dialog" aria-labelledby="edit-title">
+    <div class="am-dialog-header">
+        <h2 id="edit-title" class="am-dialog-title">Editar registro</h2>
+        <button type="button" class="btn-close" aria-label="Fechar" (click)="edit.close()"></button>
+    </div>
+    <div class="am-dialog-body">
+        <label class="form-label" for="item-name">Nome</label>
+        <input id="item-name" class="form-control" value="Relatório mensal" autocomplete="off">
+    </div>
+    <div class="am-dialog-footer">
+        <button type="button" class="btn btn-outline-danger me-auto" (click)="open(confirm)">Apagar</button>
+        <button type="button" class="btn btn-secondary" (click)="edit.close()">Cancelar</button>
+        <button type="button" class="btn btn-primary" (click)="save(edit)">Salvar</button>
+    </div>
+</dialog>
+
+<dialog #confirm class="am-dialog" aria-labelledby="confirm-title">
+    <div class="am-dialog-header">
+        <h2 id="confirm-title" class="am-dialog-title">Apagar item?</h2>
+        <button type="button" class="btn-close" aria-label="Fechar" (click)="confirm.close()"></button>
+    </div>
+    <div class="am-dialog-body">Os anexos dele também saem. Essa ação não pode ser desfeita.</div>
+    <div class="am-dialog-footer">
+        <button type="button" class="btn btn-secondary" (click)="confirm.close()">Cancelar</button>
+        <button type="button" class="btn btn-danger" (click)="remove(confirm, edit)">Apagar item</button>
+    </div>
+</dialog>
+
+<dialog #drawer class="am-drawer" data-am-side="start" aria-labelledby="drawer-title">
+    <div class="am-dialog-header">
+        <h2 id="drawer-title" class="am-dialog-title">Menu</h2>
+        <button type="button" class="btn-close" aria-label="Fechar" (click)="drawer.close()"></button>
+    </div>
+    <nav class="am-dialog-body nav flex-column" aria-label="Menu da gaveta">
+        <a class="nav-link px-0" href="#" (click)="$event.preventDefault(); drawer.close()">Início</a>
+        <a class="nav-link px-0" href="#" (click)="$event.preventDefault(); drawer.close()">Clientes</a>
+        <a class="nav-link px-0" href="#" (click)="$event.preventDefault(); drawer.close()">Tarefas</a>
+    </nav>
+</dialog>
+
+<dialog #sheet class="am-sheet" aria-labelledby="sheet-title">
+    <div class="am-dialog-header">
+        <h2 id="sheet-title" class="am-dialog-title">Tarefa de hoje</h2>
+        <button type="button" class="btn-close" aria-label="Fechar" (click)="sheet.close()"></button>
+    </div>
+    <div class="am-dialog-body d-grid gap-2">
+        <button type="button" class="btn btn-primary" (click)="save(sheet)">Marcar como feita</button>
+        <button type="button" class="btn btn-outline-secondary" (click)="sheet.close()">Adiar para amanhã</button>
+    </div>
+</dialog>

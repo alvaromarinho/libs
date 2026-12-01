@@ -1,0 +1,75 @@
+<page-header [(toggleCode)]="toggleCode">Seletor de data</page-header>
+<ui-page-intro entry="@alvaromarinho/ui-core/date-picker" names="createDatePicker" />
+
+<p class="text-body-secondary">
+    Campo de texto no formato do idioma, que aceita só os dígitos (o teclado numérico do iPhone não tem barra), e um botão
+    que abre a grade num popover. O popover nunca abre no foco: no celular o teclado o cobriria. Valores são texto
+    (<code>AAAA-MM-DD</code>, <code>AAAA-MM</code> ou <code>AAAA</code>); data inválida avisa pelo <code>onChange</code> e pela validação nativa.
+</p>
+
+<ng-collapse [toggle]="toggleCode()">
+    <div class="card mb-4">
+        <div class="card-header"><i class="bi bi-code-slash me-1" aria-hidden="true"></i> Código</div>
+        <div class="card-body style-code">
+<pre><code class="language-html">&lt;label class="form-label" for="start"&gt;Início&lt;/label&gt;
+&lt;div class="input-group"&gt;
+    &lt;input #input id="start" class="form-control" autocomplete="off" inputmode="numeric" placeholder="dd/mm/aaaa"&gt;
+    &lt;button #button type="button" class="btn btn-outline-secondary"&gt;&lt;i class="bi bi-calendar" aria-hidden="true"&gt;&lt;/i&gt;&lt;/button&gt;
+&lt;/div&gt;</code></pre>
+<pre><code class="language-typescript">import &#123; createDatePicker &#125; from '&#64;alvaromarinho/ui-core/date-picker';
+
+const picker = createDatePicker(&#123;
+    input, button,
+    popoverAfter: button.closest('.input-group'),   // dentro do .input-group do Bootstrap
+    value: '2026-12-01', max: '2027-03-01', locale: 'pt-BR',
+    labels: &#123; open: 'Escolher data', previous: 'Anterior', next: 'Próximo', invalid: 'Data inválida' &#125;,
+    onChange: (value, &#123; invalid &#125;) =&gt; save(value, invalid),
+&#125;);
+picker.destroy();   // ao sair da tela</code></pre>
+        </div>
+    </div>
+</ng-collapse>
+
+<section class="card mb-4" aria-labelledby="demo-fields">
+    <h2 class="card-header fs-6 fw-normal" id="demo-fields">Data, mês e ano</h2>
+    <div class="card-body">
+        <div class="row g-3">
+            <div class="col-12 col-md-4">
+                <label class="form-label" for="dp-date">Data de entrega</label>
+                <div class="input-group">
+                    <input #dateInput id="dp-date" class="form-control" autocomplete="off" inputmode="numeric" placeholder="dd/mm/aaaa" aria-describedby="dp-date-help">
+                    <button #dateButton type="button" class="btn btn-outline-secondary"><i class="bi bi-calendar" aria-hidden="true"></i></button>
+                </div>
+                <div id="dp-date-help" class="form-text">De 15 dias atrás a 90 dias à frente.</div>
+            </div>
+            <div class="col-12 col-md-4">
+                <label class="form-label" for="dp-month">Mês</label>
+                <div class="input-group">
+                    <input #monthInput id="dp-month" class="form-control" autocomplete="off" inputmode="numeric" placeholder="mm/aaaa">
+                    <button #monthButton type="button" class="btn btn-outline-secondary"><i class="bi bi-calendar-month" aria-hidden="true"></i></button>
+                </div>
+            </div>
+            <div class="col-12 col-md-4">
+                <label class="form-label" for="dp-year">Ano de referência</label>
+                <div class="input-group">
+                    <input #yearInput id="dp-year" class="form-control" autocomplete="off" inputmode="numeric" placeholder="aaaa">
+                    <button #yearButton type="button" class="btn btn-outline-secondary"><i class="bi bi-calendar4" aria-hidden="true"></i></button>
+                </div>
+            </div>
+        </div>
+        <dl class="value-list mt-3 mb-0" aria-live="polite">
+            <dt>Data</dt><dd><code>{{ date() || '—' }}</code>@if (dateInvalid()) { <span class="text-danger ms-1">texto inválido</span> }</dd>
+            <dt>Mês</dt><dd><code>{{ month() || '—' }}</code></dd>
+            <dt>Ano</dt><dd><code>{{ year() || '—' }}</code></dd>
+        </dl>
+    </div>
+</section>
+
+<section class="card" aria-labelledby="demo-filter">
+    <h2 class="card-header fs-6 fw-normal" id="demo-filter">Filtro sem campo</h2>
+    <div class="card-body">
+        <p class="small text-body-secondary">Sem <code>input</code>, o próprio botão mostra o valor.</p>
+        <button #filterButton type="button" class="btn btn-outline-secondary"></button>
+        <p class="small mt-2 mb-0">Relatório de <output aria-live="polite"><code>{{ filter() }}</code></output></p>
+    </div>
+</section>
