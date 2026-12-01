@@ -109,6 +109,27 @@ describe('createCombobox', () => {
             expect(visited).toEqual(texts());
         });
 
+        it('the label keeps a bold copy for the width; render replaces it', () => {
+            create();
+            key('ArrowDown');
+            const label = options()[0].querySelector<HTMLElement>('.am-combobox-label')!;
+            expect([label.textContent, label.dataset['amLabel']]).toEqual(['Brasília', 'Brasília']);
+            combobox.destroy();
+            create({ render: city => city.state });
+            key('ArrowDown');
+            expect(options()[0].querySelector('.am-combobox-label')).toBeNull();
+        });
+
+        it('enterkeyhint done unless the input has one; destroy gives the own one back', () => {
+            create();
+            expect(input.getAttribute('enterkeyhint')).toBe('done');
+            combobox.destroy();
+            expect(input.hasAttribute('enterkeyhint')).toBe(false);
+            input.setAttribute('enterkeyhint', 'next');
+            create();
+            expect(input.getAttribute('enterkeyhint')).toBe('next');
+        });
+
         it('without the .am-combobox wrapper it throws', () => {
             create();
             const loose = document.createElement('input');

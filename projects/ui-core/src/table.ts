@@ -18,7 +18,8 @@ export interface TableColumn<T> {
 }
 
 export interface TableLabels {
-    empty: string;
+    /** Text, or a function that builds the empty state (why it is empty and the action: create, clear the filter). */
+    empty: string | (() => Node);
     loading: string;
     missing: string;
 }
@@ -172,7 +173,13 @@ export function createTable<T>(table: HTMLTableElement, options: TableOptions<T>
             const td = document.createElement('td');
             td.className = 'am-table-empty';
             td.colSpan = columns.length;
-            td.textContent = loading ? labels.loading : labels.empty;
+            if (loading) {
+                td.textContent = labels.loading;
+            } else if (typeof labels.empty === 'string') {
+                td.textContent = labels.empty;
+            } else {
+                td.append(labels.empty());
+            }
             tr.append(td);
             body.replaceChildren(tr);
         } else {

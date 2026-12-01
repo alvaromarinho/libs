@@ -22,7 +22,7 @@
 :is(.am-dialog, .am-drawer, .am-sheet) {
     padding: 0;
     border: var(--am-border-width, 1px) solid var(--am-border-color, rgb(0 0 0 / 0.175));
-    background: var(--am-bg, Canvas);
+    background: var(--am-bg-raised, var(--am-bg, Canvas));
     color: var(--am-fg, CanvasText);
     box-shadow: var(--am-shadow-lg, 0 1rem 3rem rgb(0 0 0 / 0.175));
     overflow: auto;
@@ -139,10 +139,26 @@
     padding: calc(var(--am-space, 1rem) / 2) 0;
     border: var(--am-border-width, 1px) solid var(--am-border-color, rgb(0 0 0 / 0.175));
     border-radius: var(--am-radius, 0.375rem);
-    background: var(--am-bg, Canvas);
+    background: var(--am-bg-raised, var(--am-bg, Canvas));
     color: var(--am-fg, CanvasText);
     box-shadow: var(--am-shadow, 0 0.5rem 1rem rgb(0 0 0 / 0.15));
     list-style: none;
+    overscroll-behavior: contain;
+    transform-origin: top;
+    transition: opacity 0.15s ease-out, scale 0.15s ease-out, display 0.15s allow-discrete, overlay 0.15s allow-discrete;
+}
+
+/* Entry and exit from scale(.97) (progressive: without @starting-style it opens without animation). */
+:is(.am-menu, .am-tip):where([popover]:not(:popover-open)) {
+    opacity: 0;
+    scale: 0.97;
+}
+
+@starting-style {
+    :is(.am-menu, .am-tip):popover-open {
+        opacity: 0;
+        scale: 0.97;
+    }
 }
 
 .am-menu {
@@ -208,6 +224,23 @@
     rotate: 180deg;
 }
 
+/* Height animated where ::details-content and interpolate-size exist; elsewhere it opens at once. */
+@supports (interpolate-size: allow-keywords) {
+    .am-details {
+        interpolate-size: allow-keywords;
+    }
+
+    .am-details::details-content {
+        block-size: 0;
+        overflow: clip;
+        transition: block-size 0.25s ease-out, content-visibility 0.25s allow-discrete;
+    }
+
+    .am-details:where([open])::details-content {
+        block-size: auto;
+    }
+}
+
 /* =====================================================================
    Toast
    ===================================================================== */
@@ -251,7 +284,7 @@
     padding: calc(var(--am-space, 1rem) * 0.75);
     border: var(--am-border-width, 1px) solid var(--am-toast-border, var(--am-border-color, rgb(0 0 0 / 0.175)));
     border-radius: var(--am-radius, 0.375rem);
-    background: var(--am-toast-bg, Canvas);
+    background: var(--am-toast-bg, var(--am-bg-raised, Canvas));
     color: var(--am-toast-fg, CanvasText);
     box-shadow: var(--am-shadow, 0 0.5rem 1rem rgb(0 0 0 / 0.15));
     transition: opacity 0.2s ease-out, translate 0.2s ease-out;
@@ -315,8 +348,14 @@
     cursor: pointer;
 }
 
-.am-toast-close:where(:hover, :focus-visible) {
+.am-toast-close:where(:focus-visible) {
     opacity: 1;
+}
+
+@media (hover: hover) {
+    .am-toast-close:where(:hover) {
+        opacity: 1;
+    }
 }
 
 .am-toast-close-icon {
@@ -341,6 +380,34 @@
 .am-table-wrap {
     container: am-table / inline-size;
     overflow-x: auto;
+}
+
+/* The scrolling edge fades where there is more to see; without a scroll timeline, no fade. */
+@property --am-fade-start {
+    syntax: "<length>";
+    inherits: false;
+    initial-value: 0px;
+}
+
+@property --am-fade-end {
+    syntax: "<length>";
+    inherits: false;
+    initial-value: 0px;
+}
+
+@keyframes am-fade-edges {
+    from { --am-fade-start: 0px; --am-fade-end: 1.5rem; }
+    10% { --am-fade-start: 1.5rem; }
+    90% { --am-fade-end: 1.5rem; }
+    to { --am-fade-start: 1.5rem; --am-fade-end: 0px; }
+}
+
+@supports (animation-timeline: scroll()) {
+    .am-table-wrap {
+        mask-image: linear-gradient(to right, transparent, #000 var(--am-fade-start), #000 calc(100% - var(--am-fade-end)), transparent);
+        animation: am-fade-edges linear both;
+        animation-timeline: scroll(x self);
+    }
 }
 
 .am-table :where([data-am-align="start"]) { text-align: start; }
@@ -463,6 +530,7 @@
 }
 
 .am-pagination :where(button, a, span) {
+    touch-action: manipulation;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -589,6 +657,15 @@
     }
 }
 
+.am-calendar :where(td, .am-calendar-prev, .am-calendar-next) {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.am-calendar :where(td:not([aria-selected="true"], [aria-disabled="true"]):active, .am-calendar-prev:not([aria-disabled]):active, .am-calendar-next:not([aria-disabled]):active) {
+    background: var(--am-active, rgb(0 0 0 / 0.1));
+}
+
 @media (pointer: coarse) {
     .am-calendar :where(td, .am-calendar-prev, .am-calendar-next) {
         min-inline-size: 2.75rem;
@@ -663,7 +740,7 @@
 }
 
 .am-events :where(td[aria-selected="true"]) {
-    background: color-mix(in srgb, var(--am-primary, Highlight) 12%, transparent);
+    background: color-mix(in oklch, var(--am-primary, Highlight) 12%, transparent);
     box-shadow: inset 0 0 0 2px var(--am-primary, Highlight);
     color: inherit;
 }
@@ -681,7 +758,7 @@
     border: 0;
     border-inline-start: 3px solid var(--am-event-color, var(--am-primary, Highlight));
     border-radius: calc(var(--am-radius, 0.375rem) / 2);
-    background: color-mix(in srgb, var(--am-event-color, var(--am-primary, Highlight)) 15%, transparent);
+    background: color-mix(in oklch, var(--am-event-color, var(--am-primary, Highlight)) 15%, transparent);
     color: inherit;
     font-size: 0.75rem;
     line-height: 1.4;
@@ -766,9 +843,17 @@
     outline-offset: 1px;
 }
 
+.am-events :where(.am-events-list .am-event) {
+    -webkit-tap-highlight-color: transparent;
+}
+
+.am-events :where(.am-events-list .am-event:active) {
+    background: color-mix(in oklch, var(--am-event-color, var(--am-primary, Highlight)) 30%, transparent);
+}
+
 @media (hover: hover) {
     .am-events :where(.am-events-list .am-event:hover) {
-        background: color-mix(in srgb, var(--am-event-color, var(--am-primary, Highlight)) 25%, transparent);
+        background: color-mix(in oklch, var(--am-event-color, var(--am-primary, Highlight)) 25%, transparent);
     }
 }
 
@@ -823,7 +908,8 @@
     align-items: center;
     max-inline-size: 100%;
     padding-inline-start: 0.5rem;
-    border-radius: var(--am-radius, 0.375rem);
+    /* Concentric with the field: inner radius = outer radius - the gap between them. */
+    border-radius: max(0.125rem, var(--am-radius, 0.375rem) - 0.25rem);
     background: var(--am-hover, rgb(0 0 0 / 0.06));
     overflow-wrap: anywhere;
 }
@@ -833,7 +919,7 @@
     min-block-size: 1.5rem;
     padding: 0 0.375rem;
     border: 0;
-    border-radius: var(--am-radius, 0.375rem);
+    border-radius: inherit;
     background: transparent;
     color: inherit;
     font: inherit;
@@ -857,7 +943,7 @@
     overscroll-behavior: contain;
     border: var(--am-border-width, 1px) solid var(--am-border-color, rgb(0 0 0 / 0.175));
     border-radius: var(--am-radius, 0.375rem);
-    background: var(--am-bg, Canvas);
+    background: var(--am-bg-raised, var(--am-bg, Canvas));
     color: var(--am-fg, CanvasText);
     box-shadow: var(--am-shadow, 0 0.5rem 1rem rgb(0 0 0 / 0.15));
 }
@@ -884,6 +970,25 @@
     gap: 0.5rem;
     padding: 0.375rem 0.75rem;
     cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.am-combobox-popup :where([role="option"]:active) {
+    background: var(--am-active, rgb(0 0 0 / 0.1));
+}
+
+/* Bold copy with no height: the label is as wide as its bold version, so choosing does not rewrap it. */
+.am-combobox-popup :where(.am-combobox-label) {
+    display: inline-flex;
+    flex-direction: column;
+}
+
+.am-combobox-popup :where(.am-combobox-label)::after {
+    content: attr(data-am-label);
+    block-size: 0;
+    overflow: hidden;
+    font-weight: 600;
+    visibility: hidden;
 }
 
 /* Selected: check mark and weight, not only color. */
@@ -922,9 +1027,15 @@
         min-block-size: 2.75rem;
     }
 
+    /* A larger touch area past the drawing would cover the next chip: the button itself grows. */
     .am-combobox :where(.am-combobox-chip button, .am-combobox-clear) {
         min-inline-size: 2.75rem;
         min-block-size: 2.75rem;
+    }
+
+    /* 16px or more: below that, iOS zooms in on focus. */
+    .am-combobox > :where(input) {
+        font-size: max(16px, 1em);
     }
 }
 
@@ -933,7 +1044,8 @@
    ===================================================================== */
 
 @media (prefers-reduced-motion: reduce) {
-    :is(.am-dialog, .am-drawer, .am-sheet, .am-toast),
+    :is(.am-dialog, .am-drawer, .am-sheet, .am-toast, .am-menu, .am-tip),
+    .am-details::details-content,
     .am-details > :where(summary)::after,
     .am-table :where(.am-table-body) {
         transition: none;

@@ -76,6 +76,29 @@ describe('createTable', () => {
         expect(table.hasAttribute('aria-busy')).toBe(false);
     });
 
+    it('empty state built by a function: text and action', () => {
+        const create = vi.fn();
+        handle = createTable(table, {
+            columns: [{ label: 'A' }],
+            labels: {
+                empty: () => {
+                    const block = document.createElement('div');
+                    const button = document.createElement('button');
+                    button.textContent = 'Criar o primeiro';
+                    button.addEventListener('click', create);
+                    block.append('Nenhum cliente ainda. ', button);
+                    return block;
+                },
+            },
+        });
+        const button = table.querySelector<HTMLButtonElement>('.am-table-empty button')!;
+        expect(table.querySelector('.am-table-empty')!.textContent).toBe('Nenhum cliente ainda. Criar o primeiro');
+        button.click();
+        expect(create).toHaveBeenCalledOnce();
+        handle.update({ loading: true });
+        expect(table.querySelector('.am-table-empty')!.textContent).toBe('Loading…');
+    });
+
     it('update keeps the rows while loading and replaces them after', () => {
         handle = createTable(table, { columns: [{ label: 'Nome', field: 'name' }], rows: PLANTS });
         handle.update({ loading: true });

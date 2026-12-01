@@ -20,7 +20,14 @@
     --am-primary-fg: var(--bs-white);
     --am-muted: var(--bs-secondary-color);
     --am-hover: var(--bs-tertiary-bg);
+    --am-active: var(--bs-secondary-bg);
     --am-focus: rgba(var(--bs-primary-rgb), 0.5);
+    --am-bg-raised: var(--bs-body-bg);
+}
+
+/* Dark: elevation comes from a lighter surface, as the shadow barely shows. */
+:where([data-bs-theme="dark"]) {
+    --am-bg-raised: var(--bs-tertiary-bg);
 }
 
 /* =====================================================================

@@ -31,10 +31,10 @@ await closed; // resolves when the toast closes
 ```
 
 - `send(title, message = null, style = 'primary', duration?)`. Styles: `primary`, `secondary`, `success`, `danger`, `warning`, `info`, `light`, `dark`.
-- Duration by style: `warning` 7 s, `danger` 10 s, the rest 4 s. `Infinity` keeps it open.
+- Duration by style: `warning` 7 s, the rest 4 s; `danger` stays until closed. `Infinity` keeps it open.
 - Title and message are text (`textContent`), never markup.
 - `danger` is `role="alert"`; the rest `role="status"`.
-- Pauses while the pointer is over it or the focus is inside it.
+- Pauses while the pointer is over it, the focus is inside it or the tab is hidden.
 - Up to 5 visible at once (`configureToast({ max })`); the rest wait in a queue.
 - The region (`<section class="am-toast-region" aria-label="Notifications" popover="manual">`) is created on the first `send`. Labels (default `Notifications` and `Close`): `configureToast({ regionLabel: 'Notificações', closeLabel: 'Fechar' })`.
 - An unknown style falls back to `primary`. Raising `max` shows queued toasts at once.
@@ -86,7 +86,7 @@ table.destroy();
 - Content is text: a string from `format` or `render` never becomes markup. Build buttons, links and badges as elements in `render`. Empty values show `labels.missing` (`—`).
 - `click` fires only when the click comes from a `button` or `a` inside the cell, so the keyboard works without extra code.
 - Sorting: a sortable header is a `<button>` in the `th`; clicks cycle ascending, descending, none, set `aria-sort` on that `th` and call `onSort({ field, direction } | null)`. `update({ sort })` sets it from outside without rebuilding the header, so focus stays on the button.
-- `update({ rows?, loading?, sort? })`: rows are replaced; while `loading`, the table gets `aria-busy="true"` and the current rows fade (their nodes stay, so focus and input state survive). With no rows, one cell spanning all columns shows `labels.empty` or `labels.loading`. New rows keep keyboard focus: the control with the same name in the same row and column gets it back, or the table itself when that row is gone.
+- `update({ rows?, loading?, sort? })`: rows are replaced; while `loading`, the table gets `aria-busy="true"` and the current rows fade (their nodes stay, so focus and input state survive). With no rows, one cell spanning all columns shows `labels.empty` or `labels.loading`. `labels.empty` can be a function that returns a node, to say why the list is empty and offer the action (create the first, clear the filter). New rows keep keyboard focus: the control with the same name in the same row and column gets it back, or the table itself when that row is gone.
 - Only its own `thead` and `tbody` are created (after `caption` and `colgroup`); a `tfoot` or another `tbody` of the project stays. `destroy()` removes them.
 - Card mode (opt-in): `.am-table-cards` on the `.am-table-wrap` turns each row into a card below 36rem of the **wrapper** width, with the column label before each value (from `data-label`, kept out of the accessible name). The wrapper is required: size containment does not apply to table boxes. The table, its header cells and cells stay in the accessibility tree (Chromium and WebKit). Sorting is not offered in card mode.
 
@@ -124,6 +124,7 @@ grid.destroy();
 - Dates are `YYYY-MM-DD` strings in and out; no `Date` in local time on the way, so there is no time zone shift. `today` defaults to the device's date.
 - ARIA grid pattern: one day in the tab order; arrows move a day or a week, Home/End go to the start and end of the week, PageUp/PageDown change the month (with Shift, the year), Enter or Space selects. The left and right arrows swap in RTL, read from the `dir` attribute (`:dir(rtl)`), not from `direction` set only in CSS.
 - Today has `aria-current="date"`, the selected day `aria-selected="true"`, days of the months around it `data-am-outside`, and days outside `min`/`max` `aria-disabled="true"` (they keep the focus but do not select). The month buttons use `aria-disabled` at the bounds too, so the focus never drops.
+- A new month slides in from its side (next from the inline end, previous from the start) with the Web Animations API; nothing moves with `prefers-reduced-motion: reduce`.
 - The first day of the week comes from the locale (`Intl.Locale` week info, else CLDR data for the region); `firstDay` (1 = Monday … 7 = Sunday) overrides it.
 - `renderDay(date)` adds content after the day number (`Node`, or a string as text); `describeDay(date)` adds text to the day's accessible name, which hides that content.
 - Pure helpers for the same strings: `isDate`, `today`, `addDays`, `addMonths` (31/01 + 1 month = last day of February), `weekday`, `firstDayOfWeek`, `monthWeeks`, `moveDate`, `clampDate`, `resolveLocale`, `toUtcDate` (a `Date` at 00:00 UTC, for `Intl.DateTimeFormat` with `timeZone: 'UTC'`) and `isRtl(element)`.
@@ -262,6 +263,7 @@ const users = createCombobox(document.querySelector('#users'), {
 - `multiple`: chips with a remove button, Backspace in the empty input removes the last; choosing a chosen option removes it. `closeOnSelect` (default true), `clearable` (default true; in single choice, erasing the text and leaving clears too).
 - `create(term)` offers the typed term when no option has the same label (ignoring case and accents); a pending creation ignores a second Enter.
 - `selected` (items) or `values` (strings) choose; values not in the list wait for `update({ items })` (the list may arrive later) and are already sent in the hidden inputs (not while the input is disabled). `update` with the same values is silent; `onChange(items, values)` runs on each choice, on a form reset (back to the first choice) and when `update` had to drop a value (more than one in single choice). `onOpenChange(open)` follows the list.
+- The input gets `enterkeyhint="done"` unless it has one. An option without `render` shows its label in `<span class="am-combobox-label" data-am-label="…">`: a hidden bold copy reserves the width, so choosing it does not rewrap the line. With a coarse pointer the input text is 16 px or more (iOS zooms in below that).
 - Labels default to English: `labels: { empty, loading, error, createError, minLength(n), create(term), clear, remove(label) }`. A failed `create` shows `labels.createError` until the next search.
 - Validation is the project's: `required` on the input works in single choice (the text is the chosen label), not with `multiple` (the input stays empty next to the chips); check `values().length`.
 - In a framework, bind through `onChange` and `update`, not the input's text.
@@ -277,9 +279,9 @@ const users = createCombobox(document.querySelector('#users'), {
 | `.am-dialog` (`-header`, `-title`, `-body`, `-footer`) | Centered modal |
 | `.am-drawer` (`data-am-side="start\|end"`) | Side drawer, full height, safe areas |
 | `.am-sheet` | Bottom sheet |
-| `.am-menu`, `.am-tip` | Popover menu and toggletip anchored to the invoker (`popovertarget`); centered without anchor positioning |
-| `details.am-details` | Rotating arrow on the `summary` |
-| `.am-table-wrap` (`.am-table-cards`) | Container for `createTable`, horizontal scroll, optional card mode |
+| `.am-menu`, `.am-tip` | Popover menu and toggletip anchored to the invoker (`popovertarget`); centered without anchor positioning. Fade in from `scale(.97)` where `@starting-style` exists |
+| `details.am-details` | Rotating arrow on the `summary`; the height animates where `::details-content` and `interpolate-size` exist, elsewhere it opens at once |
+| `.am-table-wrap` (`.am-table-cards`) | Container for `createTable`, horizontal scroll, optional card mode. Where scroll-driven animations exist, the edge with more to scroll fades (`mask-image`) |
 | `nav.am-pagination` | Targets and current page for pagination |
 | `.am-events` | Calendar with events of `createCalendar`: day cells with event marks (dots when narrow) and the day's list |
 | `.am-datepicker` | Popover of `createDatePicker`, anchored to the button with fallback |
@@ -288,7 +290,7 @@ const users = createCombobox(document.querySelector('#users'), {
 
 Drawer next to a fixed column on wider screens: render the content twice (a `<nav>` column shown from the breakpoint and the `.am-drawer` for small screens; in Angular, one `ng-template` used in both). A closed `<dialog>` shown as a column keeps the `dialog` role in the accessibility tree, so the library does not offer that.
 
-Selectors weigh one class (the component's); states and children sit in `:where()`. They beat the element rules of a CSS reset (Bootstrap's reboot) and lose to any project rule with a class loaded later. Tokens (all optional): `--am-bg`, `--am-fg`, `--am-border-color`, `--am-border-width`, `--am-radius`, `--am-radius-lg`, `--am-shadow`, `--am-shadow-lg`, `--am-space`, `--am-dialog-width`, `--am-drawer-width`, `--am-menu-gap`, `--am-toast-width`, `--am-toast-z`, `--am-toast-bg`, `--am-toast-fg`, `--am-toast-border`, `--am-toast-icon-color`, `--am-primary`, `--am-success`, `--am-danger`, `--am-warning`, `--am-info`, `--am-primary-fg`, `--am-muted`, `--am-hover`, `--am-focus`, `--am-field-padding`, `--am-field-border-color`, `--am-disabled-bg`.
+Selectors weigh one class (the component's); states and children sit in `:where()`. They beat the element rules of a CSS reset (Bootstrap's reboot) and lose to any project rule with a class loaded later. Tokens (all optional): `--am-bg`, `--am-bg-raised` (dialog, menu, toast and list: a lighter surface in dark mode), `--am-fg`, `--am-border-color`, `--am-border-width`, `--am-radius`, `--am-radius-lg`, `--am-shadow`, `--am-shadow-lg`, `--am-space`, `--am-dialog-width`, `--am-drawer-width`, `--am-menu-gap`, `--am-toast-width`, `--am-toast-z`, `--am-toast-bg`, `--am-toast-fg`, `--am-toast-border`, `--am-toast-icon-color`, `--am-primary`, `--am-success`, `--am-danger`, `--am-warning`, `--am-info`, `--am-primary-fg`, `--am-muted`, `--am-hover`, `--am-active` (pressed, on touch), `--am-focus`, `--am-field-padding`, `--am-field-border-color`, `--am-disabled-bg`.
 
 ## Credits
 

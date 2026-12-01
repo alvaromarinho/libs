@@ -258,6 +258,7 @@ export function createCalendarGrid(container: HTMLElement, options: CalendarGrid
     let max: string | null = isDate(options.max) ? options.max : null;
     let todayDate = isDate(options.today) ? options.today : today();
     let shown = isMonth(options.month) ? options.month : (value ?? todayDate).slice(0, 7);
+    let drawn: string | null = null;
     let active = startDay();
 
     const id = `am-calendar-${++nextId}`;
@@ -324,6 +325,15 @@ export function createCalendarGrid(container: HTMLElement, options: CalendarGrid
         return clamped.slice(0, 7) === shown ? clamped : day;
     }
 
+    // The new month comes from the side it is on: next from the inline end, previous from the start.
+    function slide(direction: 1 | -1): void {
+        if (typeof body.animate !== 'function' || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            return;
+        }
+        const offset = `${direction * (isRtl(container) ? -0.75 : 0.75)}rem`;
+        body.animate([{ translate: `${offset} 0`, opacity: 0 }, { translate: '0 0', opacity: 1 }], { duration: 200, easing: 'cubic-bezier(.22, 1, .36, 1)' });
+    }
+
     function disabled(date: string): boolean {
         return !isDate(date) || (min !== null && date < min) || (max !== null && date > max);
     }
@@ -338,6 +348,10 @@ export function createCalendarGrid(container: HTMLElement, options: CalendarGrid
             tr.append(...week.map(cell));
             return tr;
         }));
+        if (drawn !== null && drawn !== shown) {
+            slide(shown > drawn ? 1 : -1);
+        }
+        drawn = shown;
         if (hadFocus) {
             activeCell()?.focus();
         }

@@ -202,6 +202,24 @@ describe('createCalendarGrid', () => {
         expect(cell('2026-11-12').getAttribute('aria-selected')).toBe('true');
     });
 
+    it('the new month slides in from its side, and not with reduced motion', () => {
+        const animate = vi.fn();
+        let reduce = false;
+        HTMLElement.prototype.animate = animate;
+        vi.stubGlobal('matchMedia', () => ({ matches: reduce }));
+        grid = createCalendarGrid(container, { today: '2026-11-30' });
+        expect(animate).not.toHaveBeenCalled();
+        container.querySelector<HTMLButtonElement>('.am-calendar-next')!.click();
+        container.querySelector<HTMLButtonElement>('.am-calendar-prev')!.click();
+        const offsets = animate.mock.calls.map(call => call[0][0].translate);
+        expect(offsets).toEqual(['0.75rem 0', '-0.75rem 0']);
+        reduce = true;
+        container.querySelector<HTMLButtonElement>('.am-calendar-next')!.click();
+        expect(animate).toHaveBeenCalledTimes(2);
+        delete (HTMLElement.prototype as Partial<HTMLElement>).animate;
+        vi.unstubAllGlobals();
+    });
+
     it('moves to the month of a day outside it when selected', () => {
         const onMonthChange = vi.fn();
         grid = createCalendarGrid(container, { today: '2026-11-30', firstDay: 7, onMonthChange });

@@ -361,10 +361,8 @@ parágrafo de descrição, chips de features, callout com o código-fonte
 .table > thead > tr > th {
     background-color: var(--bs-body-bg);
     border-bottom: 1px solid var(--bs-border-color);
-    font-size: .68rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: .08em;
+    font-size: .8125rem;
+    font-weight: 600;
     color: var(--bs-secondary-color);
     white-space: nowrap;
 }

@@ -45,7 +45,8 @@ const CLOSE_ICON = ['M2.146 2.854a.5.5 0 1 1 .708-.708L8 7.293l5.146-5.147a.5.5 
 
 // ---------- state ----------
 
-const DURATIONS: Partial<Record<ToastStyle, number>> = { warning: 7000, danger: 10000 };
+// Error stays until closed: it may need reading twice or acting on.
+const DURATIONS: Partial<Record<ToastStyle, number>> = { warning: 7000, danger: Infinity };
 const DEFAULT_DURATION = 4000;
 
 const config: ToastConfig = { max: 5, regionLabel: 'Notifications', closeLabel: 'Close' };
@@ -205,7 +206,7 @@ function icon(paths: string[], className: string): SVGSVGElement {
 // ---------- timer and pause ----------
 
 function start(entry: Entry): void {
-    if (entry.closing || entry.hovered || entry.focused || !Number.isFinite(entry.remaining)) {
+    if (entry.closing || entry.hovered || entry.focused || entry.timer !== undefined || document.hidden || !Number.isFinite(entry.remaining)) {
         return;
     }
     entry.startedAt = Date.now();
@@ -294,6 +295,10 @@ function ensureRegion(): HTMLElement {
         region.className = 'am-toast-region';
         region.setAttribute('aria-label', config.regionLabel);
         region.setAttribute('popover', 'manual');
+        // Hidden tab: the time stops, so a toast is not missed while the person is away.
+        document.addEventListener('visibilitychange', () => {
+            shown.forEach(document.hidden ? stop : start);
+        });
         // From now on, also child changes: a dialog removed while open fires no attribute change.
         observer?.observe(document.documentElement, { ...watched, childList: true });
     }

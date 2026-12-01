@@ -129,7 +129,7 @@ export function createCombobox<T>(input: HTMLInputElement, options: ComboboxOpti
         throw new Error('createCombobox: the input must be inside an element with the class am-combobox');
     }
     const field: HTMLElement = wrapper;
-    const own = ['role', 'aria-autocomplete', 'aria-expanded', 'aria-controls', 'aria-activedescendant', 'autocomplete']
+    const own = ['role', 'aria-autocomplete', 'aria-expanded', 'aria-controls', 'aria-activedescendant', 'autocomplete', 'enterkeyhint']
         .map(name => [name, input.getAttribute(name)] as const);
 
     let items = options.items ?? [];
@@ -201,6 +201,9 @@ export function createCombobox<T>(input: HTMLInputElement, options: ComboboxOpti
     input.setAttribute('aria-expanded', 'false');
     input.setAttribute('aria-controls', listbox.id);
     input.setAttribute('autocomplete', 'off');
+    if (!input.hasAttribute('enterkeyhint')) {
+        input.setAttribute('enterkeyhint', 'done');
+    }
 
     // ---------- state ----------
 
@@ -304,11 +307,19 @@ export function createCombobox<T>(input: HTMLInputElement, options: ComboboxOpti
             option.textContent = labels.create(entry.create);
             option.setAttribute('aria-selected', 'false');
         } else {
-            const content = options.render ? options.render(entry.item) : labelOf(entry.item);
-            option.append(content);
+            option.append(options.render ? options.render(entry.item) : labelNode(labelOf(entry.item)));
             option.setAttribute('aria-selected', String(isSelected(entry.item)));
         }
         return option;
+    }
+
+    // A bold copy in ::after reserves the width: choosing an option does not rewrap it.
+    function labelNode(label: string): HTMLElement {
+        const span = document.createElement('span');
+        span.className = 'am-combobox-label';
+        span.dataset['amLabel'] = label;
+        span.textContent = label;
+        return span;
     }
 
     function paint(): void {

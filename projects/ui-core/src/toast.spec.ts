@@ -22,9 +22,9 @@ describe('toast', () => {
         vi.useRealTimers();
     });
 
-    it('duração por estilo: aviso 7 s, erro 10 s, o resto 4 s', () => {
+    it('duração por estilo: aviso 7 s, erro até fechar, o resto 4 s', () => {
         expect(toastDuration('warning')).toBe(7000);
-        expect(toastDuration('danger')).toBe(10000);
+        expect(toastDuration('danger')).toBe(Infinity);
         expect(toastDuration('success')).toBe(4000);
         expect(toastDuration('primary')).toBe(4000);
     });
@@ -40,15 +40,44 @@ describe('toast', () => {
         expect(closed).toHaveBeenCalledOnce();
     });
 
-    it('erro fica 10 s e aviso 7 s', async () => {
+    it('erro fica até fechar e aviso 7 s', async () => {
         void send('Falhou', null, 'danger');
         void send('Atenção', null, 'warning');
         await settle(6999);
         expect(toasts()).toHaveLength(2);
         await settle(1);
         expect(toasts().map(t => t.dataset['amStyle'])).toEqual(['danger']);
+        await settle(60000);
+        expect(toasts().map(t => t.dataset['amStyle'])).toEqual(['danger']);
+    });
+
+    it('pausa com a aba oculta e retoma com o tempo que faltava', async () => {
+        const hidden = vi.spyOn(document, 'hidden', 'get');
+        void send('Salvo', null, 'success');
         await settle(3000);
+        hidden.mockReturnValue(true);
+        document.dispatchEvent(new Event('visibilitychange'));
+        await settle(10000);
+        expect(toasts()).toHaveLength(1);
+        hidden.mockReturnValue(false);
+        document.dispatchEvent(new Event('visibilitychange'));
+        await settle(999);
+        expect(toasts()).toHaveLength(1);
+        await settle(1);
         expect(toasts()).toHaveLength(0);
+        hidden.mockRestore();
+    });
+
+    it('toast que chega com a aba oculta só conta o tempo quando ela volta', async () => {
+        const hidden = vi.spyOn(document, 'hidden', 'get').mockReturnValue(true);
+        void send('Salvo', null, 'success');
+        await settle(10000);
+        expect(toasts()).toHaveLength(1);
+        hidden.mockReturnValue(false);
+        document.dispatchEvent(new Event('visibilitychange'));
+        await settle(4000);
+        expect(toasts()).toHaveLength(0);
+        hidden.mockRestore();
     });
 
     it('duração explícita vence a do estilo; Infinity não fecha sozinho', async () => {

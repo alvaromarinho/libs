@@ -163,3 +163,28 @@ test('em 390 px a lista cabe na tela', async ({ page }) => {
     expect(caixa!.x).toBeGreaterThanOrEqual(0);
     expect(caixa!.x + caixa!.width).toBeLessThanOrEqual(390);
 });
+
+test('escolher não muda a largura do rótulo (cópia em negrito reserva o espaço)', async ({ page }) => {
+    const cidade = page.locator('#cidade');
+    const lista = await listaDe(page, '#cidade');
+    await cidade.click();
+    const rotulo = lista.locator('.am-combobox-label', { hasText: 'Goiânia' });
+    const antes = (await rotulo.boundingBox())!.width;
+    await rotulo.click();
+    await cidade.click();
+    await expect(lista.getByRole('option', { name: 'Goiânia' })).toHaveAttribute('aria-selected', 'true');
+    expect((await rotulo.boundingBox())!.width).toBe(antes);
+});
+
+test('toque: campo com 16 px e X do chip com 44 px', async ({ browser }) => {
+    const toque = await browser.newContext({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
+    const celular = await toque.newPage();
+    await celular.goto(PAGINA);
+    const clientes = celular.locator('#clientes');
+    await clientes.fill('acme');
+    await celular.keyboard.press('Enter');
+    expect(await clientes.evaluate(campo => parseFloat(getComputedStyle(campo).fontSize))).toBeGreaterThanOrEqual(16);
+    const caixa = (await celular.getByRole('button', { name: 'Remover ACME' }).boundingBox())!;
+    expect(Math.min(caixa.width, caixa.height)).toBeGreaterThanOrEqual(44);
+    await toque.close();
+});
