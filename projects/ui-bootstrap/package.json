@@ -17,7 +17,11 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/alvaromarinho/libs/tree/master/projects/ui-bootstrap"
+    "url": "git+https://github.com/alvaromarinho/libs.git",
+    "directory": "projects/ui-bootstrap"
+  },
+  "publishConfig": {
+    "access": "public"
   },
   "exports": {
     "./ui-bootstrap.css": "./ui-bootstrap.css"
