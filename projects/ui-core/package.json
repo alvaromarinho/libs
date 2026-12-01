@@ -1,7 +1,7 @@
 {
   "name": "@alvaromarinho/ui-core",
   "version": "0.1.0",
-  "description": "Framework-free UI pieces on top of native HTML: toast, dialog, table, pagination, calendar grid, calendar with events and date picker helpers, plus a neutral stylesheet",
+  "description": "Framework-free UI pieces on top of native HTML: toast, dialog, table, pagination, calendar grid, calendar with events, date picker and input mask helpers, plus a neutral stylesheet",
   "author": "Alvaro Marinho",
   "license": "MIT",
   "keywords": [
@@ -13,6 +13,8 @@
     "calendar",
     "date",
     "datepicker",
+    "mask",
+    "currency",
     "ui",
     "native"
   ],
@@ -53,6 +55,10 @@
     "./date-picker": {
       "types": "./dist/date-picker.d.ts",
       "default": "./dist/date-picker.js"
+    },
+    "./input-mask": {
+      "types": "./dist/input-mask.d.ts",
+      "default": "./dist/input-mask.js"
     },
     "./ui-core.css": "./ui-core.css"
   },

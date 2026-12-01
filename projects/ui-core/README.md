@@ -11,6 +11,7 @@ Framework-free helpers on top of native HTML (`<dialog>`, popover, `<details>`),
 | `@alvaromarinho/ui-core/calendar-grid` | `createCalendarGrid` and date-string helpers |
 | `@alvaromarinho/ui-core/calendar` | `createCalendar`: month grid with events |
 | `@alvaromarinho/ui-core/date-picker` | `createDatePicker`, `parseValue`, `formatValue`, `isValue` |
+| `@alvaromarinho/ui-core/input-mask` | `createMask`, `createNumberInput`, `formatMask`, `unmask`, `isMaskComplete`, `formatNumber` |
 | `@alvaromarinho/ui-core/ui-core.css` | Structure for dialog, drawer, sheet, menu, toggletip, `<details>`, toast, table, pagination, calendar grid, calendar with events and date picker |
 
 Skin: `@alvaromarinho/ui-bootstrap` maps the `--am-*` tokens to Bootstrap variables. Without a skin, the pieces use neutral system colors.
@@ -186,6 +187,39 @@ picker.update({ min: '2026-11-01' });
 - Without `input`, the button shows the value (`novembro de 2026`), for a filter with no field: `createDatePicker({ mode: 'month', button, onChange })`.
 - `name` adds an `<input type="hidden">` with the value, for a native form. In a framework, bind the value through `onChange` and `update({ value })`.
 - `parseValue(text, mode, locale)` returns the value, `''` for empty text or `null`; `formatValue(value, mode, locale)` gives the text for the field.
+
+## Input mask
+
+```html
+<label for="cpf">CPF</label>
+<input id="cpf" class="form-control" autocomplete="off">
+<label for="price">Price</label>
+<input id="price" class="form-control" autocomplete="off">
+```
+
+```ts
+import { createMask, createNumberInput, formatMask, formatNumber } from '@alvaromarinho/ui-core/input-mask';
+
+const cpf = createMask(document.querySelector('#cpf'), {
+    pattern: '000.000.000-00',
+    onChange: (value, { complete }) => save(value, complete),   // '12345678909', complete: true
+});
+const price = createNumberInput(document.querySelector('#price'), {
+    currency: 'BRL',
+    locale: 'pt-BR',
+    onChange: value => save(value),                              // 1234.56, or null when empty
+});
+cpf.update({ value: '98765432100' });
+formatMask('11987654321', '(00) 0000-0000||(00) 00000-0000');   // '(11) 98765-4321', for a table cell or a text
+formatNumber(1234.5, { currency: 'BRL', locale: 'pt-BR' });       // 'R$ 1.234,50'
+```
+
+- Pattern tokens: `0` digit, `9` optional digit, `A` letter or digit; anything else is a literal. `||` separates alternatives, tried in order: the first that takes every character wins (phone with 8 or 9 digits). Only what the pattern takes counts: a letter in a numeric pattern is dropped and does not pick another alternative. A typed literal skips the optional digits before it, so `099.099.099.099` takes `10.0.0.1`. A literal with letters or digits (`+55 (00) 00000-0000`) stays out of the value.
+- Common patterns: CPF `000.000.000-00`, phone `(00) 0000-0000||(00) 00000-0000` (with `autocomplete="tel-national"`: plain `tel` autofills `+55 11 …`, which the pattern reads as another number), CEP `00000-000`, plate `AAA-AAAA` with `uppercase: true` (old and Mercosul), IPv4 `099.099.099.099` with `keepMask: true`. A date is a job for the date picker, not a mask.
+- The value has the characters in slots only; `keepMask: true` keeps the literals. `complete` tells when every required slot is filled, for the form to validate. Without `value`, the field's own text is the start. `onChange` runs when the value or `complete` changes, also on `update({ pattern })`, on a form reset and on `update({ value })` when `complete` changes or the value differs from what was passed (characters dropped, masked text); `update` with the current value does nothing, so echoing `onChange` back into `update` is safe.
+- The caret stays next to the same character on edits in the middle and on paste (formatted or raw text). Backspace or Delete next to a literal removes the nearest character instead of the literal; Backspace after a separator typed at the end removes just the separator. Text composed with an IME is formatted when the composition ends. `inputmode` follows the pattern (`numeric`, or `text` with `A`) and comes back on `destroy()`.
+- `createNumberInput` types from the right, as on a card machine (`1`, `12`, `123` give `0,01`, `0,12`, `1,23`), formatted with `Intl.NumberFormat`: `currency` (ISO code), `decimals` (default: the currency's, or 2), `prefix`/`suffix` for units, `locale`. Digits are 0–9 in any locale. The value is a number, `null` when empty; erasing down to zero empties the field. Digits of `prefix` and `suffix` (`m2`) are not part of the value. Paste replaces the value and reads the locale's decimal separator (`12,5` is 12.50 in `pt-BR`, `1.500` is 1500). `allowNegative: true` lets `-` toggle the sign and sets `inputmode="text"` (the iOS numeric and decimal keyboards have no minus). 15 digits at most, the precision of a JavaScript number: a 16th typed digit is refused. Without `value`, the field's text is the start (`1234.5` or `1.234,50`); a form reset goes back to it. `value` and `update({ value })` are rounded to `decimals`, made positive without `allowNegative` and become `null` past 15 digits; `onChange` tells when that changed what was passed, even before `createNumberInput` returns.
+- In a framework, bind through `onChange` and `update`, not the field's text: the text holds the mask.
 
 ## CSS
 

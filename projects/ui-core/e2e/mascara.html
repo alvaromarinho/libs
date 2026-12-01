@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <title>Prova das máscaras</title>
+    <link rel="stylesheet" href="/node_modules/bootstrap/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="/projects/ui-core/ui-core.css">
+    <link rel="stylesheet" href="/projects/ui-bootstrap/ui-bootstrap.css">
+</head>
+<body class="p-3">
+    <main>
+        <h1 class="h4">Máscaras</h1>
+        <form class="d-grid gap-3 col-12 col-sm-6 col-lg-4">
+            <div>
+                <label for="cpf" class="form-label">CPF</label>
+                <input id="cpf" class="form-control" autocomplete="off" placeholder="000.000.000-00">
+                <p class="small mb-0">Valor: <output id="valor-cpf"></output></p>
+            </div>
+            <div>
+                <label for="telefone" class="form-label">Telefone</label>
+                <input id="telefone" type="tel" class="form-control" autocomplete="tel-national">
+                <p class="small mb-0">Valor: <output id="valor-telefone"></output></p>
+            </div>
+            <div>
+                <label for="cep" class="form-label">CEP</label>
+                <input id="cep" class="form-control" autocomplete="postal-code">
+            </div>
+            <div>
+                <label for="placa" class="form-label">Placa</label>
+                <input id="placa" class="form-control" autocomplete="off">
+            </div>
+            <div>
+                <label for="ip" class="form-label">IP</label>
+                <input id="ip" class="form-control" autocomplete="off">
+                <p class="small mb-0">Valor: <output id="valor-ip"></output></p>
+            </div>
+            <div>
+                <label for="valor" class="form-label">Valor</label>
+                <input id="valor" class="form-control" autocomplete="off">
+                <p class="small mb-0">Número: <output id="valor-valor"></output></p>
+            </div>
+            <p class="mb-0">Na tabela: <span id="formatados"></span></p>
+        </form>
+    </main>
+    <script type="module">
+        import { createMask, createNumberInput, formatMask, formatNumber } from '/projects/ui-core/dist/input-mask.js';
+
+        const saida = id => value => {
+            document.querySelector(id).value = String(value);
+        };
+        createMask(document.querySelector('#cpf'), { pattern: '000.000.000-00', onChange: saida('#valor-cpf') });
+        createMask(document.querySelector('#telefone'), { pattern: '(00) 0000-0000||(00) 00000-0000', onChange: saida('#valor-telefone') });
+        createMask(document.querySelector('#cep'), { pattern: '00000-000' });
+        createMask(document.querySelector('#placa'), { pattern: 'AAA-AAAA', uppercase: true });
+        createMask(document.querySelector('#ip'), { pattern: '099.099.099.099', keepMask: true, onChange: saida('#valor-ip') });
+        createNumberInput(document.querySelector('#valor'), { currency: 'BRL', locale: 'pt-BR', onChange: saida('#valor-valor') });
+        document.querySelector('#formatados').textContent = `${formatMask('12345678909', '000.000.000-00')} · ${formatNumber(1234.5, { currency: 'BRL', locale: 'pt-BR' })}`;
+    </script>
+</body>
+</html>
