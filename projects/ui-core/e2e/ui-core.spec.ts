@@ -205,6 +205,27 @@ test.describe('menu', () => {
         await expect(page.locator('#escolhido')).toHaveText('Apagar');
     });
 
+    for (const canto of [{ nome: 'esquerdo de cima', css: 'top: 8px; left: 8px', abaixo: true }, { nome: 'direito de baixo', css: 'bottom: 8px; right: 8px', abaixo: false }]) {
+        test(`no canto ${canto.nome} o menu inverte e cabe na tela`, async ({ page }) => {
+            const suporte = await page.evaluate(() => CSS.supports('position-area: block-end'));
+            test.skip(!suporte, 'sem anchor positioning o menu fica no centro (outro teste)');
+            await page.locator('#menu-botao').evaluate((botao, css) => {
+                botao.setAttribute('style', `position: fixed; ${css}`);
+            }, canto.css);
+            await page.getByRole('button', { name: 'Opções' }).click();
+            await page.locator('#menu').evaluate(menu => Promise.all(menu.getAnimations().map(animacao => animacao.finished)));
+            const tela = page.viewportSize()!;
+            const botao = (await page.locator('#menu-botao').boundingBox())!;
+            const caixa = (await page.locator('#menu').boundingBox())!;
+            expect(caixa.x).toBeGreaterThanOrEqual(0);
+            expect(caixa.y).toBeGreaterThanOrEqual(0);
+            expect(caixa.x + caixa.width).toBeLessThanOrEqual(tela.width);
+            expect(caixa.y + caixa.height).toBeLessThanOrEqual(tela.height);
+            expect(caixa.y >= botao.y + botao.height - 1).toBe(canto.abaixo);
+            expect(Math.abs((canto.abaixo ? caixa.x - botao.x : botao.x + botao.width - (caixa.x + caixa.width)))).toBeLessThan(2);
+        });
+    }
+
     test('Esc fecha o menu', async ({ page }) => {
         await page.getByRole('button', { name: 'Opções' }).click();
         await expect(page.locator('#menu')).toBeVisible();

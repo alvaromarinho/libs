@@ -188,3 +188,18 @@ test('toque: campo com 16 px e X do chip com 44 px', async ({ browser }) => {
     expect(Math.min(caixa.width, caixa.height)).toBeGreaterThanOrEqual(44);
     await toque.close();
 });
+
+test('no canto direito de baixo a lista abre para cima e cabe na tela', async ({ page }) => {
+    const suporte = await page.evaluate(() => CSS.supports('position-area: block-end'));
+    test.skip(!suporte, 'sem anchor positioning a lista fica no centro');
+    await page.locator('#cidade').locator('..').evaluate(campo => {
+        campo.setAttribute('style', 'position: fixed; bottom: 8px; right: 8px; inline-size: 12rem');
+    });
+    await page.locator('#cidade').click();
+    const lista = (await (await listaDe(page, '#cidade')).locator('..').boundingBox())!;
+    const campo = (await page.locator('#cidade').locator('..').boundingBox())!;
+    const tela = page.viewportSize()!;
+    expect(lista.y + lista.height).toBeLessThanOrEqual(campo.y + 1);
+    expect(lista.x + lista.width).toBeLessThanOrEqual(tela.width);
+    expect(lista.x).toBeGreaterThanOrEqual(0);
+});

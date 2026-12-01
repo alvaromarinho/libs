@@ -181,15 +181,18 @@
         inset: auto;
         margin: var(--am-menu-gap, 0.25rem) 0;
         position-anchor: auto;
-        position-try-fallbacks: flip-block;
     }
 
+    /* No room on one side: opens to the other, above, or both. */
     .am-menu {
         position-area: block-end span-inline-start;
+        position-try-fallbacks: flip-inline, flip-block, flip-block flip-inline;
     }
 
+    /* Centered under the button; near an edge it lines up with the button's side that has room. */
     .am-tip {
         position-area: block-end;
+        position-try-fallbacks: flip-block, block-end span-inline-end, block-end span-inline-start, block-start span-inline-end, block-start span-inline-start;
     }
 }
 
@@ -960,7 +963,7 @@
         min-inline-size: anchor-size(inline);
         margin: var(--am-menu-gap, 0.25rem) 0;
         position-area: block-end span-inline-end;
-        position-try-fallbacks: flip-block, flip-inline;
+        position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
     }
 }
 
