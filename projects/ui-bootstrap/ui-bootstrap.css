@@ -28,6 +28,7 @@
 /* Dark: elevation comes from a lighter surface, as the shadow barely shows. */
 :where([data-bs-theme="dark"]) {
     --am-bg-raised: var(--bs-tertiary-bg);
+    --am-hover: var(--bs-secondary-bg);
 }
 
 /* =====================================================================
@@ -58,7 +59,7 @@
     --bs-dropdown-item-border-radius: 0;
     --bs-dropdown-link-color: var(--bs-body-color);
     --bs-dropdown-link-hover-color: var(--bs-body-color);
-    --bs-dropdown-link-hover-bg: var(--bs-tertiary-bg);
+    --bs-dropdown-link-hover-bg: var(--am-hover);
     --bs-dropdown-link-active-color: #fff;
     --bs-dropdown-link-active-bg: var(--bs-primary);
     --bs-dropdown-link-disabled-color: var(--bs-tertiary-color);
@@ -67,6 +68,12 @@
     --bs-dropdown-header-color: var(--bs-secondary-color);
     --bs-dropdown-header-padding-x: 1rem;
     --bs-dropdown-header-padding-y: 0.5rem;
+}
+
+@media (pointer: coarse) {
+    .am-menu {
+        --bs-dropdown-item-padding-y: 0.625rem;
+    }
 }
 
 /* =====================================================================

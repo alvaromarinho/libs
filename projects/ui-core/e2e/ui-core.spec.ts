@@ -26,6 +26,22 @@ test.describe('dialog', () => {
         await expect(page.locator('#abrir-a')).toBeFocused();
     });
 
+    test('fechar anima a saída: o dialog continua visível por um instante e some depois', async ({ page, browserName }) => {
+        test.skip(browserName === 'webkit', 'WebKit fecha o dialog de uma vez (sem overlay em transição)');
+        await abrirA(page);
+        await page.waitForTimeout(300);
+        await page.locator('#dialog-a').evaluate(d => {
+            (window as unknown as { saiu: boolean }).saiu = false;
+            d.addEventListener('transitionrun', evento => {
+                (window as unknown as { saiu: boolean }).saiu ||= !d.hasAttribute('open') && evento.propertyName === 'opacity';
+            });
+        });
+        await page.keyboard.press('Escape');
+        await expect(page.locator('#dialog-a')).not.toHaveAttribute('open');
+        await expect.poll(() => page.evaluate(() => (window as unknown as { saiu: boolean }).saiu)).toBe(true);
+        await expect(page.locator('#dialog-a')).toBeHidden();
+    });
+
     test('X focado ao abrir: anel só quando abriu pelo teclado', async ({ page, browserName }) => {
         test.skip(browserName === 'webkit', 'no WebKit o X focado pelo showModal() casa com :focus-visible mesmo após clique');
         const anel = () => page.locator('#dialog-a .btn-close').evaluate(b => getComputedStyle(b).boxShadow);

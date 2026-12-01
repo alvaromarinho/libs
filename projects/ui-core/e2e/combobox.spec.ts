@@ -1,6 +1,11 @@
-import { type Page, expect, test } from '@playwright/test';
+import { type Locator, type Page, expect, test } from '@playwright/test';
 
 const PAGINA = '/projects/ui-core/e2e/combobox.html';
+
+/** The popover enters and leaves with a scale: measure only after it settles. */
+async function parado(alvo: Locator): Promise<void> {
+    await alvo.evaluate(elemento => Promise.all(elemento.getAnimations().filter(animacao => animacao instanceof CSSTransition).map(animacao => animacao.finished)));
+}
 
 async function listaDe(page: Page, campo: string) {
     const id = await page.locator(campo).getAttribute('aria-controls');
@@ -49,11 +54,24 @@ test('busca sem acento filtra; clique escolhe e o foco fica no campo', async ({ 
     await expect(cidade).toBeFocused();
 });
 
+test('escuro: a opção ativa se distingue da superfície da lista', async ({ page }) => {
+    await page.evaluate(() => document.documentElement.setAttribute('data-bs-theme', 'dark'));
+    await page.locator('#cidade').click();
+    await page.keyboard.press('ArrowDown');
+    const lista = await listaDe(page, '#cidade');
+    const cores = await lista.evaluate(elemento => ({
+        lista: getComputedStyle(elemento.parentElement!).backgroundColor,
+        ativa: getComputedStyle(elemento.querySelector('[data-am-active]')!).backgroundColor,
+    }));
+    expect(cores.ativa).not.toBe(cores.lista);
+});
+
 test('lista abre logo abaixo do campo, com a largura dele', async ({ page }) => {
     const ancora = await page.evaluate(() => CSS.supports('position-area: block-end') && CSS.supports('inline-size: anchor-size(inline)'));
     test.skip(!ancora, 'sem anchor positioning a lista fica centralizada');
     await page.locator('#cidade').click();
     const campo = await page.locator('#cidade').locator('..').boundingBox();
+    await parado((await listaDe(page, '#cidade')).locator('..'));
     const caixa = await (await listaDe(page, '#cidade')).locator('..').boundingBox();
     expect(Math.abs(caixa!.y - (campo!.y + campo!.height + 4))).toBeLessThan(2);
     expect(Math.abs(caixa!.x - campo!.x)).toBeLessThan(2);
@@ -168,10 +186,12 @@ test('escolher não muda a largura do rótulo (cópia em negrito reserva o espa�
     const cidade = page.locator('#cidade');
     const lista = await listaDe(page, '#cidade');
     await cidade.click();
+    await parado(lista.locator('..'));
     const rotulo = lista.locator('.am-combobox-label', { hasText: 'Goiânia' });
     const antes = (await rotulo.boundingBox())!.width;
     await rotulo.click();
     await cidade.click();
+    await parado(lista.locator('..'));
     await expect(lista.getByRole('option', { name: 'Goiânia' })).toHaveAttribute('aria-selected', 'true');
     expect((await rotulo.boundingBox())!.width).toBe(antes);
 });

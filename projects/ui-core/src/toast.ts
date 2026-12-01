@@ -66,7 +66,7 @@ if (observer && typeof document !== 'undefined') {
 
 // ---------- API ----------
 
-/** Auto-close time for a style: warning 7 s, danger 10 s, the rest 4 s. */
+/** Auto-close time for a style: warning 7 s, danger until closed, the rest 4 s. */
 export function toastDuration(style: ToastStyle): number {
     return DURATIONS[style] ?? DEFAULT_DURATION;
 }

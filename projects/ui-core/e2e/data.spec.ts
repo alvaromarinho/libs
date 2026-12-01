@@ -1,6 +1,11 @@
-import { type Page, expect, test } from '@playwright/test';
+import { type Locator, type Page, expect, test } from '@playwright/test';
 
 const PAGINA = '/projects/ui-core/e2e/data.html';
+
+/** The popover enters and leaves with a scale: measure only after it settles. */
+async function parado(alvo: Locator): Promise<void> {
+    await alvo.evaluate(elemento => Promise.all(elemento.getAnimations().filter(animacao => animacao instanceof CSSTransition).map(animacao => animacao.finished)));
+}
 
 function focado(page: Page, atributo = 'data-am-date'): Promise<string | null> {
     return page.evaluate(nome => document.activeElement?.getAttribute(nome) ?? null, atributo);
@@ -124,12 +129,14 @@ test.describe('seletor de data', () => {
         test.skip(!ancora, `${browserName} sem anchor positioning: fica centralizado`);
         const pop = page.locator('.am-datepicker:popover-open');
         await page.locator('#inicio-abrir').click();
+        await parado(pop);
         const largura = (await pop.boundingBox())!.width;
         await page.keyboard.press('Escape');
 
         await page.setViewportSize({ width: 390, height: 844 });
         await page.addStyleTag({ content: '#formulario { inline-size: 12rem; }' });
         await page.locator('#inicio-abrir').click();
+        await parado(pop);
         const caixa = (await pop.boundingBox())!;
         expect(caixa.width).toBeCloseTo(largura, 0);
         expect(caixa.x).toBeGreaterThanOrEqual(0);
