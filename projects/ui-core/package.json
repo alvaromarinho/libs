@@ -1,0 +1,89 @@
+{
+  "name": "@alvaromarinho/ui-core",
+  "version": "0.1.0",
+  "description": "Framework-free UI pieces on top of native HTML: toast, dialog, table, pagination, calendar grid, calendar with events, date picker, input mask and combobox helpers, plus a neutral stylesheet",
+  "author": "Alvaro Marinho",
+  "license": "MIT",
+  "keywords": [
+    "dialog",
+    "toast",
+    "popover",
+    "table",
+    "pagination",
+    "calendar",
+    "date",
+    "datepicker",
+    "mask",
+    "currency",
+    "combobox",
+    "select",
+    "ui",
+    "native"
+  ],
+  "homepage": "https://github.com/alvaromarinho/libs/tree/master/projects/ui-core#readme",
+  "bugs": {
+    "url": "https://github.com/alvaromarinho/libs/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/alvaromarinho/libs.git",
+    "directory": "projects/ui-core"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "type": "module",
+  "exports": {
+    "./toast": {
+      "types": "./dist/toast.d.ts",
+      "default": "./dist/toast.js"
+    },
+    "./dialog": {
+      "types": "./dist/dialog.d.ts",
+      "default": "./dist/dialog.js"
+    },
+    "./table": {
+      "types": "./dist/table.d.ts",
+      "default": "./dist/table.js"
+    },
+    "./pagination": {
+      "types": "./dist/pagination.d.ts",
+      "default": "./dist/pagination.js"
+    },
+    "./calendar-grid": {
+      "types": "./dist/calendar-grid.d.ts",
+      "default": "./dist/calendar-grid.js"
+    },
+    "./calendar": {
+      "types": "./dist/calendar.d.ts",
+      "default": "./dist/calendar.js"
+    },
+    "./date-picker": {
+      "types": "./dist/date-picker.d.ts",
+      "default": "./dist/date-picker.js"
+    },
+    "./input-mask": {
+      "types": "./dist/input-mask.d.ts",
+      "default": "./dist/input-mask.js"
+    },
+    "./combobox": {
+      "types": "./dist/combobox.d.ts",
+      "default": "./dist/combobox.js"
+    },
+    "./ui-core.css": "./ui-core.css"
+  },
+  "files": [
+    "dist",
+    "ui-core.css",
+    "README.md"
+  ],
+  "sideEffects": [
+    "*.css"
+  ],
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.json",
+    "test": "vitest run",
+    "prepack": "npm run build",
+    "e2e": "playwright test"
+  }
+}

@@ -38,15 +38,9 @@ Serves the `test-libs` playground app (with examples for every library) on `http
 ```bash
 npm run build:all
 ```
-Runs `scripts/build-all.sh`, building every library below (in order) plus `test-libs`:
-- ng-bs-calendar
-- ng-bs-modal-service
-- ng-bs-pagination
-- ng-bs-toast-service
-- ng-collapse
-- ng-dd-file
-- ng-generate-table
-- ng-month-year-picker
+Runs `scripts/build-all.sh`, building every library plus `test-libs`. The libraries are found by `scripts/libs.sh`, so a new one needs no script change:
+- Angular library: a project with `"projectType": "library"` in `angular.json` (`ng build`, output in `dist/<project>`).
+- Plain npm package: `projects/<dir>/package.json` outside `angular.json` and without `"private": true`, like `ui-core` and `ui-bootstrap`. Its own `build`, `test` and `e2e` scripts run when present, and it is published from its own folder.
 
 ### Build individually
 ```bash
@@ -63,7 +57,7 @@ npm run watch -- <library-name>
 ```bash
 npm run test:all
 ```
-Runs `scripts/test-all.sh`, running `ng test <library> --watch=false` for every library above.
+Runs `scripts/test-all.sh` for every library whose local version is not on npm yet: `ng test <library> --watch=false` for an Angular library, the package's `test` and `e2e` scripts for a plain npm package.
 
 ## Publishing to npm
 
@@ -81,7 +75,7 @@ npm publish
 ```bash
 npm run publish:all
 ```
-Runs `scripts/publish-all.sh`, building and publishing every library above.
+Runs `scripts/publish-all.sh`. A library is published when its local version was never published and is above the npm `latest`; an equal version is skipped, a lower one is skipped with a warning (the branch is behind npm). It refuses a library with uncommitted changes, lists what it will publish, runs every test first and only then builds and publishes. `bash scripts/publish-all.sh --dry-run` does the same without sending to npm.
 
 ## License
 

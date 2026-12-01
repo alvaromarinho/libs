@@ -1,0 +1,138 @@
+/* =====================================================================
+   @alvaromarinho/ui-bootstrap: ui-core skin on top of Bootstrap 5.3
+   Only maps the --am-* tokens to --bs-* variables. Nothing structural here.
+   ===================================================================== */
+
+:where(:root, [data-bs-theme]) {
+    --am-bg: var(--bs-body-bg);
+    --am-fg: var(--bs-body-color);
+    --am-border-color: var(--bs-border-color-translucent);
+    --am-border-width: var(--bs-border-width);
+    --am-radius: var(--bs-border-radius);
+    --am-radius-lg: var(--bs-border-radius-lg);
+    --am-shadow: var(--bs-box-shadow);
+    --am-shadow-lg: var(--bs-box-shadow-lg);
+    --am-primary: var(--bs-primary);
+    --am-success: var(--bs-success);
+    --am-danger: var(--bs-danger);
+    --am-warning: var(--bs-warning);
+    --am-info: var(--bs-info);
+    --am-primary-fg: var(--bs-white);
+    --am-muted: var(--bs-secondary-color);
+    --am-hover: var(--bs-tertiary-bg);
+    --am-focus: rgba(var(--bs-primary-rgb), 0.5);
+}
+
+/* =====================================================================
+   Toast: same colors as .text-bg-* (solid background, contrast text)
+   ===================================================================== */
+
+.am-toast {
+    --am-toast-border: transparent;
+    --am-toast-icon-color: currentColor;
+}
+
+.am-toast:where([data-am-style="primary"]) { --am-toast-bg: var(--bs-primary); --am-toast-fg: #fff; }
+.am-toast:where([data-am-style="secondary"]) { --am-toast-bg: var(--bs-secondary); --am-toast-fg: #fff; }
+.am-toast:where([data-am-style="success"]) { --am-toast-bg: var(--bs-success); --am-toast-fg: #fff; }
+.am-toast:where([data-am-style="danger"]) { --am-toast-bg: var(--bs-danger); --am-toast-fg: #fff; }
+.am-toast:where([data-am-style="warning"]) { --am-toast-bg: var(--bs-warning); --am-toast-fg: #000; }
+.am-toast:where([data-am-style="info"]) { --am-toast-bg: var(--bs-info); --am-toast-fg: #000; }
+.am-toast:where([data-am-style="light"]) { --am-toast-bg: var(--bs-light); --am-toast-fg: #000; }
+.am-toast:where([data-am-style="dark"]) { --am-toast-bg: var(--bs-dark); --am-toast-fg: #fff; }
+
+/* =====================================================================
+   Menu: .dropdown-item, -divider and -header read variables Bootstrap only sets on .dropdown-menu
+   ===================================================================== */
+
+.am-menu {
+    --bs-dropdown-item-padding-x: 1rem;
+    --bs-dropdown-item-padding-y: 0.25rem;
+    --bs-dropdown-item-border-radius: 0;
+    --bs-dropdown-link-color: var(--bs-body-color);
+    --bs-dropdown-link-hover-color: var(--bs-body-color);
+    --bs-dropdown-link-hover-bg: var(--bs-tertiary-bg);
+    --bs-dropdown-link-active-color: #fff;
+    --bs-dropdown-link-active-bg: var(--bs-primary);
+    --bs-dropdown-link-disabled-color: var(--bs-tertiary-color);
+    --bs-dropdown-divider-bg: var(--bs-border-color-translucent);
+    --bs-dropdown-divider-margin-y: 0.5rem;
+    --bs-dropdown-header-color: var(--bs-secondary-color);
+    --bs-dropdown-header-padding-x: 1rem;
+    --bs-dropdown-header-padding-y: 0.5rem;
+}
+
+/* =====================================================================
+   Dialog: showModal() focuses the close button; Bootstrap paints the ring on :focus,
+   so it showed on every open by mouse or touch. Keyboard keeps the ring.
+   ===================================================================== */
+
+.am-dialog .btn-close:not(:focus-visible),
+.am-sheet .btn-close:not(:focus-visible),
+.am-drawer .btn-close:not(:focus-visible) {
+    --bs-btn-close-focus-shadow: none;
+    --bs-btn-close-focus-opacity: var(--bs-btn-close-opacity);
+}
+
+/* =====================================================================
+   Table: card mode drops the row borders of .table (they beat one class)
+   ===================================================================== */
+
+@container am-table (width < 36rem) {
+    .am-table-cards .table > :where(.am-table-body) > tr > td {
+        padding-inline: 0;
+        border-block-end: 0;
+        box-shadow: none;
+    }
+
+    .am-table-cards .table > :where(.am-table-body) > tr {
+        box-shadow: var(--bs-box-shadow-sm);
+    }
+}
+
+/* =====================================================================
+   Pagination: <nav class="am-pagination"> around Bootstrap's .pagination
+   ===================================================================== */
+
+.am-pagination :where(.page-link[aria-current="page"]) {
+    z-index: 3;
+    border-color: var(--bs-pagination-active-border-color);
+    background-color: var(--bs-pagination-active-bg);
+    color: var(--bs-pagination-active-color);
+}
+
+.am-pagination :where(.page-link:disabled) {
+    border-color: var(--bs-pagination-disabled-border-color);
+    background-color: var(--bs-pagination-disabled-bg);
+    color: var(--bs-pagination-disabled-color);
+    opacity: 1;
+    pointer-events: none;
+}
+
+/* =====================================================================
+   Combobox: the wrapper looks like .form-control
+   ===================================================================== */
+
+.am-combobox {
+    --am-field-padding: 0.375rem 0.75rem;
+    --am-field-border-color: var(--bs-border-color);
+    --am-disabled-bg: var(--bs-secondary-bg);
+    min-block-size: calc(1.5em + 0.75rem + calc(var(--bs-border-width) * 2));
+    transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+}
+
+.am-combobox:focus-within {
+    border-color: rgba(var(--bs-primary-rgb), 0.5);
+    outline: 0;
+    box-shadow: 0 0 0 0.25rem rgba(var(--bs-primary-rgb), 0.25);
+}
+
+.am-combobox:where(.is-invalid, :has(> input[aria-invalid="true"])) {
+    border-color: var(--bs-form-invalid-border-color);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .am-combobox {
+        transition: none;
+    }
+}

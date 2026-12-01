@@ -1,0 +1,941 @@
+/* =====================================================================
+   @alvaromarinho/ui-core: neutral structure
+   Only --am-* tokens with fallbacks. Selectors weigh one class (the
+   component's); states and children sit in :where(). They beat a reset's
+   element rules and lose to any project rule with a class loaded later.
+   The skin sets the tokens.
+   ===================================================================== */
+
+/* =====================================================================
+   Scroll lock (lockScroll)
+   ===================================================================== */
+
+:where(html[data-am-scroll-lock]) {
+    overflow: hidden;
+    padding-inline-end: var(--am-scrollbar-width, 0px);
+}
+
+/* =====================================================================
+   Dialog, drawer and sheet
+   ===================================================================== */
+
+:is(.am-dialog, .am-drawer, .am-sheet) {
+    padding: 0;
+    border: var(--am-border-width, 1px) solid var(--am-border-color, rgb(0 0 0 / 0.175));
+    background: var(--am-bg, Canvas);
+    color: var(--am-fg, CanvasText);
+    box-shadow: var(--am-shadow-lg, 0 1rem 3rem rgb(0 0 0 / 0.175));
+    overflow: auto;
+    overscroll-behavior: contain;
+}
+
+/* Literal color: before Safari 17.4, ::backdrop does not inherit custom properties. */
+:is(.am-dialog, .am-drawer, .am-sheet)::backdrop {
+    background: rgb(0 0 0 / 0.5);
+}
+
+.am-dialog {
+    inline-size: min(var(--am-dialog-width, 32rem), 100% - 2 * var(--am-space, 1rem));
+    max-inline-size: none;
+    max-block-size: calc(100svh - 2 * var(--am-space, 1rem));
+    border-radius: var(--am-radius-lg, 0.5rem);
+}
+
+.am-dialog-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--am-space, 1rem);
+    padding: var(--am-space, 1rem);
+    border-block-end: var(--am-border-width, 1px) solid var(--am-border-color, rgb(0 0 0 / 0.175));
+}
+
+.am-dialog-title {
+    margin: 0;
+    font-size: 1.25rem;
+    line-height: 1.5;
+    text-wrap: balance;
+}
+
+.am-dialog-body {
+    padding: var(--am-space, 1rem);
+}
+
+.am-dialog-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: calc(var(--am-space, 1rem) / 2);
+    padding: calc(var(--am-space, 1rem) * 0.75) var(--am-space, 1rem);
+    border-block-start: var(--am-border-width, 1px) solid var(--am-border-color, rgb(0 0 0 / 0.175));
+}
+
+/* Side drawer: pinned to one side, full height, safe areas. */
+.am-drawer {
+    inset-block: 0;
+    margin-block: 0;
+    margin-inline: 0 auto;
+    inline-size: min(var(--am-drawer-width, 20rem), 85vw);
+    max-inline-size: none;
+    block-size: 100svh;
+    max-block-size: none;
+    border-block: 0;
+    border-inline-start: 0;
+    padding-block: env(safe-area-inset-top) env(safe-area-inset-bottom);
+    padding-inline-start: env(safe-area-inset-left);
+}
+
+.am-drawer:where([data-am-side="end"]) {
+    margin-inline: auto 0;
+    border-inline-start: var(--am-border-width, 1px) solid var(--am-border-color, rgb(0 0 0 / 0.175));
+    border-inline-end: 0;
+    padding-inline: 0 env(safe-area-inset-right);
+}
+
+/* Bottom sheet: pinned to the bottom, rounded top corners, above the gesture bar. */
+.am-sheet {
+    margin: auto 0 0;
+    inline-size: 100%;
+    max-inline-size: none;
+    max-block-size: calc(100svh - 2 * var(--am-space, 1rem));
+    border-block-end: 0;
+    border-inline: 0;
+    border-radius: var(--am-radius-lg, 0.5rem) var(--am-radius-lg, 0.5rem) 0 0;
+    padding-block-end: env(safe-area-inset-bottom);
+}
+
+/* Entry (progressive: without @starting-style it opens without animation). No permanent transform:
+   it would become the containing block of the fixed toast region moved into the dialog. */
+:is(.am-dialog, .am-drawer, .am-sheet):where([open]) {
+    transition: opacity 0.15s ease-out, translate 0.2s ease-out;
+}
+
+@starting-style {
+    .am-dialog:where([open]) {
+        opacity: 0;
+        translate: 0 1rem;
+    }
+
+    .am-drawer:where([open]) {
+        translate: -100% 0;
+    }
+
+    .am-drawer:where([data-am-side="end"][open]) {
+        translate: 100% 0;
+    }
+
+    .am-sheet:where([open]) {
+        translate: 0 100%;
+    }
+}
+
+/* =====================================================================
+   Menu and toggletip in a popover (anchor with fallback)
+   ===================================================================== */
+
+:is(.am-menu, .am-tip) {
+    margin: auto;
+    padding: calc(var(--am-space, 1rem) / 2) 0;
+    border: var(--am-border-width, 1px) solid var(--am-border-color, rgb(0 0 0 / 0.175));
+    border-radius: var(--am-radius, 0.375rem);
+    background: var(--am-bg, Canvas);
+    color: var(--am-fg, CanvasText);
+    box-shadow: var(--am-shadow, 0 0.5rem 1rem rgb(0 0 0 / 0.15));
+    list-style: none;
+}
+
+.am-menu {
+    min-inline-size: 10rem;
+}
+
+.am-tip {
+    max-inline-size: min(18rem, 100vw - 2 * var(--am-space, 1rem));
+    padding: calc(var(--am-space, 1rem) / 2) calc(var(--am-space, 1rem) * 0.75);
+}
+
+:is(.am-menu, .am-tip):popover-open {
+    display: block;
+}
+
+/* Without anchor positioning, the popover stays centered (browser default). */
+@supports (position-area: block-end) {
+    :is(.am-menu, .am-tip) {
+        position: fixed;
+        inset: auto;
+        margin: var(--am-menu-gap, 0.25rem) 0;
+        position-anchor: auto;
+        position-try-fallbacks: flip-block;
+    }
+
+    .am-menu {
+        position-area: block-end span-inline-start;
+    }
+
+    .am-tip {
+        position-area: block-end;
+    }
+}
+
+/* =====================================================================
+   <details> with arrow
+   ===================================================================== */
+
+.am-details > :where(summary) {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--am-space, 1rem) / 2);
+    list-style: none;
+    cursor: pointer;
+}
+
+.am-details > :where(summary)::-webkit-details-marker {
+    display: none;
+}
+
+.am-details > :where(summary)::after {
+    content: "";
+    flex: none;
+    inline-size: 1em;
+    block-size: 1em;
+    margin-inline-start: auto;
+    background: currentColor;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708'/%3E%3C/svg%3E") center / contain no-repeat;
+    transition: rotate 0.2s ease-out;
+}
+
+.am-details:where([open]) > :where(summary)::after {
+    rotate: 180deg;
+}
+
+/* =====================================================================
+   Toast
+   ===================================================================== */
+
+.am-toast-region {
+    box-sizing: border-box;
+    position: fixed;
+    inset: 0 0 auto auto;
+    margin: 0;
+    padding: max(var(--am-space, 1rem), env(safe-area-inset-top)) max(var(--am-space, 1rem), env(safe-area-inset-right)) var(--am-space, 1rem) var(--am-space, 1rem);
+    inline-size: min(var(--am-toast-width, 22rem), 100%);
+    max-block-size: 100svh;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    overflow: visible;
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--am-space, 1rem) / 2);
+    pointer-events: none;
+    z-index: var(--am-toast-z, 1090);
+}
+
+.am-toast-region:where(:empty) {
+    display: none;
+}
+
+/* Narrow screens: full width, like the toast of most mobile apps. */
+@media (width < 36rem) {
+    .am-toast-region {
+        inline-size: 100%;
+    }
+}
+
+.am-toast {
+    --am-toast-accent: currentColor;
+    pointer-events: auto;
+    display: flex;
+    align-items: flex-start;
+    gap: calc(var(--am-space, 1rem) * 0.75);
+    padding: calc(var(--am-space, 1rem) * 0.75);
+    border: var(--am-border-width, 1px) solid var(--am-toast-border, var(--am-border-color, rgb(0 0 0 / 0.175)));
+    border-radius: var(--am-radius, 0.375rem);
+    background: var(--am-toast-bg, Canvas);
+    color: var(--am-toast-fg, CanvasText);
+    box-shadow: var(--am-shadow, 0 0.5rem 1rem rgb(0 0 0 / 0.15));
+    transition: opacity 0.2s ease-out, translate 0.2s ease-out;
+}
+
+@starting-style {
+    .am-toast {
+        opacity: 0;
+        translate: 0 -0.5rem;
+    }
+}
+
+.am-toast:where([data-am-closing]) {
+    opacity: 0;
+    translate: 0 -0.5rem;
+}
+
+.am-toast:where([data-am-style="success"]) { --am-toast-accent: var(--am-success, currentColor); }
+.am-toast:where([data-am-style="danger"]) { --am-toast-accent: var(--am-danger, currentColor); }
+.am-toast:where([data-am-style="warning"]) { --am-toast-accent: var(--am-warning, currentColor); }
+.am-toast:where([data-am-style="info"]) { --am-toast-accent: var(--am-info, currentColor); }
+.am-toast:where([data-am-style="primary"]) { --am-toast-accent: var(--am-primary, currentColor); }
+
+.am-toast-icon {
+    flex: none;
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
+    color: var(--am-toast-icon-color, var(--am-toast-accent));
+}
+
+.am-toast-text {
+    flex: 1;
+    min-inline-size: 0;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+}
+
+.am-toast-title {
+    display: block;
+    font-weight: 700;
+}
+
+.am-toast-message {
+    margin: 0.25rem 0 0;
+}
+
+.am-toast-close {
+    flex: none;
+    display: grid;
+    place-items: center;
+    min-inline-size: 1.5rem;
+    min-block-size: 1.5rem;
+    margin-block: -0.25rem 0;
+    margin-inline: 0 -0.25rem;
+    padding: 0.25rem;
+    border: 0;
+    border-radius: var(--am-radius, 0.375rem);
+    background: transparent;
+    color: inherit;
+    opacity: 0.75;
+    cursor: pointer;
+}
+
+.am-toast-close:where(:hover, :focus-visible) {
+    opacity: 1;
+}
+
+.am-toast-close-icon {
+    inline-size: 1rem;
+    block-size: 1rem;
+}
+
+@media (pointer: coarse) {
+    .am-toast-close {
+        min-inline-size: 2.75rem;
+        min-block-size: 2.75rem;
+        margin-block: -0.75rem;
+        margin-inline: 0 -0.75rem;
+    }
+}
+
+/* =====================================================================
+   Table (createTable): wrapper, sort button, alignment, loading
+   ===================================================================== */
+
+/* Size containment does not apply to table boxes: the wrapper is the container. */
+.am-table-wrap {
+    container: am-table / inline-size;
+    overflow-x: auto;
+}
+
+.am-table :where([data-am-align="start"]) { text-align: start; }
+.am-table :where([data-am-align="center"]) { text-align: center; }
+.am-table :where([data-am-align="end"]) { text-align: end; }
+
+.am-table :where(.am-table-empty) {
+    padding-block: calc(var(--am-space, 1rem) * 1.5);
+    text-align: center;
+    opacity: 0.75;
+}
+
+.am-table :where(.am-table-body) {
+    transition: opacity 0.2s;
+}
+
+.am-table:where([aria-busy]) :where(.am-table-body) {
+    opacity: 0.5;
+}
+
+.am-table-sort {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25em;
+    min-block-size: 24px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    text-align: inherit;
+    text-transform: inherit;
+    cursor: pointer;
+}
+
+.am-table-sort::after {
+    content: "↕";
+    content: "↕" / "";
+    opacity: 0.4;
+}
+
+:where([aria-sort="ascending"]) > .am-table-sort::after {
+    content: "↑";
+    content: "↑" / "";
+    opacity: 1;
+}
+
+:where([aria-sort="descending"]) > .am-table-sort::after {
+    content: "↓";
+    content: "↓" / "";
+    opacity: 1;
+}
+
+@media (pointer: coarse) {
+    .am-table-sort {
+        min-block-size: 2.75rem;
+    }
+}
+
+/* Card mode (opt-in with .am-table-cards on the wrapper): one card per row, label before each value. */
+@container am-table (width < 36rem) {
+    .am-table-cards :where(.am-table, .am-table-body, .am-table-body > tr, .am-table-body > tr > td) {
+        display: block;
+    }
+
+    .am-table-cards :where(.am-table-head) {
+        position: absolute;
+        inline-size: 1px;
+        block-size: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+
+    .am-table-cards :where(.am-table-body > tr) {
+        margin-block-end: calc(var(--am-space, 1rem) / 2);
+        padding: calc(var(--am-space, 1rem) / 2) var(--am-space, 1rem);
+        border: var(--am-border-width, 1px) solid var(--am-border-color, rgb(0 0 0 / 0.175));
+        border-radius: var(--am-radius, 0.375rem);
+        background: var(--am-bg, Canvas);
+    }
+
+    .am-table-cards :where(.am-table-body > tr > td) {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: var(--am-space, 1rem);
+        padding-block: 0.25rem;
+        text-align: end;
+    }
+
+    .am-table-cards :where(.am-table-body > tr > td:not(.am-table-empty))::before {
+        content: attr(data-label);
+        content: attr(data-label) / "";
+        font-weight: 600;
+        text-align: start;
+    }
+
+    .am-table-cards :where(.am-table-body > tr > td.am-table-empty) {
+        justify-content: center;
+    }
+
+    .am-table-cards :where(.am-table-body > tr > td:empty) {
+        display: none;
+    }
+}
+
+/* =====================================================================
+   Pagination: <nav class="am-pagination" aria-label="…">, current page with aria-current="page"
+   ===================================================================== */
+
+.am-pagination :where(ul, ol) {
+    display: flex;
+    flex-wrap: wrap;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.am-pagination :where(button, a, span) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: 24px;
+    min-block-size: 24px;
+}
+
+.am-pagination :where([aria-current="page"]) {
+    background: var(--am-primary, Highlight);
+    color: var(--am-primary-fg, HighlightText);
+}
+
+.am-pagination :where(button:disabled) {
+    opacity: 0.5;
+    cursor: default;
+}
+
+@media (pointer: coarse) {
+    .am-pagination :where(button, a, span) {
+        min-inline-size: 2.75rem;
+        min-block-size: 2.75rem;
+    }
+}
+
+/* =====================================================================
+   Calendar grid (createCalendarGrid): .am-calendar on the container
+   ===================================================================== */
+
+.am-calendar {
+    display: inline-grid;
+    gap: var(--am-space, 0.5rem);
+}
+
+.am-calendar :where(.am-calendar-head) {
+    display: flex;
+    align-items: center;
+    gap: var(--am-space, 0.5rem);
+}
+
+.am-calendar :where(.am-calendar-title) {
+    flex: 1;
+    font-weight: 600;
+    text-align: center;
+    text-wrap: balance;
+}
+
+.am-calendar :where(.am-calendar-prev, .am-calendar-next) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: 2.25rem;
+    min-block-size: 2.25rem;
+    padding: 0;
+    border: 0;
+    border-radius: var(--am-radius, 0.375rem);
+    background: transparent;
+    color: inherit;
+    font-size: 1.25rem;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.am-calendar :where(.am-calendar-prev, .am-calendar-next)[aria-disabled="true"] {
+    opacity: 0.4;
+    cursor: default;
+}
+
+.am-calendar :where(.am-calendar-grid) {
+    border-collapse: separate;
+    border-spacing: 2px;
+}
+
+.am-calendar :where(th) {
+    padding: 0 0 0.25rem;
+    color: var(--am-muted, GrayText);
+    font-size: 0.75rem;
+    font-weight: 400;
+    text-align: center;
+}
+
+.am-calendar :where(td) {
+    inline-size: 2.25rem;
+    block-size: 2.25rem;
+    padding: 0;
+    border-radius: var(--am-radius, 0.375rem);
+    text-align: center;
+    vertical-align: middle;
+    cursor: pointer;
+}
+
+.am-calendar :where(td[data-am-outside]) {
+    color: var(--am-muted, GrayText);
+}
+
+.am-calendar :where(td[aria-current="date"]) {
+    box-shadow: inset 0 0 0 1px currentColor;
+    font-weight: 700;
+}
+
+.am-calendar :where(td[aria-selected="true"]) {
+    background: var(--am-primary, Highlight);
+    color: var(--am-primary-fg, HighlightText);
+}
+
+.am-calendar :where(td[aria-disabled="true"]) {
+    color: var(--am-muted, GrayText);
+    text-decoration: line-through;
+    cursor: not-allowed;
+}
+
+.am-calendar :where(td:focus-visible, .am-calendar-prev:focus-visible, .am-calendar-next:focus-visible) {
+    outline: 2px solid var(--am-focus, Highlight);
+    outline-offset: 1px;
+}
+
+.am-calendar :where(.am-calendar-extra) {
+    display: block;
+    font-size: 0.75rem;
+}
+
+@media (hover: hover) {
+    .am-calendar :where(td:not([aria-selected="true"], [aria-disabled="true"]):hover, .am-calendar-prev:not([aria-disabled]):hover, .am-calendar-next:not([aria-disabled]):hover) {
+        background: var(--am-hover, rgb(0 0 0 / 0.06));
+    }
+}
+
+@media (pointer: coarse) {
+    .am-calendar :where(td, .am-calendar-prev, .am-calendar-next) {
+        min-inline-size: 2.75rem;
+        inline-size: 2.75rem;
+        block-size: 2.75rem;
+    }
+}
+
+/* =====================================================================
+   Date picker (createDatePicker): popover next to the button
+   ===================================================================== */
+
+.am-datepicker {
+    margin: auto;
+    padding: var(--am-space, 0.75rem);
+    border: var(--am-border-width, 1px) solid var(--am-border-color, rgb(0 0 0 / 0.175));
+    border-radius: var(--am-radius, 0.375rem);
+    background: var(--am-bg, Canvas);
+    color: var(--am-fg, CanvasText);
+    box-shadow: var(--am-shadow, 0 0.5rem 1rem rgb(0 0 0 / 0.15));
+}
+
+.am-datepicker:where(:popover-open) {
+    display: grid;
+}
+
+/* Without anchor positioning, the popover stays centered (browser default).
+   The grid keeps its width: shrinking would hide the need for a fallback. With no room on either
+   side of the button, it is centered on the button. */
+@supports (position-area: block-end) {
+    .am-datepicker {
+        position: fixed;
+        inset: auto;
+        min-inline-size: max-content;
+        margin: var(--am-menu-gap, 0.25rem) 0;
+        position-anchor: auto;
+        position-area: block-end span-inline-start;
+        position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline, block-end span-all, block-start span-all;
+    }
+}
+
+.am-calendar:where([data-am-period]) :where(td) {
+    inline-size: 4.5rem;
+}
+
+/* =====================================================================
+   Calendar with events (createCalendar): .am-events on the container
+   ===================================================================== */
+
+.am-events {
+    container-type: inline-size;
+    display: grid;
+    gap: var(--am-space, 0.75rem);
+}
+
+.am-events :where([data-am-events]) {
+    display: grid;
+}
+
+.am-events :where(.am-calendar-grid) {
+    inline-size: 100%;
+    table-layout: fixed;
+}
+
+/* A table cell's height is a minimum: the day grows with its events. */
+.am-events :where(td) {
+    inline-size: auto;
+    block-size: 5.5rem;
+    padding: 0.25rem;
+    text-align: start;
+    vertical-align: top;
+}
+
+.am-events :where(td[aria-selected="true"]) {
+    background: color-mix(in srgb, var(--am-primary, Highlight) 12%, transparent);
+    box-shadow: inset 0 0 0 2px var(--am-primary, Highlight);
+    color: inherit;
+}
+
+.am-events :where(.am-events-cell) {
+    display: grid;
+    gap: 2px;
+    margin-block-start: 0.25rem;
+}
+
+.am-events :where(.am-event) {
+    display: block;
+    overflow: hidden;
+    padding-inline: 0.25rem;
+    border: 0;
+    border-inline-start: 3px solid var(--am-event-color, var(--am-primary, Highlight));
+    border-radius: calc(var(--am-radius, 0.375rem) / 2);
+    background: color-mix(in srgb, var(--am-event-color, var(--am-primary, Highlight)) 15%, transparent);
+    color: inherit;
+    font-size: 0.75rem;
+    line-height: 1.4;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.am-events :where(.am-events-more) {
+    color: var(--am-muted, GrayText);
+    font-size: 0.75rem;
+}
+
+/* Narrow: the cell shows a dot per event; the list below has the titles. */
+@container (width < 36rem) {
+    .am-events :where(td) {
+        block-size: 3rem;
+        text-align: center;
+    }
+
+    .am-events :where(.am-events-cell) {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 2px;
+    }
+
+    .am-events :where(.am-events-cell .am-event) {
+        inline-size: 0.375rem;
+        block-size: 0.375rem;
+        padding: 0;
+        border: 0;
+        border-radius: 50%;
+        background: var(--am-event-color, var(--am-primary, Highlight));
+        font-size: 0;
+    }
+
+    .am-events :where(.am-events-more) {
+        font-size: 0.625rem;
+        line-height: 0.375rem;
+    }
+}
+
+.am-events :where(.am-events-title) {
+    font-weight: 600;
+}
+
+.am-events :where(.am-events-list) {
+    display: grid;
+    gap: 0.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.am-events :where(.am-events-list .am-event) {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: 0.75rem;
+    inline-size: 100%;
+    min-block-size: 2.75rem;
+    padding: 0.5rem 0.75rem;
+    border-inline-start-width: 4px;
+    font-size: 1rem;
+    text-align: start;
+    white-space: normal;
+    cursor: pointer;
+}
+
+.am-events :where(.am-event-time) {
+    color: var(--am-muted, GrayText);
+    font-variant-numeric: tabular-nums;
+}
+
+.am-events :where(.am-event-description) {
+    grid-column: 2;
+    color: var(--am-muted, GrayText);
+    font-size: 0.875rem;
+}
+
+.am-events :where(.am-events-list .am-event:focus-visible) {
+    outline: 2px solid var(--am-focus, Highlight);
+    outline-offset: 1px;
+}
+
+@media (hover: hover) {
+    .am-events :where(.am-events-list .am-event:hover) {
+        background: color-mix(in srgb, var(--am-event-color, var(--am-primary, Highlight)) 25%, transparent);
+    }
+}
+
+.am-events :where(.am-events-empty) {
+    color: var(--am-muted, GrayText);
+}
+
+/* =====================================================================
+   Combobox (createCombobox): .am-combobox around the input, list in a popover
+   ===================================================================== */
+
+.am-combobox {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem;
+    padding: var(--am-field-padding, 0.375rem 0.75rem);
+    border: var(--am-border-width, 1px) solid var(--am-field-border-color, var(--am-border-color, rgb(0 0 0 / 0.175)));
+    border-radius: var(--am-radius, 0.375rem);
+    background: var(--am-bg, Field);
+    color: var(--am-fg, FieldText);
+    cursor: text;
+}
+
+.am-combobox:where(:focus-within) {
+    outline: 2px solid var(--am-focus, Highlight);
+    outline-offset: 1px;
+}
+
+.am-combobox:where(:has(> input:disabled)) {
+    background: var(--am-disabled-bg, rgb(0 0 0 / 0.04));
+    cursor: not-allowed;
+}
+
+.am-combobox > :where(input) {
+    flex: 1 1 6rem;
+    min-inline-size: 0;
+    padding: 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+}
+
+.am-combobox :where(.am-combobox-chips) {
+    display: contents;
+}
+
+.am-combobox :where(.am-combobox-chip) {
+    display: inline-flex;
+    align-items: center;
+    max-inline-size: 100%;
+    padding-inline-start: 0.5rem;
+    border-radius: var(--am-radius, 0.375rem);
+    background: var(--am-hover, rgb(0 0 0 / 0.06));
+    overflow-wrap: anywhere;
+}
+
+.am-combobox :where(.am-combobox-chip button, .am-combobox-clear) {
+    min-inline-size: 1.5rem;
+    min-block-size: 1.5rem;
+    padding: 0 0.375rem;
+    border: 0;
+    border-radius: var(--am-radius, 0.375rem);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.am-combobox :where(.am-combobox-chip button:focus-visible, .am-combobox-clear:focus-visible) {
+    outline: 2px solid var(--am-focus, Highlight);
+}
+
+.am-combobox :where(.am-combobox-clear) {
+    margin-inline-start: auto;
+}
+
+.am-combobox-popup {
+    margin: auto;
+    padding: 0.25rem 0;
+    max-block-size: min(20rem, 50svh);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border: var(--am-border-width, 1px) solid var(--am-border-color, rgb(0 0 0 / 0.175));
+    border-radius: var(--am-radius, 0.375rem);
+    background: var(--am-bg, Canvas);
+    color: var(--am-fg, CanvasText);
+    box-shadow: var(--am-shadow, 0 0.5rem 1rem rgb(0 0 0 / 0.15));
+}
+
+.am-combobox-popup:where(:popover-open) {
+    display: block;
+}
+
+/* Without anchor positioning, the list stays centered (browser default). */
+@supports (position-area: block-end) and (inline-size: anchor-size(inline)) {
+    .am-combobox-popup {
+        position: fixed;
+        inset: auto;
+        min-inline-size: anchor-size(inline);
+        margin: var(--am-menu-gap, 0.25rem) 0;
+        position-area: block-end span-inline-end;
+        position-try-fallbacks: flip-block, flip-inline;
+    }
+}
+
+.am-combobox-popup :where([role="option"]) {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.375rem 0.75rem;
+    cursor: pointer;
+}
+
+/* Selected: check mark and weight, not only color. */
+.am-combobox-popup :where([role="option"][aria-selected="true"]) {
+    font-weight: 600;
+}
+
+.am-combobox-popup :where([role="option"][aria-selected="true"])::after {
+    content: "✓";
+    content: "✓" / "";
+    margin-inline-start: auto;
+}
+
+.am-combobox-popup :where([role="option"][data-am-active]) {
+    background: var(--am-hover, rgb(0 0 0 / 0.06));
+}
+
+.am-combobox-popup :where([role="option"][data-am-create]) {
+    font-style: italic;
+}
+
+.am-combobox-popup :where(.am-combobox-group) {
+    padding: 0.5rem 0.75rem 0.125rem;
+    color: var(--am-muted, GrayText);
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.am-combobox-popup :where(.am-combobox-status:not(:empty)) {
+    padding: 0.375rem 0.75rem;
+    color: var(--am-muted, GrayText);
+}
+
+@media (pointer: coarse) {
+    .am-combobox-popup :where([role="option"]) {
+        min-block-size: 2.75rem;
+    }
+
+    .am-combobox :where(.am-combobox-chip button, .am-combobox-clear) {
+        min-inline-size: 2.75rem;
+        min-block-size: 2.75rem;
+    }
+}
+
+/* =====================================================================
+   Reduced motion
+   ===================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+    :is(.am-dialog, .am-drawer, .am-sheet, .am-toast),
+    .am-details > :where(summary)::after,
+    .am-table :where(.am-table-body) {
+        transition: none;
+    }
+}

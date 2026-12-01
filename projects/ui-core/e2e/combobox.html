@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <title>Prova do combobox</title>
+    <link rel="stylesheet" href="/node_modules/bootstrap/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="/projects/ui-core/ui-core.css">
+    <link rel="stylesheet" href="/projects/ui-bootstrap/ui-bootstrap.css">
+</head>
+<body class="p-3">
+    <main>
+        <h1 class="h4">Combobox</h1>
+        <form id="formulario" class="d-grid gap-3 col-12 col-sm-8 col-lg-5">
+            <div>
+                <label for="cidade" class="form-label">Cidade</label>
+                <div class="am-combobox">
+                    <input id="cidade">
+                </div>
+            </div>
+            <div>
+                <label for="clientes" class="form-label">Clientes</label>
+                <div class="am-combobox">
+                    <input id="clientes">
+                </div>
+            </div>
+            <div>
+                <label for="usuario" class="form-label">Usuário</label>
+                <div class="am-combobox">
+                    <input id="usuario">
+                </div>
+            </div>
+            <div>
+                <label for="motivo" class="form-label">Motivo</label>
+                <div class="am-combobox">
+                    <input id="motivo">
+                </div>
+            </div>
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary">Enviar</button>
+                <button type="reset" class="btn btn-outline-secondary">Desfazer</button>
+                <button type="button" class="btn btn-outline-secondary" id="abrir">Abrir modal</button>
+            </div>
+            <p class="small mb-0">Enviado: <output id="enviado"></output></p>
+        </form>
+    </main>
+
+    <dialog id="modal" class="am-dialog" aria-labelledby="modal-titulo">
+        <div class="am-dialog-header">
+            <h2 id="modal-titulo" class="am-dialog-title h5">Escolha no modal</h2>
+        </div>
+        <div class="am-dialog-body">
+            <label for="cidade-modal" class="form-label">Cidade</label>
+            <div class="am-combobox">
+                <input id="cidade-modal">
+            </div>
+        </div>
+    </dialog>
+
+    <script type="module">
+        import { createCombobox, includesText } from '/projects/ui-core/dist/combobox.js';
+
+        const cidades = [
+            { id: 'bsb', nome: 'Brasília', uf: 'DF' },
+            { id: 'gyn', nome: 'Goiânia', uf: 'GO' },
+            { id: 'apa', nome: 'Anápolis', uf: 'GO' },
+            { id: 'sp', nome: 'São Paulo', uf: 'SP' },
+            { id: 'cps', nome: 'Campinas', uf: 'SP' },
+        ];
+        const clientes = [
+            { sigla: 'acme', nome: 'Acme Indústria', descricao: 'Fábrica de peças' },
+            { sigla: 'bema', nome: 'Bema Serviços', descricao: 'Manutenção predial' },
+            { sigla: 'cora', nome: 'Cora Logística', descricao: 'Transporte e armazenagem' },
+        ];
+        const usuarios = ['Ana Souza', 'Mariana Lima', 'Bruno Alves', 'Juliana Rocha'];
+        const rotulos = {
+            empty: 'Nenhum item encontrado',
+            loading: 'Buscando…',
+            error: 'Não foi possível carregar',
+            minLength: n => `Digite ${n} ou mais letras`,
+            create: termo => `Adicionar "${termo}"`,
+            clear: 'Limpar',
+            remove: texto => `Remover ${texto}`,
+        };
+        const cidadeOpcoes = {
+            items: cidades,
+            label: cidade => cidade.nome,
+            value: cidade => cidade.id,
+            group: cidade => cidade.uf,
+            labels: rotulos,
+        };
+
+        createCombobox(document.querySelector('#cidade'), { ...cidadeOpcoes, name: 'cidade', values: ['bsb'] });
+        createCombobox(document.querySelector('#clientes'), {
+            items: clientes,
+            multiple: true,
+            closeOnSelect: false,
+            name: 'clientes',
+            label: cliente => cliente.nome,
+            value: cliente => cliente.sigla,
+            chip: cliente => cliente.sigla.toUpperCase(),
+            search: (cliente, termo) => includesText(cliente.nome, termo) || includesText(cliente.sigla, termo),
+            render: cliente => {
+                const bloco = document.createElement('span');
+                const nome = document.createElement('span');
+                nome.className = 'd-block';
+                nome.textContent = `${cliente.nome} (${cliente.sigla.toUpperCase()})`;
+                const descricao = document.createElement('small');
+                descricao.className = 'text-body-secondary';
+                descricao.textContent = cliente.descricao;
+                bloco.append(nome, descricao);
+                return bloco;
+            },
+            labels: rotulos,
+        });
+        createCombobox(document.querySelector('#usuario'), {
+            minLength: 3,
+            name: 'usuario',
+            labels: rotulos,
+            load: (termo, signal) => new Promise((resolve, reject) => {
+                const timer = setTimeout(() => resolve(usuarios.filter(nome => includesText(nome, termo))), 150);
+                signal.addEventListener('abort', () => {
+                    clearTimeout(timer);
+                    reject(signal.reason);
+                });
+            }),
+        });
+        createCombobox(document.querySelector('#motivo'), {
+            items: ['Atraso', 'Defeito'],
+            name: 'motivo',
+            create: termo => termo,
+            labels: rotulos,
+        });
+        createCombobox(document.querySelector('#cidade-modal'), cidadeOpcoes);
+
+        document.querySelector('#abrir').addEventListener('click', () => {
+            document.querySelector('#modal').showModal();
+        });
+        document.querySelector('#formulario').addEventListener('submit', event => {
+            event.preventDefault();
+            const dados = new FormData(event.target);
+            document.querySelector('#enviado').value = JSON.stringify(['cidade', 'clientes', 'usuario', 'motivo'].map(nome => dados.getAll(nome)));
+        });
+    </script>
+</body>
+</html>
