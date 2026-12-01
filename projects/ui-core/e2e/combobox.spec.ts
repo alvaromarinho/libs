@@ -66,6 +66,18 @@ test('escuro: a opção ativa se distingue da superfície da lista', async ({ pa
     expect(cores.ativa).not.toBe(cores.lista);
 });
 
+test('seta: clicar abre e fecha a lista, o foco fica no campo e ela gira', async ({ page }) => {
+    const seta = page.locator('#cidade').locator('..').locator('.am-combobox-arrow');
+    await expect(seta).toBeVisible();
+    await seta.click();
+    await expect(page.locator('#cidade')).toHaveAttribute('aria-expanded', 'true');
+    await expect(page.locator('#cidade')).toBeFocused();
+    await parado(seta);
+    expect(await seta.evaluate(elemento => getComputedStyle(elemento).rotate)).toBe('180deg');
+    await seta.click();
+    await expect(page.locator('#cidade')).toHaveAttribute('aria-expanded', 'false');
+});
+
 test('lista abre logo abaixo do campo, com a largura dele', async ({ page }) => {
     const ancora = await page.evaluate(() => CSS.supports('position-area: block-end') && CSS.supports('inline-size: anchor-size(inline)'));
     test.skip(!ancora, 'sem anchor positioning a lista fica centralizada');

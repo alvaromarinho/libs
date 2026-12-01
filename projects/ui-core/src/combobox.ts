@@ -35,6 +35,8 @@ export interface ComboboxOptions<T> {
     multiple?: boolean;
     /** Button that clears the selection. Default: true. */
     clearable?: boolean;
+    /** Arrow that shows the field opens a list. Default: true, false with `load` (it reads as a search). */
+    arrow?: boolean;
     /** Close the list after a choice. Default: true. */
     closeOnSelect?: boolean;
     /** Offers the typed term as a new item. */
@@ -194,6 +196,13 @@ export function createCombobox<T>(input: HTMLInputElement, options: ComboboxOpti
     hiddenSlot.hidden = true;
     if (options.name) {
         (clearable ? clear : input).after(hiddenSlot);
+    }
+    // Not a control: a click on it reaches the field, which toggles the list; the input keeps the focus.
+    const arrow = document.createElement('span');
+    arrow.className = 'am-combobox-arrow';
+    arrow.setAttribute('aria-hidden', 'true');
+    if (options.arrow ?? options.load === undefined) {
+        field.append(arrow);
     }
 
     input.setAttribute('role', 'combobox');
@@ -663,7 +672,8 @@ export function createCombobox<T>(input: HTMLInputElement, options: ComboboxOpti
 
     function onFieldPointerDown(event: PointerEvent): void {
         // Safari does not focus a clicked button: the input would blur, close and redraw the chips before the click.
-        if ((event.target as Element).closest('button')) {
+        // The arrow and the field's padding take no focus either: the input would blur, close and the click would reopen it.
+        if (event.target !== input) {
             event.preventDefault();
         }
     }
@@ -802,6 +812,7 @@ export function createCombobox<T>(input: HTMLInputElement, options: ComboboxOpti
             popup.remove();
             chips.remove();
             clear.remove();
+            arrow.remove();
             hiddenSlot.remove();
             field.style.removeProperty('anchor-name');
             for (const [attribute, value] of own) {

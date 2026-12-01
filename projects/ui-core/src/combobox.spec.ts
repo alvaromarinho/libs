@@ -130,6 +130,22 @@ describe('createCombobox', () => {
             expect(input.getAttribute('enterkeyhint')).toBe('next');
         });
 
+        it('arrow: on by default, off with load or arrow: false; destroy removes it', () => {
+            create();
+            const arrow = (): HTMLElement | null => field.querySelector('.am-combobox-arrow');
+            expect(arrow()?.getAttribute('aria-hidden')).toBe('true');
+            combobox.destroy();
+            expect(arrow()).toBeNull();
+            create({ load: async () => [] });
+            expect(arrow()).toBeNull();
+            combobox.destroy();
+            create({ arrow: false });
+            expect(arrow()).toBeNull();
+            combobox.destroy();
+            create({ load: async () => [], arrow: true });
+            expect(arrow()).not.toBeNull();
+        });
+
         it('without the .am-combobox wrapper it throws', () => {
             create();
             const loose = document.createElement('input');
