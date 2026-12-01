@@ -615,15 +615,18 @@
     display: grid;
 }
 
-/* Without anchor positioning, the popover stays centered (browser default). */
+/* Without anchor positioning, the popover stays centered (browser default).
+   The grid keeps its width: shrinking would hide the need for a fallback. With no room on either
+   side of the button, it is centered on the button. */
 @supports (position-area: block-end) {
     .am-datepicker {
         position: fixed;
         inset: auto;
+        min-inline-size: max-content;
         margin: var(--am-menu-gap, 0.25rem) 0;
         position-anchor: auto;
         position-area: block-end span-inline-start;
-        position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+        position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline, block-end span-all, block-start span-all;
     }
 }
 

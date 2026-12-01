@@ -118,4 +118,21 @@ test.describe('seletor de data', () => {
         test.skip(!ancora, `${browserName} sem anchor positioning: fica centralizado`);
         expect(pop!.y).toBeGreaterThanOrEqual(botao!.y + botao!.height);
     });
+
+    test('botão no meio de tela estreita: o seletor mantém a largura e cabe na tela', async ({ page, browserName }) => {
+        const ancora = await page.evaluate(() => CSS.supports('position-area: block-end'));
+        test.skip(!ancora, `${browserName} sem anchor positioning: fica centralizado`);
+        const pop = page.locator('.am-datepicker:popover-open');
+        await page.locator('#inicio-abrir').click();
+        const largura = (await pop.boundingBox())!.width;
+        await page.keyboard.press('Escape');
+
+        await page.setViewportSize({ width: 390, height: 844 });
+        await page.addStyleTag({ content: '#formulario { inline-size: 12rem; }' });
+        await page.locator('#inicio-abrir').click();
+        const caixa = (await pop.boundingBox())!;
+        expect(caixa.width).toBeCloseTo(largura, 0);
+        expect(caixa.x).toBeGreaterThanOrEqual(0);
+        expect(caixa.x + caixa.width).toBeLessThanOrEqual(390);
+    });
 });
