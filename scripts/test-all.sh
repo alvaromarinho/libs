@@ -1,28 +1,22 @@
 #!/usr/bin/env bash
+# Tests every lib whose local version is not on npm yet (new libs included).
 set -e
+. "$(dirname "$0")/libs.sh"
 
-LIBS=(
-  ng-bs-calendar
-  ng-bs-modal-service
-  ng-bs-pagination
-  ng-bs-toast-service
-  ng-collapse
-  ng-dd-file
-  ng-generate-table
-  ng-month-year-picker
-)
-
-for lib in "${LIBS[@]}"; do
-  local_version=$(node -p "require('./projects/$lib/package.json').version")
-  published_version=$(npm view "$lib" version 2>/dev/null || echo "")
-
-  if [ "$local_version" == "$published_version" ]; then
+while read -r kind project name version; do
+  state=$(version_state "$name" "$version")
+  published=$(published_version "$name")
+  if [ "$state" = same ]; then
     echo ""
-    echo "==> Skipping $lib (version $local_version already published, unchanged)"
+    echo "==> Skipping $name (version $version already published, unchanged)"
     continue
   fi
-
+  if [ "$state" = behind ]; then
+    echo ""
+    echo "==> Skipping $name: local $version is below npm $published (this branch is behind; bump or switch branch)"
+    continue
+  fi
   echo ""
-  echo "==> Testing $lib ($published_version -> $local_version)"
-  npx ng test "$lib" --watch=false
-done
+  echo "==> Testing $name (${published:-new} -> $version)"
+  test_lib "$kind" "$project" < /dev/null
+done <<< "$(list_libs)"

@@ -1,23 +1,14 @@
 #!/usr/bin/env bash
+# Builds every lib, then the test-libs app.
 set -e
+. "$(dirname "$0")/libs.sh"
 
-LIBS=(
-  ng-bs-calendar
-  ng-bs-modal-service
-  ng-bs-pagination
-  ng-bs-toast-service
-  ng-collapse
-  ng-dd-file
-  ng-generate-table
-  ng-month-year-picker
-)
-
-for lib in "${LIBS[@]}"; do
+while read -r kind project name version; do
   echo ""
-  echo "==> Building $lib"
-  npx ng build "$lib"
-done
+  echo "==> Building $name ($version)"
+  build_lib "$kind" "$project" < /dev/null
+done <<< "$(list_libs)"
 
 echo ""
 echo "==> Building test-libs"
-npx ng build test-libs
+(cd "$ROOT" && npx ng build test-libs)
