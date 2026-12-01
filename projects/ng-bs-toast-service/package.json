@@ -1,6 +1,6 @@
 {
   "name": "ng-bs-toast-service",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "Toast notification service for Angular and Bootstrap 5 with Bootstrap Icons support",
   "author": "Alvaro Marinho",
   "license": "MIT",
@@ -15,7 +15,7 @@
     "ng",
     "alert"
   ],
-  "homepage": "https://github.com/alvaromarinho/libs/tree/master/projects/ng-bs-toast-service#readme",
+  "homepage": "https://libs.alvaromarinho.com.br/",
   "bugs": {
     "url": "https://github.com/alvaromarinho/libs/issues"
   },

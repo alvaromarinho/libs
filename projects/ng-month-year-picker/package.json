@@ -1,6 +1,6 @@
 {
   "name": "ng-month-year-picker",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "Month/year picker dropdown component for Angular",
   "author": "Alvaro Marinho",
   "license": "MIT",
@@ -13,7 +13,7 @@
     "ng",
     "component"
   ],
-  "homepage": "https://github.com/alvaromarinho/libs/tree/master/projects/ng-month-year-picker#readme",
+  "homepage": "https://libs.alvaromarinho.com.br/",
   "bugs": {
     "url": "https://github.com/alvaromarinho/libs/issues"
   },

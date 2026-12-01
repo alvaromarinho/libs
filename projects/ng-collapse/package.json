@@ -1,6 +1,6 @@
 {
   "name": "ng-collapse",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "Simple and smooth collapse/expand component for Angular with CSS transitions",
   "author": "Alvaro Marinho",
   "license": "MIT",
@@ -15,7 +15,7 @@
     "component",
     "transition"
   ],
-  "homepage": "https://github.com/alvaromarinho/libs/tree/master/projects/ng-collapse#readme",
+  "homepage": "https://libs.alvaromarinho.com.br/",
   "bugs": {
     "url": "https://github.com/alvaromarinho/libs/issues"
   },

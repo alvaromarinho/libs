@@ -1,6 +1,6 @@
 {
   "name": "ng-bs-calendar",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "Calendar component for Angular and Bootstrap 5 with scheduling support",
   "author": "Alvaro Marinho",
   "license": "MIT",
@@ -14,7 +14,7 @@
     "component",
     "bootstrap5"
   ],
-  "homepage": "https://github.com/alvaromarinho/libs/tree/master/projects/ng-bs-calendar#readme",
+  "homepage": "https://libs.alvaromarinho.com.br/",
   "bugs": {
     "url": "https://github.com/alvaromarinho/libs/issues"
   },

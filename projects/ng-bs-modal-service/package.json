@@ -1,6 +1,6 @@
 {
   "name": "ng-bs-modal-service",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "Modal service for Angular and Bootstrap 5 with queue support, carousel, and popover positioning",
   "author": "Alvaro Marinho",
   "license": "MIT",
@@ -15,7 +15,7 @@
     "popup",
     "carousel"
   ],
-  "homepage": "https://github.com/alvaromarinho/libs/tree/master/projects/ng-bs-modal-service#readme",
+  "homepage": "https://libs.alvaromarinho.com.br/",
   "bugs": {
     "url": "https://github.com/alvaromarinho/libs/issues"
   },

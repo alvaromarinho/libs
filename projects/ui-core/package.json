@@ -1,6 +1,6 @@
 {
   "name": "@alvaromarinho/ui-core",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Framework-free UI pieces on top of native HTML: toast, dialog, table, pagination, calendar grid, calendar with events, date picker, input mask and combobox helpers, plus a neutral stylesheet",
   "author": "Alvaro Marinho",
   "license": "MIT",
@@ -20,7 +20,7 @@
     "ui",
     "native"
   ],
-  "homepage": "https://github.com/alvaromarinho/libs/tree/master/projects/ui-core#readme",
+  "homepage": "https://libs.alvaromarinho.com.br/",
   "bugs": {
     "url": "https://github.com/alvaromarinho/libs/issues"
   },

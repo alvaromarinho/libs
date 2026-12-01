@@ -1,6 +1,6 @@
 {
   "name": "@alvaromarinho/ui-bootstrap",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Bootstrap 5 skin for @alvaromarinho/ui-core: maps the --am-* tokens to Bootstrap variables",
   "author": "Alvaro Marinho",
   "license": "MIT",
@@ -11,7 +11,7 @@
     "toast",
     "ui"
   ],
-  "homepage": "https://github.com/alvaromarinho/libs/tree/master/projects/ui-bootstrap#readme",
+  "homepage": "https://libs.alvaromarinho.com.br/",
   "bugs": {
     "url": "https://github.com/alvaromarinho/libs/issues"
   },

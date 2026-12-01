@@ -1,6 +1,6 @@
 {
   "name": "ng-dd-file",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "Drag and drop file upload component for Angular with multiple files support, file size validation, and image preview",
   "author": "Alvaro Marinho",
   "license": "MIT",
@@ -16,7 +16,7 @@
     "image-preview",
     "file-validation"
   ],
-  "homepage": "https://github.com/alvaromarinho/libs/tree/master/projects/ng-dd-file#readme",
+  "homepage": "https://libs.alvaromarinho.com.br/",
   "bugs": {
     "url": "https://github.com/alvaromarinho/libs/issues"
   },
