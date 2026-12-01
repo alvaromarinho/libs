@@ -777,6 +777,158 @@
 }
 
 /* =====================================================================
+   Combobox (createCombobox): .am-combobox around the input, list in a popover
+   ===================================================================== */
+
+.am-combobox {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem;
+    padding: var(--am-field-padding, 0.375rem 0.75rem);
+    border: var(--am-border-width, 1px) solid var(--am-field-border-color, var(--am-border-color, rgb(0 0 0 / 0.175)));
+    border-radius: var(--am-radius, 0.375rem);
+    background: var(--am-bg, Field);
+    color: var(--am-fg, FieldText);
+    cursor: text;
+}
+
+.am-combobox:where(:focus-within) {
+    outline: 2px solid var(--am-focus, Highlight);
+    outline-offset: 1px;
+}
+
+.am-combobox:where(:has(> input:disabled)) {
+    background: var(--am-disabled-bg, rgb(0 0 0 / 0.04));
+    cursor: not-allowed;
+}
+
+.am-combobox > :where(input) {
+    flex: 1 1 6rem;
+    min-inline-size: 0;
+    padding: 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+}
+
+.am-combobox :where(.am-combobox-chips) {
+    display: contents;
+}
+
+.am-combobox :where(.am-combobox-chip) {
+    display: inline-flex;
+    align-items: center;
+    max-inline-size: 100%;
+    padding-inline-start: 0.5rem;
+    border-radius: var(--am-radius, 0.375rem);
+    background: var(--am-hover, rgb(0 0 0 / 0.06));
+    overflow-wrap: anywhere;
+}
+
+.am-combobox :where(.am-combobox-chip button, .am-combobox-clear) {
+    min-inline-size: 1.5rem;
+    min-block-size: 1.5rem;
+    padding: 0 0.375rem;
+    border: 0;
+    border-radius: var(--am-radius, 0.375rem);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.am-combobox :where(.am-combobox-chip button:focus-visible, .am-combobox-clear:focus-visible) {
+    outline: 2px solid var(--am-focus, Highlight);
+}
+
+.am-combobox :where(.am-combobox-clear) {
+    margin-inline-start: auto;
+}
+
+.am-combobox-popup {
+    margin: auto;
+    padding: 0.25rem 0;
+    max-block-size: min(20rem, 50svh);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border: var(--am-border-width, 1px) solid var(--am-border-color, rgb(0 0 0 / 0.175));
+    border-radius: var(--am-radius, 0.375rem);
+    background: var(--am-bg, Canvas);
+    color: var(--am-fg, CanvasText);
+    box-shadow: var(--am-shadow, 0 0.5rem 1rem rgb(0 0 0 / 0.15));
+}
+
+.am-combobox-popup:where(:popover-open) {
+    display: block;
+}
+
+/* Without anchor positioning, the list stays centered (browser default). */
+@supports (position-area: block-end) and (inline-size: anchor-size(inline)) {
+    .am-combobox-popup {
+        position: fixed;
+        inset: auto;
+        min-inline-size: anchor-size(inline);
+        margin: var(--am-menu-gap, 0.25rem) 0;
+        position-area: block-end span-inline-end;
+        position-try-fallbacks: flip-block, flip-inline;
+    }
+}
+
+.am-combobox-popup :where([role="option"]) {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.375rem 0.75rem;
+    cursor: pointer;
+}
+
+/* Selected: check mark and weight, not only color. */
+.am-combobox-popup :where([role="option"][aria-selected="true"]) {
+    font-weight: 600;
+}
+
+.am-combobox-popup :where([role="option"][aria-selected="true"])::after {
+    content: "✓";
+    content: "✓" / "";
+    margin-inline-start: auto;
+}
+
+.am-combobox-popup :where([role="option"][data-am-active]) {
+    background: var(--am-hover, rgb(0 0 0 / 0.06));
+}
+
+.am-combobox-popup :where([role="option"][data-am-create]) {
+    font-style: italic;
+}
+
+.am-combobox-popup :where(.am-combobox-group) {
+    padding: 0.5rem 0.75rem 0.125rem;
+    color: var(--am-muted, GrayText);
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.am-combobox-popup :where(.am-combobox-status:not(:empty)) {
+    padding: 0.375rem 0.75rem;
+    color: var(--am-muted, GrayText);
+}
+
+@media (pointer: coarse) {
+    .am-combobox-popup :where([role="option"]) {
+        min-block-size: 2.75rem;
+    }
+
+    .am-combobox :where(.am-combobox-chip button, .am-combobox-clear) {
+        min-inline-size: 2.75rem;
+        min-block-size: 2.75rem;
+    }
+}
+
+/* =====================================================================
    Reduced motion
    ===================================================================== */
 

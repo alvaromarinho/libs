@@ -12,7 +12,8 @@ Framework-free helpers on top of native HTML (`<dialog>`, popover, `<details>`),
 | `@alvaromarinho/ui-core/calendar` | `createCalendar`: month grid with events |
 | `@alvaromarinho/ui-core/date-picker` | `createDatePicker`, `parseValue`, `formatValue`, `isValue` |
 | `@alvaromarinho/ui-core/input-mask` | `createMask`, `createNumberInput`, `formatMask`, `unmask`, `isMaskComplete`, `formatNumber` |
-| `@alvaromarinho/ui-core/ui-core.css` | Structure for dialog, drawer, sheet, menu, toggletip, `<details>`, toast, table, pagination, calendar grid, calendar with events and date picker |
+| `@alvaromarinho/ui-core/combobox` | `createCombobox`, `includesText` |
+| `@alvaromarinho/ui-core/ui-core.css` | Structure for dialog, drawer, sheet, menu, toggletip, `<details>`, toast, table, pagination, calendar grid, calendar with events, date picker and combobox |
 
 Skin: `@alvaromarinho/ui-bootstrap` maps the `--am-*` tokens to Bootstrap variables. Without a skin, the pieces use neutral system colors.
 
@@ -221,6 +222,50 @@ formatNumber(1234.5, { currency: 'BRL', locale: 'pt-BR' });       // 'R$ 1.234,5
 - `createNumberInput` types from the right, as on a card machine (`1`, `12`, `123` give `0,01`, `0,12`, `1,23`), formatted with `Intl.NumberFormat`: `currency` (ISO code), `decimals` (default: the currency's, or 2), `prefix`/`suffix` for units, `locale`. Digits are 0–9 in any locale. The value is a number, `null` when empty; erasing down to zero empties the field. Digits of `prefix` and `suffix` (`m2`) are not part of the value. Paste replaces the value and reads the locale's decimal separator (`12,5` is 12.50 in `pt-BR`, `1.500` is 1500). `allowNegative: true` lets `-` toggle the sign and sets `inputmode="text"` (the iOS numeric and decimal keyboards have no minus). 15 digits at most, the precision of a JavaScript number: a 16th typed digit is refused. Without `value`, the field's text is the start (`1234.5` or `1.234,50`); a form reset goes back to it. `value` and `update({ value })` are rounded to `decimals`, made positive without `allowNegative` and become `null` past 15 digits; `onChange` tells when that changed what was passed, even before `createNumberInput` returns.
 - In a framework, bind through `onChange` and `update`, not the field's text: the text holds the mask.
 
+## Combobox
+
+```html
+<label for="city">City</label>
+<div class="am-combobox">
+    <input id="city">
+</div>
+```
+
+```ts
+import { createCombobox, includesText } from '@alvaromarinho/ui-core/combobox';
+
+const city = createCombobox(document.querySelector('#city'), {
+    items: cities,
+    label: city => city.name,
+    value: city => city.id,
+    group: city => city.state,
+    search: (city, term) => includesText(city.name, term) || includesText(city.state, term),
+    name: 'city',                                         // hidden input for a native form
+    onChange: (items, values) => save(values[0] ?? null),
+});
+city.update({ values: ['bsb'] });
+
+const users = createCombobox(document.querySelector('#users'), {
+    multiple: true,
+    minLength: 3,
+    load: (term, signal) => fetch(`/api/users?q=${encodeURIComponent(term)}`, { signal }).then(response => response.json()),
+    label: user => user.name,
+    value: user => user.id,
+    chip: user => user.initials,                          // shorter text in the chip
+    render: user => optionWithPhoto(user),                // Node or string (a string is text)
+});
+```
+
+- ARIA combobox with a listbox: the focus stays in the input and `aria-activedescendant` points to the active option. ↓/↑ open and move, Enter chooses (and does not submit the form while the list is open), Esc closes only the list (also inside a modal `<dialog>`), Tab closes. Keys during IME composition are left to the IME; the list filters when the composition ends.
+- Markup: the project writes the `.am-combobox` around the `<input>` (no `name` on the input, or the label would be submitted); `createCombobox` throws without it. The library adds the chips, the clear button, the hidden inputs and the list, in a popover anchored to `.am-combobox` (centered without anchor positioning). The wrapper looks like a field (`ui-bootstrap`: like `.form-control`); do not put `.form-control` on it.
+- `items` filters locally (`search`; default: the label contains the term, ignoring case and accents, with `includesText`). `load(term, signal)` runs after `delay` (300 ms) and `minLength` characters; a new term aborts the previous request and an old answer is ignored; errors show `labels.error` in the list's status line.
+- `multiple`: chips with a remove button, Backspace in the empty input removes the last; choosing a chosen option removes it. `closeOnSelect` (default true), `clearable` (default true; in single choice, erasing the text and leaving clears too).
+- `create(term)` offers the typed term when no option has the same label (ignoring case and accents); a pending creation ignores a second Enter.
+- `selected` (items) or `values` (strings) choose; values not in the list wait for `update({ items })` (the list may arrive later) and are already sent in the hidden inputs (not while the input is disabled). `update` with the same values is silent; `onChange(items, values)` runs on each choice, on a form reset (back to the first choice) and when `update` had to drop a value (more than one in single choice). `onOpenChange(open)` follows the list.
+- Labels default to English: `labels: { empty, loading, error, createError, minLength(n), create(term), clear, remove(label) }`. A failed `create` shows `labels.createError` until the next search.
+- Validation is the project's: `required` on the input works in single choice (the text is the chosen label), not with `multiple` (the input stays empty next to the chips); check `values().length`.
+- In a framework, bind through `onChange` and `update`, not the input's text.
+
 ## CSS
 
 ```css
@@ -238,11 +283,12 @@ formatNumber(1234.5, { currency: 'BRL', locale: 'pt-BR' });       // 'R$ 1.234,5
 | `nav.am-pagination` | Targets and current page for pagination |
 | `.am-events` | Calendar with events of `createCalendar`: day cells with event marks (dots when narrow) and the day's list |
 | `.am-datepicker` | Popover of `createDatePicker`, anchored to the button with fallback |
+| `.am-combobox`, `.am-combobox-popup` | Field around the combobox input (chips, clear button) and its list in a popover anchored to it; centered without anchor positioning |
 | `.am-calendar` | Month grid built by `createCalendarGrid`: 36 px days (44 px with a coarse pointer), today, selected, outside and disabled states |
 
 Drawer next to a fixed column on wider screens: render the content twice (a `<nav>` column shown from the breakpoint and the `.am-drawer` for small screens; in Angular, one `ng-template` used in both). A closed `<dialog>` shown as a column keeps the `dialog` role in the accessibility tree, so the library does not offer that.
 
-Selectors weigh one class (the component's); states and children sit in `:where()`. They beat the element rules of a CSS reset (Bootstrap's reboot) and lose to any project rule with a class loaded later. Tokens (all optional): `--am-bg`, `--am-fg`, `--am-border-color`, `--am-border-width`, `--am-radius`, `--am-radius-lg`, `--am-shadow`, `--am-shadow-lg`, `--am-space`, `--am-dialog-width`, `--am-drawer-width`, `--am-menu-gap`, `--am-toast-width`, `--am-toast-z`, `--am-toast-bg`, `--am-toast-fg`, `--am-toast-border`, `--am-toast-icon-color`, `--am-primary`, `--am-success`, `--am-danger`, `--am-warning`, `--am-info`, `--am-primary-fg`, `--am-muted`, `--am-hover`, `--am-focus`.
+Selectors weigh one class (the component's); states and children sit in `:where()`. They beat the element rules of a CSS reset (Bootstrap's reboot) and lose to any project rule with a class loaded later. Tokens (all optional): `--am-bg`, `--am-fg`, `--am-border-color`, `--am-border-width`, `--am-radius`, `--am-radius-lg`, `--am-shadow`, `--am-shadow-lg`, `--am-space`, `--am-dialog-width`, `--am-drawer-width`, `--am-menu-gap`, `--am-toast-width`, `--am-toast-z`, `--am-toast-bg`, `--am-toast-fg`, `--am-toast-border`, `--am-toast-icon-color`, `--am-primary`, `--am-success`, `--am-danger`, `--am-warning`, `--am-info`, `--am-primary-fg`, `--am-muted`, `--am-hover`, `--am-focus`, `--am-field-padding`, `--am-field-border-color`, `--am-disabled-bg`.
 
 ## Credits
 
