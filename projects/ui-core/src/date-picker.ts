@@ -509,6 +509,7 @@ export function createDatePicker(options: DatePickerOptions): DatePickerHandle {
     input?.addEventListener('change', onCommit);
     input?.addEventListener('blur', onBlur);
     const form = input?.form ?? hidden?.form ?? null;
+    let resetTimer: ReturnType<typeof setTimeout> | undefined;
     form?.addEventListener('reset', onReset);
     paint();
 
@@ -599,13 +600,15 @@ export function createDatePicker(options: DatePickerOptions): DatePickerHandle {
     }
 
     // The form restores the field's default text after the event; hidden inputs keep their value.
+    // After a click, a microtask still runs before that restoration, so the next task reads the text.
     function onReset(): void {
-        queueMicrotask(() => {
+        clearTimeout(resetTimer);
+        resetTimer = setTimeout(() => {
             isStale = false;
             const parsed = input ? parseValue(input.value, mode, locale) : '';
             set(parsed ?? '', parsed === null);
             paint();
-        });
+        }, 0);
     }
 
     function onBeforeToggle(event: Event): void {
@@ -688,6 +691,7 @@ export function createDatePicker(options: DatePickerOptions): DatePickerHandle {
             input?.removeEventListener('change', onCommit);
             input?.removeEventListener('blur', onBlur);
             form?.removeEventListener('reset', onReset);
+            clearTimeout(resetTimer);
             grid?.destroy();
             period?.destroy();
             popover.remove();

@@ -303,9 +303,13 @@ function listen(input: HTMLInputElement, handlers: { beforeInput(event: InputEve
         }
     }
 
+    let resetTimer: ReturnType<typeof setTimeout> | undefined;
+
     function onReset(): void {
-        // The reset event comes before the browser restores the text.
-        queueMicrotask(handlers.reset);
+        // The reset event comes before the browser restores the text; after a click, a microtask still runs
+        // before that restoration, so the next task formats it.
+        clearTimeout(resetTimer);
+        resetTimer = setTimeout(handlers.reset, 0);
     }
 
     const form = input.form;
@@ -318,6 +322,7 @@ function listen(input: HTMLInputElement, handlers: { beforeInput(event: InputEve
         input.removeEventListener('input', onInput);
         input.removeEventListener('compositionend', handlers.edit);
         form?.removeEventListener('reset', onReset);
+        clearTimeout(resetTimer);
     };
 }
 

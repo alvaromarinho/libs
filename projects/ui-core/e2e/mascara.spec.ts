@@ -160,3 +160,13 @@ test.describe('valor em reais', () => {
     });
 
 });
+
+test('botão de desfazer volta ao texto inicial já formatado', async ({ page }) => {
+    const cep = page.locator('#cep');
+    await expect(cep).toHaveValue('70040-010');
+    await cep.fill('');
+    await cep.pressSequentially('12345678');
+    await expect(cep).toHaveValue('12345-678');
+    await page.getByRole('button', { name: 'Desfazer' }).click();
+    await expect(cep).toHaveValue('70040-010');
+});

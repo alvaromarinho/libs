@@ -25,7 +25,7 @@
             </div>
             <div>
                 <label for="cep" class="form-label">CEP</label>
-                <input id="cep" class="form-control" autocomplete="postal-code">
+                <input id="cep" class="form-control" autocomplete="postal-code" value="70040010">
             </div>
             <div>
                 <label for="placa" class="form-label">Placa</label>
@@ -42,6 +42,9 @@
                 <p class="small mb-0">Número: <output id="valor-valor"></output></p>
             </div>
             <p class="mb-0">Na tabela: <span id="formatados"></span></p>
+            <div>
+                <button type="reset" class="btn btn-outline-secondary">Desfazer</button>
+            </div>
         </form>
     </main>
     <script type="module">

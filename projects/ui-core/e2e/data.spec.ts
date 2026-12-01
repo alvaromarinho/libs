@@ -136,3 +136,18 @@ test.describe('seletor de data', () => {
         expect(caixa.x + caixa.width).toBeLessThanOrEqual(390);
     });
 });
+
+test('botão de desfazer limpa o texto e o valor enviado', async ({ page }) => {
+    const inicio = page.locator('#inicio');
+    await inicio.fill('');
+    await inicio.pressSequentially('15032025');
+    await inicio.blur();
+    await page.getByRole('button', { name: 'Desfazer' }).click();
+    await expect(inicio).toHaveValue('');
+    await expect.poll(() => {
+        return page.evaluate(() => {
+            const formulario = document.querySelector<HTMLFormElement>('#formulario')!;
+            return new FormData(formulario).get('inicio');
+        });
+    }).toBe('');
+});

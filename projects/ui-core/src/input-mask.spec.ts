@@ -247,8 +247,9 @@ describe('field helpers', () => {
             expect([input.value, mask.value(), onChange.mock.calls.length]).toEqual(['123.456.789-09', '12345678909', 0]);
             type('123');
             form.reset();
-            await Promise.resolve();
-            expect([input.value, mask.value(), onChange.mock.lastCall]).toEqual(['123.456.789-09', '12345678909', ['12345678909', { complete: true }]]);
+            await vi.waitFor(() => {
+                expect([input.value, mask.value(), onChange.mock.lastCall]).toEqual(['123.456.789-09', '12345678909', ['12345678909', { complete: true }]]);
+            });
         });
 
         it('waits for the end of an IME composition', () => {
@@ -369,8 +370,9 @@ describe('field helpers', () => {
             expect([input.value, field.value(), onChange.mock.calls.length]).toEqual(['1.234,50', 1234.5, 0]);
             type('1.234,509');
             form.reset();
-            await Promise.resolve();
-            expect([input.value, field.value(), onChange.mock.lastCall]).toEqual(['1.234,50', 1234.5, [1234.5]]);
+            await vi.waitFor(() => {
+                expect([input.value, field.value(), onChange.mock.lastCall]).toEqual(['1.234,50', 1234.5, [1234.5]]);
+            });
         });
 
         it('waits for the end of an IME composition', () => {

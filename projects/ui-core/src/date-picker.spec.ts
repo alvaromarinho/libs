@@ -215,8 +215,9 @@ describe('createDatePicker', () => {
         create({ name: 'start', onChange });
         type('03/11/2026');
         form.reset();
-        await Promise.resolve();
-        expect(picker.value()).toBe('');
+        await vi.waitFor(() => {
+            expect(picker.value()).toBe('');
+        });
         expect(form.querySelector<HTMLInputElement>('input[type="hidden"]')!.value).toBe('');
         expect(onChange).toHaveBeenLastCalledWith('', { invalid: false });
     });
