@@ -48,14 +48,14 @@ for row in "${pending[@]}"; do
   set -- $row
   echo ""
   echo "==> Testing $3"
-  test_lib "$1" "$2" < /dev/null
+  test_lib "$1" "$2"
 done
 
 for row in "${pending[@]}"; do
   set -- $row
   echo ""
   echo "==> Building $3"
-  build_lib "$1" "$2" < /dev/null
+  build_lib "$1" "$2"
   echo "==> Publishing $3 ($5 -> $4)"
-  publish_lib "$1" "$2" $DRY_RUN < /dev/null
+  publish_lib "$1" "$2" $DRY_RUN
 done
