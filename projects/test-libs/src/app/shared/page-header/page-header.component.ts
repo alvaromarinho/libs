@@ -1,4 +1,4 @@
-import { Component, model } from '@angular/core';
+import { Component, input, model } from '@angular/core';
 
 @Component({
     selector: 'page-header',
@@ -6,5 +6,6 @@ import { Component, model } from '@angular/core';
     templateUrl: './page-header.component.html'
 })
 export class PageHeaderComponent {
-    toggleCode = model.required<boolean>();
+    toggleCode = model(false);
+    showCode = input(true);
 }
