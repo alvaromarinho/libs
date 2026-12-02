@@ -1,92 +1,147 @@
-<page-header [(toggleCode)]="toggleCode">ng-bs-calendar</page-header>
+<page-header [showCode]="false">ng-bs-calendar</page-header>
+<ui-page-intro entry="ng-bs-calendar" names="NgBsCalendarComponent" />
 
-<p class="text-muted">
-    Componente de calendário semanal para Angular + Bootstrap 5, com suporte a agendamento via
-    <a href="https://day.js.org/" target="_blank" rel="noopener">dayjs</a>.
-    Cada evento é posicionado em slots de 30 minutos e eventos sobrepostos no mesmo dia são
-    organizados lado a lado automaticamente.
+<p class="text-body-secondary">
+    Calendário de semana e de dia para Angular e Bootstrap 5, com datas em <a href="https://day.js.org/" target="_blank" rel="noopener">dayjs</a>.
+    Eventos sobrepostos ficam lado a lado, evento de vários dias vai para a linha "Dia" e os cliques saem como eventos.
+    Esta página mostra cada entrada e cada estado; o índice leva direto à seção.
 </p>
 
-<div class="d-flex flex-wrap gap-2 mb-4">
-    <span class="chip"><i class="bi bi-check2 text-success"></i> Visão semanal</span>
-    <span class="chip"><i class="bi bi-check2 text-success"></i> Slots de 30 minutos</span>
-    <span class="chip"><i class="bi bi-check2 text-success"></i> Navegação entre semanas</span>
-    <span class="chip"><i class="bi bi-check2 text-success"></i> Cores por evento</span>
-    <span class="chip"><i class="bi bi-check2 text-success"></i> Clique em células/eventos</span>
-    <span class="chip"><i class="bi bi-check2 text-success"></i> Clique em célula vazia</span>
-    <span class="chip"><i class="bi bi-check2 text-success"></i> Visão diária (mobile)</span>
-    <span class="chip"><i class="bi bi-check2 text-success"></i> Eventos sobrepostos</span>
-    <span class="chip"><i class="bi bi-check2 text-success"></i> Standalone ou NgModule</span>
-    <span class="chip"><i class="bi bi-check2 text-success"></i> Internacionalização</span>
-    <span class="chip"><i class="bi bi-check2 text-success"></i> Range de horário (startHour/endHour)</span>
-    <span class="chip"><i class="bi bi-check2 text-success"></i> Slot configurável (slotMinutes)</span>
-    <span class="chip"><i class="bi bi-check2 text-success"></i> Horário bloqueado (breakHours)</span>
-</div>
+<ui-page-index [sections]="sections" />
 
-<ng-collapse [toggle]="toggleCode()">
-    <div class="card mb-4">
-        <div class="card-header">
-            <i class="bi bi-code-slash me-1"></i> Código
-        </div>
-        <div class="card-body style-code">
-Typescript:
-<pre><code class="language-js">calendar = [
-    &#123; id: 1, title: '1', color: '#ff0000', start: '{{ now }}T19:00:00', end: '{{ now }}T20:00:00' &#125;,
-    ...
-]</code></pre>
-Template:
-<pre><code class="language-html">&lt;ng-bs-calendar [data]="calendar" [view]="isMobile() ? 'day' : 'week'" [startHour]="'08:00'" [endHour]="'17:00'" [slotMinutes]="60" [breakHours]="[&#123; start: '12:00', end: '13:00' &#125;]" (changeWeek)="onEvent($event)" (clickCell)="onEvent($event)" (clickEmptyCell)="onEvent($event)"&gt;&lt;/ng-bs-calendar&gt;</code></pre>
-        </div>
+<!-- Semana e dia -->
+<demo-card cardId="cal-visao" heading="Semana e dia" [code]="snippets['cal-visao']">
+    <p class="small text-body-secondary">
+        <code>view</code> troca entre semana e dia; os botões do próprio componente navegam. Trocar a visão emite <code>changeWeek</code> e abre no dia de hoje, se ele estiver visível.
+        Clique em evento emite <code>clickCell</code>; clique em célula vazia emite <code>clickEmptyCell</code>.
+    </p>
+    <div class="btn-group btn-group-sm mb-3" role="group" aria-label="Visão">
+        <button type="button" class="btn btn-outline-primary" [class.active]="view() === 'week'" [attr.aria-pressed]="view() === 'week'" (click)="setView('week')">Semana</button>
+        <button type="button" class="btn btn-outline-primary" [class.active]="view() === 'day'" [attr.aria-pressed]="view() === 'day'" (click)="setView('day')">Dia</button>
     </div>
-</ng-collapse>
-
-<div class="card">
-    <div class="card-header d-flex align-items-center justify-content-between flex-wrap gap-2">
-        <span>Demo</span>
-        <div class="d-flex gap-2">
-            <div class="btn-group btn-group-sm" role="group" aria-label="Visão">
-                <button type="button" class="btn btn-outline-primary" [class.active]="view() === 'week'" [attr.aria-pressed]="view() === 'week'" (click)="view.set('week')">Semana</button>
-                <button type="button" class="btn btn-outline-primary" [class.active]="view() === 'day'" [attr.aria-pressed]="view() === 'day'" (click)="view.set('day')">Dia</button>
-            </div>
-            <button type="button" class="btn btn-sm btn-outline-primary" [class.active]="businessHours()" [attr.aria-pressed]="businessHours()" (click)="businessHours.set(!businessHours())">
-                Horário 08:00–17:00
-            </button>
-            <select class="form-select form-select-sm w-auto" aria-label="Tamanho do slot" [ngModel]="slotMinutes()" (ngModelChange)="slotMinutes.set($event)">
-                <option [ngValue]="10">10 min</option>
-                <option [ngValue]="15">15 min</option>
-                <option [ngValue]="20">20 min</option>
-                <option [ngValue]="30">30 min</option>
-                <option [ngValue]="60">1 hora</option>
-            </select>
-            <button type="button" class="btn btn-sm btn-outline-primary" [class.active]="lunchBreak()" [attr.aria-pressed]="lunchBreak()" (click)="lunchBreak.set(!lunchBreak())">
-                Almoço 12:00–13:00
-            </button>
-            <div>
-                <button class="btn btn-sm btn-outline-primary px-3" (click)="prev()">«</button>
-                <button class="btn btn-sm btn-outline-primary ms-2" (click)="today()">HOJE</button>
-                <button class="btn btn-sm btn-outline-primary ms-2 px-3" (click)="next()">»</button>
-            </div>
-        </div>
-    </div>
-    <div class="card-body">
-        @if (lastEvent()) {
-            <div class="alert alert-info py-1 mb-2 small">
-                <strong>Último evento:</strong> {{ lastEvent() | json }}
-            </div>
+    <ng-bs-calendar
+        [data]="agenda" [start]="now" [view]="view()"
+        (changeWeek)="record('changeWeek', $event)" (clickCell)="record('clickCell', $event)" (clickEmptyCell)="record('clickEmptyCell', $event)" />
+    <ol class="small mt-3 mb-0 ps-3" aria-live="polite">
+        @for (line of log(); track $index) {
+            <li><code>{{ line }}</code></li>
+        } @empty {
+            <li class="list-unstyled ms-n3 text-body-secondary">Nenhum evento ainda.</li>
         }
+    </ol>
+</demo-card>
 
-        <ng-bs-calendar
-            [data]="calendar"
-            [showButtons]="false"
-            [start]="now"
-            [view]="view()"
-            [startHour]="businessHours() ? '08:00' : '00:00'"
-            [endHour]="businessHours() ? '17:00' : '24:00'"
-            [slotMinutes]="slotMinutes()"
-            [breakHours]="lunchBreak() ? lunchBreakHours : noBreakHours"
-            (changeWeek)="lastEvent.set($event)"
-            (clickCell)="lastEvent.set($event)"
-            (clickEmptyCell)="lastEvent.set($event)">
-        </ng-bs-calendar>
+<!-- Faixa de horário e slot -->
+<demo-card cardId="cal-horario" heading="Faixa de horário, slot e pausa" [code]="snippets['cal-horario']">
+    <p class="small text-body-secondary">
+        <code>startHour</code> e <code>endHour</code> cortam a grade; <code>slotMinutes</code> precisa dividir 1440 sem resto;
+        <code>breakHours</code> bloqueia faixas (célula cinza, sem clique) e não esconde evento já marcado nela.
+    </p>
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+        <button type="button" class="btn btn-sm btn-outline-primary" [class.active]="businessHours()" [attr.aria-pressed]="businessHours()" (click)="businessHours.set(!businessHours())">Horário 08:00–17:00</button>
+        <button type="button" class="btn btn-sm btn-outline-primary" [class.active]="lunch()" [attr.aria-pressed]="lunch()" (click)="lunch.set(!lunch())">Pausa 12:00–13:00</button>
+        <label class="small" for="cal-slot">Slot</label>
+        <select id="cal-slot" class="form-select form-select-sm w-auto" [value]="slotMinutes()" (change)="setSlot($event)">
+            @for (minutes of slotOptions; track minutes) {
+                <option [value]="minutes" [selected]="minutes === slotMinutes()">{{ minutes }} min</option>
+            }
+        </select>
     </div>
-</div>
+    <ng-bs-calendar
+        [data]="agenda" [start]="now" view="day"
+        [startHour]="businessHours() ? '08:00' : '00:00'" [endHour]="businessHours() ? '17:00' : '24:00'"
+        [slotMinutes]="slotMinutes()" [breakHours]="lunch() ? lunchBreak : noBreak" />
+</demo-card>
+
+<!-- Eventos -->
+<demo-card cardId="cal-eventos" heading="Eventos sobrepostos, longos e especiais" [code]="snippets['cal-eventos']">
+    <p class="small text-body-secondary">
+        Quatro eventos se sobrepõem hoje (a largura divide a coluna, no máximo em cinco); "Viagem" cruza a meia-noite e "Seminário" ocupa o dia; evento sem duração não aparece na grade.
+        Título e descrição com HTML saem como texto no tooltip.
+    </p>
+    <ng-bs-calendar [data]="overlaps" [start]="now" view="week" [startHour]="'08:00'" [endHour]="'22:00'" (clickCell)="record('clickCell', $event)" />
+</demo-card>
+
+<!-- Navegação por código -->
+<demo-card cardId="cal-codigo" heading="Navegação por código" [code]="snippets['cal-codigo']">
+    <p class="small text-body-secondary">
+        Com <code>showButtons</code> desligado, <code>prevWeek()</code>, <code>todayWeek()</code> e <code>nextWeek()</code> navegam pela referência do componente.
+        <code>start</code> define o primeiro dia; <code>changeWeek</code> informa o intervalo exibido, para o chamador buscar os dados.
+    </p>
+    <div class="d-flex flex-wrap gap-2 mb-3">
+        <div class="btn-group btn-group-sm" role="group" aria-label="Visão">
+            <button type="button" class="btn btn-outline-primary" [class.active]="codeView() === 'week'" [attr.aria-pressed]="codeView() === 'week'" (click)="codeOn('week')">Semana</button>
+            <button type="button" class="btn btn-outline-primary" [class.active]="codeView() === 'day'" [attr.aria-pressed]="codeView() === 'day'" (click)="codeOn('day')">Dia</button>
+        </div>
+        <div class="btn-group btn-group-sm" role="group" aria-label="Navegar">
+            <button type="button" class="btn btn-outline-secondary" (click)="codePrev()">Anterior</button>
+            <button type="button" class="btn btn-outline-secondary" (click)="codeToday()">Hoje</button>
+            <button type="button" class="btn btn-outline-secondary" (click)="codeNext()">Próximo</button>
+        </div>
+        <div class="btn-group btn-group-sm" role="group" aria-label="Início por entrada">
+            <button type="button" class="btn btn-outline-secondary" (click)="codeJump(-14)">start: −14 dias</button>
+            <button type="button" class="btn btn-outline-secondary" (click)="codeJump(14)">start: +14 dias</button>
+        </div>
+    </div>
+    <p class="small mb-3" role="status">Último <code>changeWeek</code>: <code>{{ lastEvent() || 'nenhum' }}</code></p>
+    <ng-bs-calendar #codeCalendar [data]="agenda" [start]="codeStart()" [view]="codeView()" [showButtons]="false" (changeWeek)="codeReceive($event)" />
+</demo-card>
+
+<!-- Pior caso -->
+<demo-card cardId="cal-pior" heading="Pior caso" [code]="snippets['cal-pior']">
+    <p class="small text-body-secondary">
+        Sem dados, dados nulos, carregamento, valores inválidos (o componente avisa no console e usa o padrão) e eventos em excesso.
+    </p>
+    <div class="d-flex flex-wrap gap-2 mb-3">
+        @for (item of worstKinds; track item.kind) {
+            <button type="button" class="btn btn-outline-secondary btn-sm" (click)="setWorst(item.kind)">{{ item.label }}</button>
+        }
+    </div>
+    <p class="small mb-3" role="status">Caso: {{ worstLabel() }}</p>
+    <div class="position-relative">
+        <ng-bs-calendar
+            [data]="worst().data" [start]="now" [view]="worst().data === null || worst().data!.length < 10 ? 'week' : 'day'" [loading]="worst().loading"
+            [slotMinutes]="worst().slotMinutes" [startHour]="worst().startHour" [endHour]="worst().endHour" [breakHours]="worst().breakHours" />
+    </div>
+</demo-card>
+
+<!-- Teclado -->
+<demo-card cardId="cal-teclado" heading="Teclado e toque">
+    <div class="table-responsive overflow-y-hidden">
+        <table class="table table-sm mb-0">
+            <caption class="visually-hidden">Teclas e gestos do calendário</caption>
+            <thead><tr><th scope="col">Onde</th><th scope="col">Ação</th><th scope="col">Efeito</th></tr></thead>
+            <tbody>
+                <tr><td>Célula vazia</td><td><kbd>Tab</kbd></td><td>Foca a célula (<code>role="button"</code>, "Novo evento").</td></tr>
+                <tr><td>Célula vazia</td><td><kbd>Enter</kbd> ou <kbd>Espaço</kbd></td><td>Emite <code>clickEmptyCell</code> com dia e hora.</td></tr>
+                <tr><td>Célula bloqueada</td><td>Qualquer</td><td>Não recebe foco nem emite nada.</td></tr>
+                <tr><td>Botões «, HOJE, »</td><td><kbd>Enter</kbd> ou <kbd>Espaço</kbd></td><td>Navegam; cada um tem <code>aria-label</code>.</td></tr>
+                <tr><td>Evento</td><td>Clique ou toque</td><td>Emite <code>clickCell</code>; o tooltip mostra título, descrição, início e fim.</td></tr>
+            </tbody>
+        </table>
+    </div>
+</demo-card>
+
+<!-- Entradas e saídas -->
+<demo-card cardId="cal-api" heading="Entradas e saídas">
+    <div class="table-responsive overflow-y-hidden">
+        <table class="table table-sm mb-0">
+            <caption class="visually-hidden">Entradas e saídas do NgBsCalendarComponent</caption>
+            <thead><tr><th scope="col">Nome</th><th scope="col">Padrão</th><th scope="col">Efeito</th></tr></thead>
+            <tbody>
+                <tr><td><code>data</code></td><td><code>[]</code></td><td>Eventos: <code>&#123; id, title, start, end, color, description? &#125;</code>, datas ISO sem fuso.</td></tr>
+                <tr><td><code>start</code></td><td>semana de hoje</td><td>Primeiro dia (<code>YYYY-MM-DD</code>); em semana, alinha ao domingo.</td></tr>
+                <tr><td><code>view</code></td><td><code>week</code></td><td><code>week</code> ou <code>day</code>.</td></tr>
+                <tr><td><code>showButtons</code></td><td><code>true</code></td><td>Botões «, HOJE e ».</td></tr>
+                <tr><td><code>startHour</code>, <code>endHour</code></td><td><code>00:00</code>, <code>24:00</code></td><td>Faixa exibida; precisa bater com um slot.</td></tr>
+                <tr><td><code>slotMinutes</code></td><td>30</td><td>Inteiro que divide 1440 (10, 15, 20, 30, 60...).</td></tr>
+                <tr><td><code>breakHours</code></td><td><code>[]</code></td><td><code>&#123; start, end &#125;[]</code>: faixas bloqueadas.</td></tr>
+                <tr><td><code>loading</code></td><td><code>false</code></td><td>Troca a grade por um indicador de carregamento.</td></tr>
+                <tr><td><code>(clickCell)</code></td><td>—</td><td>O evento clicado.</td></tr>
+                <tr><td><code>(clickEmptyCell)</code></td><td>—</td><td><code>&#123; day, hour &#125;</code>.</td></tr>
+                <tr><td><code>(changeWeek)</code></td><td>—</td><td><code>&#123; start, end &#125;</code> do intervalo exibido, após navegar ou trocar a visão.</td></tr>
+                <tr><td><code>prevWeek()</code>, <code>todayWeek()</code>, <code>nextWeek()</code></td><td>—</td><td>Navegação por código (semana ou dia, conforme <code>view</code>).</td></tr>
+            </tbody>
+        </table>
+    </div>
+</demo-card>
