@@ -455,3 +455,7 @@ html[data-plain] .content-panel dialog .btn-close::before {
     font-size: 1.5rem;
     line-height: 1;
 }
+
+/* Larguras para mostrar o modo cartão por contêiner (página da tabela). */
+.demo-w-md { max-inline-size: 30rem; }
+.demo-w-sm { max-inline-size: 20rem; }
