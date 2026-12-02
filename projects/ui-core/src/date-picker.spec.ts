@@ -272,6 +272,57 @@ describe('createDatePicker', () => {
         expect(document.activeElement === button).toBe(true);
     });
 
+    describe('todayButton', () => {
+        const todayControl = (): HTMLButtonElement | null => popover().querySelector<HTMLButtonElement>('.am-datepicker-today');
+
+        it('has no shortcut by default', () => {
+            create();
+            expect(todayControl()).toBeNull();
+        });
+
+        it('picks today, closes, fills the field and returns the focus', () => {
+            const onChange = vi.fn();
+            create({ todayButton: true, value: '2026-11-03', onChange });
+            picker.open();
+            expect(todayControl()?.textContent).toBe('Today');
+            todayControl()!.click();
+            expect(onChange).toHaveBeenLastCalledWith('2026-11-30', { invalid: false });
+            expect(input.value).toBe('30/11/2026');
+            expect(popover().hasAttribute('data-test-open')).toBe(false);
+            expect(document.activeElement === button).toBe(true);
+        });
+
+        it('picks this month and this year by mode, with the label of the mode', () => {
+            const onChange = vi.fn();
+            create({ todayButton: true, mode: 'month', onChange });
+            picker.open();
+            expect(todayControl()?.textContent).toBe('This month');
+            todayControl()!.click();
+            expect(onChange).toHaveBeenLastCalledWith('2026-11', { invalid: false });
+            picker.destroy();
+            create({ todayButton: true, mode: 'year', labels: { today: 'Este ano' }, onChange });
+            picker.open();
+            expect(todayControl()?.textContent).toBe('Este ano');
+            todayControl()!.click();
+            expect(onChange).toHaveBeenLastCalledWith('2026', { invalid: false });
+        });
+
+        it('is disabled and does nothing while today is outside min and max', () => {
+            const onChange = vi.fn();
+            create({ todayButton: true, max: '2026-11-20', onChange });
+            picker.open();
+            expect(todayControl()?.getAttribute('aria-disabled')).toBe('true');
+            todayControl()!.click();
+            expect(onChange).not.toHaveBeenCalled();
+            expect(popover().hasAttribute('data-test-open')).toBe(true);
+
+            picker.update({ max: '2026-12-31' });
+            picker.close();
+            picker.open();
+            expect(todayControl()?.getAttribute('aria-disabled')).toBe('false');
+        });
+    });
+
     it('selecting clears the invalid state left by typing', () => {
         const onChange = vi.fn();
         create({ onChange });

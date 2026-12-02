@@ -20,7 +20,7 @@ interface Sample {
     label: string;
 }
 
-const LABELS = { previous: 'Anterior', next: 'Próximo', invalid: 'Data inválida', empty: 'Escolher' };
+const LABELS = { previous: 'Anterior', next: 'Próximo', invalid: 'Data inválida', empty: 'Escolher', today: 'Hoje' };
 const LOCALES: LocaleOption[] = [
     { locale: 'pt-BR', label: 'Português (Brasil)' },
     { locale: 'en-US', label: 'English (US)' },
@@ -111,7 +111,7 @@ export class DatePickerExampleComponent {
             const a = pair('dp-date');
             this.pickers.push(createDatePicker({
                 input: a.input, button: a.button, popoverAfter: a.group,
-                value: day, min: addDays(day, -15), max: addDays(day, 90),
+                value: day, min: addDays(day, -15), max: addDays(day, 90), todayButton: true,
                 locale: 'pt-BR', labels: { ...LABELS, open: 'Escolher data' },
                 onChange: (value, { invalid }) => {
                     this.date.set(value);
@@ -121,7 +121,7 @@ export class DatePickerExampleComponent {
             const m = pair('dp-month');
             this.pickers.push(createDatePicker({
                 mode: 'month', input: m.input, button: m.button, popoverAfter: m.group,
-                value: day.slice(0, 7), locale: 'pt-BR', labels: { ...LABELS, open: 'Escolher mês', invalid: 'Mês inválido' },
+                value: day.slice(0, 7), todayButton: true, locale: 'pt-BR', labels: { ...LABELS, open: 'Escolher mês', invalid: 'Mês inválido', today: 'Este mês' },
                 onChange: value => {
                     this.month.set(value);
                 },
@@ -129,7 +129,7 @@ export class DatePickerExampleComponent {
             const y = pair('dp-year');
             this.pickers.push(createDatePicker({
                 mode: 'year', input: y.input, button: y.button, popoverAfter: y.group,
-                locale: 'pt-BR', labels: { ...LABELS, open: 'Escolher ano', invalid: 'Ano inválido' },
+                todayButton: true, locale: 'pt-BR', labels: { ...LABELS, open: 'Escolher ano', invalid: 'Ano inválido', today: 'Este ano' },
                 onChange: value => {
                     this.year.set(value);
                 },

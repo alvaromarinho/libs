@@ -12,6 +12,7 @@ const picker = createDatePicker({
     input, button,
     popoverAfter: button.closest('.input-group'),   // dentro do .input-group do Bootstrap
     value: '2026-12-01', min: '2026-11-15', max: '2027-03-01', locale: 'pt-BR',
+    todayButton: true,                              // atalho "Hoje" (labels.today); desabilitado fora de min e max
     labels: { open: 'Escolher data', previous: 'Anterior', next: 'Próximo', invalid: 'Data inválida' },
     onChange: (value, { invalid }) => save(value, invalid),
 });

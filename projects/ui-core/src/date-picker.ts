@@ -12,6 +12,8 @@ export interface DatePickerLabels {
     invalid: string;
     /** Button text with no value, when there is no input. */
     empty: string;
+    /** Text of the shortcut to today, this month or this year (`todayButton`). */
+    today: string;
 }
 
 export interface DatePickerOptions {
@@ -35,6 +37,11 @@ export interface DatePickerOptions {
      * last child (Bootstrap's `.input-group`), pass the group.
      */
     popoverAfter?: Element | null;
+    /**
+     * Adds a shortcut below the grid that picks today (this month, this year, by mode) and closes.
+     * It is disabled while that value is outside `min` and `max`. Default: false.
+     */
+    todayButton?: boolean;
     labels?: Partial<DatePickerLabels>;
     /**
      * Called when the value or the invalid state changes: the new value, or `''` when the field is
@@ -62,9 +69,9 @@ export interface DatePickerHandle {
 }
 
 const DEFAULT_LABELS: Record<DatePickerMode, DatePickerLabels> = {
-    date: { open: 'Choose date', previous: 'Previous month', next: 'Next month', invalid: 'Enter a valid date', empty: 'Choose date' },
-    month: { open: 'Choose month', previous: 'Previous year', next: 'Next year', invalid: 'Enter a valid month', empty: 'Choose month' },
-    year: { open: 'Choose year', previous: 'Previous years', next: 'Next years', invalid: 'Enter a valid year', empty: 'Choose year' },
+    date: { open: 'Choose date', previous: 'Previous month', next: 'Next month', invalid: 'Enter a valid date', empty: 'Choose date', today: 'Today' },
+    month: { open: 'Choose month', previous: 'Previous year', next: 'Next year', invalid: 'Enter a valid month', empty: 'Choose month', today: 'This month' },
+    year: { open: 'Choose year', previous: 'Previous years', next: 'Next years', invalid: 'Enter a valid year', empty: 'Choose year', today: 'This year' },
 };
 
 // Year 0 is 1 BC in Intl; years 0001 to 9999 keep four digits both ways. The grid stops at 9999-12-31.
@@ -474,6 +481,15 @@ export function createDatePicker(options: DatePickerOptions): DatePickerHandle {
     // The grid goes in its own element: .am-calendar sets display and would beat the browser's rule that hides a closed popover.
     const content = document.createElement('div');
     popover.append(content);
+    let todayControl: HTMLButtonElement | null = null;
+    if (options.todayButton) {
+        todayControl = document.createElement('button');
+        todayControl.type = 'button';
+        todayControl.className = 'am-datepicker-today';
+        todayControl.textContent = labels.today;
+        todayControl.addEventListener('click', onToday);
+        popover.append(todayControl);
+    }
     (options.popoverAfter ?? button).after(popover);
     button.setAttribute('popovertarget', popover.id);
 
@@ -622,6 +638,18 @@ export function createDatePicker(options: DatePickerOptions): DatePickerHandle {
     function refreshGrid(): void {
         grid?.update({ value: value || null, min: min ?? MIN_DATE, max, today: todayDate });
         period?.update(value || null, min, max, current());
+        todayControl?.setAttribute('aria-disabled', String(!todayAllowed()));
+    }
+
+    function todayAllowed(): boolean {
+        const now = current();
+        return (min === null || now >= min) && (max === null || now <= max);
+    }
+
+    function onToday(): void {
+        if (todayAllowed()) {
+            choose(current());
+        }
     }
 
     function onToggle(event: Event): void {
@@ -685,6 +713,7 @@ export function createDatePicker(options: DatePickerOptions): DatePickerHandle {
             if (isOpen) {
                 popover.hidePopover();
             }
+            todayControl?.removeEventListener('click', onToday);
             popover.removeEventListener('beforetoggle', onBeforeToggle);
             popover.removeEventListener('toggle', onToggle);
             input?.removeEventListener('input', onInput);

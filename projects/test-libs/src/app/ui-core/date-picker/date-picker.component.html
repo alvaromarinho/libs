@@ -19,7 +19,7 @@
                 <input id="dp-date" class="form-control" autocomplete="off" inputmode="numeric" enterkeyhint="done" placeholder="dd/mm/aaaa" aria-describedby="dp-date-help">
                 <button id="dp-date-btn" type="button" class="btn btn-outline-secondary"><i class="bi bi-calendar" aria-hidden="true"></i></button>
             </div>
-            <div id="dp-date-help" class="form-text">De 15 dias atrás a 90 dias à frente.</div>
+            <div id="dp-date-help" class="form-text">De 15 dias atrás a 90 dias à frente. O atalho "Hoje" fica desabilitado fora desse intervalo.</div>
         </div>
         <div class="col-12 col-md-4">
             <label class="form-label" for="dp-month">Mês</label>
@@ -207,7 +207,8 @@
                 <tr><td><code>locale</code>, <code>firstDay</code></td><td>idioma do aparelho</td><td>Formato do campo, nomes e primeiro dia da semana.</td></tr>
                 <tr><td><code>name</code></td><td>—</td><td>Cria <code>&lt;input type="hidden" name&gt;</code> com o valor.</td></tr>
                 <tr><td><code>popoverAfter</code></td><td>o botão</td><td>Onde o popover nasce; no <code>.input-group</code> do Bootstrap, passe o grupo.</td></tr>
-                <tr><td><code>labels</code></td><td>inglês</td><td><code>open</code>, <code>previous</code>, <code>next</code>, <code>invalid</code>, <code>empty</code>.</td></tr>
+                <tr><td><code>todayButton</code></td><td><code>false</code></td><td>Atalho abaixo da grade que escolhe hoje (este mês, este ano, conforme o modo) e fecha. Fica desabilitado enquanto o valor estiver fora de <code>min</code> e <code>max</code>.</td></tr>
+                <tr><td><code>labels</code></td><td>inglês</td><td><code>open</code>, <code>previous</code>, <code>next</code>, <code>invalid</code>, <code>empty</code> e <code>today</code> (Today, This month, This year).</td></tr>
                 <tr><td><code>onChange(value, {{ '{' }} invalid {{ '}' }})</code></td><td>—</td><td>Valor novo, ou <code>''</code> com <code>invalid: true</code> para texto que não é data.</td></tr>
                 <tr><td><code>parseValue</code>, <code>formatValue</code></td><td>—</td><td>Texto para valor (<code>null</code> se inválido) e valor para o texto do campo.</td></tr>
             </tbody>
