@@ -481,3 +481,6 @@ html[data-plain] .content-panel dialog .btn-close::before {
 html[data-plain] .demo-cal-dot {
     background-color: var(--am-warning);
 }
+
+/* Campo de data em largura de leitura (página do seletor de data). */
+.demo-w-field { max-inline-size: 18rem; }
