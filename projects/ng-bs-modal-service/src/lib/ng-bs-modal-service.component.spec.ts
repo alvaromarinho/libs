@@ -28,6 +28,7 @@ vi.mock('bootstrap', () => {
         }
         dispose(): void {
             modalEvents.push('dispose');
+            instances.delete(this.element);
         }
     }
     class FakeCarousel {
@@ -220,6 +221,19 @@ describe('NgBsModalServiceComponent', () => {
     });
 
     describe('closing and queue', () => {
+        it('creates a new Bootstrap instance per open, so data-bs-backdrop and data-bs-keyboard follow each modal', async () => {
+            service.open({ body: 'a' }, { staticBackdrop: true });
+            await render();
+            expect(modalEvents).toEqual(['show']);
+
+            service.open({ body: 'b' });
+            await render();
+
+            expect(modalEvents.slice(0, 4)).toEqual(['show', 'hide', 'dispose', 'show']);
+            expect(modal()?.getAttribute('data-bs-backdrop')).toBeNull();
+            expect(modal()?.getAttribute('data-bs-keyboard')).toBe('true');
+        });
+
         it('close completes the open() Observable', async () => {
             let closed = false;
             service.open({ body: 'x' }).subscribe({ complete: () => closed = true });

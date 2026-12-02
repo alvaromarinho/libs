@@ -1,110 +1,196 @@
-<page-header [(toggleCode)]="toggleCode">ng-bs-modal-service</page-header>
+<page-header [showCode]="false">ng-bs-modal-service</page-header>
+<ui-page-intro entry="ng-bs-modal-service" names="NgBsModalService, NgBsModalServiceComponent" />
 
-<p class="text-muted">
-    Serviço de modais para Angular + Bootstrap 5. Em vez de declarar um <code>&lt;div class="modal"&gt;</code>
-    para cada caso de uso, você injeta <code>NgBsModalService</code> e chama <code>open()</code> de qualquer
-    lugar da aplicação — o componente <code>&lt;ng-bs-modal-service /&gt;</code>, montado uma única vez na raiz,
-    cuida de renderizar o conteúdo.
+<p class="text-body-secondary">
+    Serviço de modais para Angular e Bootstrap 5. Em vez de declarar um <code>&lt;div class="modal"&gt;</code> por caso de uso,
+    você injeta <code>NgBsModalService</code> e chama <code>open()</code> de qualquer lugar; o <code>&lt;ng-bs-modal-service /&gt;</code>,
+    montado uma vez na raiz, renderiza o conteúdo. Esta página mostra cada variação e cada estado; o índice leva direto à seção.
 </p>
 
-<div class="d-flex flex-wrap gap-2 mb-4">
-    <span class="chip"><i class="bi bi-check2 text-success"></i> Fila de modais</span>
-    <span class="chip"><i class="bi bi-check2 text-success"></i> Carrossel de imagens</span>
-    <span class="chip"><i class="bi bi-check2 text-success"></i> Modo popover</span>
-    <span class="chip"><i class="bi bi-check2 text-success"></i> Backdrop estático</span>
-    <span class="chip"><i class="bi bi-check2 text-success"></i> Tamanhos sm/lg/xl</span>
-    <span class="chip"><i class="bi bi-check2 text-success"></i> Classes customizadas</span>
-</div>
+<ui-page-index [sections]="sections" />
 
-<ng-collapse [toggle]="toggleCode()">
-    <div class="card mb-4">
-        <div class="card-header">
-            <i class="bi bi-code-slash me-1"></i> Código
+<p class="small" role="status">Último aberto: <code>{{ lastAction() }}</code></p>
+
+<!-- Texto e rodapé -->
+<demo-card cardId="md-basico" heading="Cabeçalho, corpo em texto e rodapé" [code]="snippets['md-basico']">
+    <p class="small text-body-secondary">O corpo em texto aceita HTML (sanitizado). O rodapé é um <code>&lt;ng-template&gt;</code>.</p>
+    <button type="button" class="btn btn-primary" (click)="openText(textFooter)">Abrir modal</button>
+</demo-card>
+
+<!-- Template completo -->
+<demo-card cardId="md-template" heading="Template completo" [code]="snippets['md-template']">
+    <p class="small text-body-secondary">Passando só um <code>&lt;ng-template&gt;</code>, o conteúdo traz o próprio cabeçalho, corpo e rodapé; o serviço não acrescenta o X.</p>
+    <button type="button" class="btn btn-secondary" (click)="openTemplate(fullContent)">Abrir template</button>
+</demo-card>
+
+<!-- Fechamento -->
+<demo-card cardId="md-fechamento" heading="Detectar fechamento" [code]="snippets['md-fechamento']">
+    <p class="small text-body-secondary">Feche pelo X, pelo fundo, por <kbd>Esc</kbd> ou pelo botão: o <code>Observable</code> de <code>open()</code> dispara uma vez e completa.</p>
+    <button type="button" class="btn btn-outline-info" (click)="openClosed(closeBody)">Abrir e aguardar</button>
+    <p class="mt-3 mb-0 small" role="status">Fechamentos detectados: <code>{{ closeCount() }}</code></p>
+</demo-card>
+
+<!-- Tamanho e comportamento -->
+<demo-card cardId="md-opcoes" heading="Tamanho e comportamento" [code]="snippets['md-opcoes']">
+    <p class="small text-body-secondary">As opções marcadas valem para os botões de tamanho e para "Abrir com as opções". Com fundo estático, só o botão do corpo fecha.</p>
+    <div class="d-flex flex-wrap gap-3 mb-3">
+        <div class="form-check form-switch">
+            <input class="form-check-input" type="checkbox" role="switch" id="md-static" [checked]="flags().staticBackdrop" (change)="toggleFlag('staticBackdrop')">
+            <label class="form-check-label" for="md-static"><code>staticBackdrop</code></label>
         </div>
-        <div class="card-body style-code">
-Instalação (app.component.html):
-<pre><code class="language-html">&lt;ng-bs-modal-service /&gt;</code></pre>
-Typescript:
-<pre><code class="language-js">modalService = inject(NgBsModalService);
-
-showModal(body: TemplateRef&lt;any&gt;) &#123;
-    this.modalService.open(&#123; header: 'Modal', body &#125;);
-&#125;</code></pre>
-Template:
-<pre><code class="language-html">&lt;button (click)="showModal(modalBody)"&gt;Show Modal&lt;/button&gt;
-
-&lt;ng-template #modalBody&gt;
-    &lt;img src="https://placehold.co/766x400" alt="placeholder"&gt;
-&lt;/ng-template&gt;</code></pre>
-Detectar fechamento (X, backdrop, ESC ou <code>close()</code> — <code>open()</code> retorna um <code>Observable&lt;void&gt;</code>):
-<pre><code class="language-js">this.modalService.open(&#123; header: 'Modal', body &#125;)
-    .subscribe(() => console.log('modal fechado'));</code></pre>
+        <div class="form-check form-switch">
+            <input class="form-check-input" type="checkbox" role="switch" id="md-noclose" [checked]="flags().withoutClose" (change)="toggleFlag('withoutClose')">
+            <label class="form-check-label" for="md-noclose"><code>withoutClose</code></label>
         </div>
-    </div>
-</ng-collapse>
-
-@if (lastAction()) {
-    <div class="alert alert-info py-1 mb-3 small">
-        <strong>Último aberto:</strong> {{ lastAction() }}
-    </div>
-}
-
-<div class="card mb-4">
-    <div class="card-header">Modos de abertura</div>
-    <div class="card-body">
-        <div class="d-flex flex-wrap gap-2 mb-2">
-            <button class="btn btn-success px-5" (click)="showPopover(modalBody, el)" #el>Popover</button>
-            <button class="btn btn-primary px-5" (click)="openQueueModal(modalBody)">Modal A</button>
-            <button class="btn btn-secondary px-5" (click)="showModalContent(modalContent)">Modal Content</button>
-            <button class="btn btn-outline-info px-5" (click)="showModalWithClose(modalCloseBody)">Detectar fechamento</button>
-        </div>
-        <p class="text-muted small mb-0">
-            <strong>Popover</strong> abre o modal ancorado ao botão clicado (<code>popoverTo</code>).
-            <strong>Modal A</strong> abre um modal de fila simples — veja abaixo.
-            <strong>Modal Content</strong> usa um <code>&lt;ng-template&gt;</code> completo, com header/body/footer próprios.
-            <strong>Detectar fechamento</strong> — feche via X, clique no backdrop ou ESC: o <code>Observable</code> de <code>open()</code> dispara igual.
-        </p>
-    </div>
-</div>
-
-<div class="card mb-4">
-    <div class="card-header">Carrossel de imagens</div>
-    <div class="card-body">
-        <p class="text-muted small mb-2">Clique em uma miniatura para abrir o carrossel embutido no modal (<code>options.carousel</code>).</p>
-        <div class="d-flex overflow-auto">
-            @for (img of images; track img.url; let last = $last; let i = $index) {
-                <div [class.me-3]="!last" style="cursor:pointer" (click)="showModalImg(i)">
-                    <img class="rounded" [src]="img.url" [alt]="img.name" height="100" width="100">
-                </div>
-            }
+        <div class="form-check form-switch">
+            <input class="form-check-input" type="checkbox" role="switch" id="md-noscroll" [checked]="flags().disabledBodyScroll" (change)="toggleFlag('disabledBodyScroll')">
+            <label class="form-check-label" for="md-noscroll"><code>disabledBodyScroll</code></label>
         </div>
     </div>
-</div>
-
-<div class="card">
-    <div class="card-header">Comportamento de fila</div>
-    <div class="card-body">
-        <p class="text-muted small mb-0">
-            Abra o <strong>Modal A</strong> e, dentro dele, clique em <strong>"Abrir Modal B (sobre A)"</strong>.
-            O B é exibido sobre o A; ao fechar o B, o A reaparece automaticamente — o
-            <code>NgBsModalService</code> mantém os modais em fila e mostra o próximo quando o atual é fechado.
-        </p>
+    <div class="d-flex flex-wrap gap-2">
+        @for (size of sizes; track size) {
+            <button type="button" class="btn btn-outline-secondary" (click)="openSize(size, optionsBody)">Tamanho {{ size }}</button>
+        }
+        <button type="button" class="btn btn-outline-secondary" (click)="openFlags(optionsBody)">Abrir com as opções</button>
+        <button type="button" class="btn btn-outline-danger" (click)="openStyled(styledBody)">Classes customizadas</button>
     </div>
-</div>
+</demo-card>
 
-<ng-template #modalBody>
-    <button class="btn btn-outline-secondary" (click)="openQueueModal()">Abrir Modal B (sobre A)</button>
-    <input type="text" class="form-control mb-2">
-    <img src="https://placehold.co/766x400" alt="placeholder">
+<!-- Popover -->
+<demo-card cardId="md-popover" heading="Popover" [code]="snippets['md-popover']">
+    <p class="small text-body-secondary">O modal nasce junto do botão, com seta, e some o escurecimento do fundo. Sem espaço embaixo, abre para cima. O botão do canto mostra a inversão.</p>
+    <div class="d-flex flex-wrap justify-content-between gap-2">
+        <button #anchor type="button" class="btn btn-success" (click)="openPopover(optionsBody, anchor)">Popover</button>
+        <button #anchorEnd type="button" class="btn btn-success" (click)="openPopover(optionsBody, anchorEnd)">No canto</button>
+    </div>
+</demo-card>
+
+<!-- Carrossel -->
+<demo-card cardId="md-carousel" heading="Carrossel de imagens" [code]="snippets['md-carousel']">
+    <p class="small text-body-secondary">Toque numa miniatura para abrir o carrossel naquela imagem. As setas <kbd>←</kbd> e <kbd>→</kbd> trocam a imagem.</p>
+    <div class="d-flex flex-wrap gap-3">
+        @for (image of images; track image.url; let index = $index) {
+            <button type="button" class="p-0 border-0 bg-transparent" [attr.aria-label]="'Abrir ' + image.name" (click)="openCarousel(index)">
+                <img class="rounded" [src]="image.url" [alt]="image.name" height="100" width="100">
+            </button>
+        }
+    </div>
+</demo-card>
+
+<!-- Fila -->
+<demo-card cardId="md-fila" heading="Fila de modais" [code]="snippets['md-fila']">
+    <p class="small text-body-secondary">Abra o A e, dentro dele, o B. O B aparece no lugar do A; ao fechar o B, o A volta.</p>
+    <button type="button" class="btn btn-primary" (click)="openQueue('A', queueBody)">Modal A</button>
+</demo-card>
+
+<!-- Fechar por código -->
+<demo-card cardId="md-controle" heading="Fechar por código" [code]="snippets['md-controle']">
+    <p class="small text-body-secondary">Abra A e B e use os botões do corpo: <code>close()</code> fecha o de cima e o A volta; <code>closeAll()</code> fecha tudo.</p>
+    <button type="button" class="btn btn-primary" (click)="openQueue('A', controlBody)">Abrir A com controles</button>
+</demo-card>
+
+<!-- Pior caso -->
+<demo-card cardId="md-pior" heading="Pior caso" [code]="snippets['md-pior']">
+    <p class="small text-body-secondary">
+        Corpo com 30 parágrafos (com e sem <code>disabledBodyScroll</code>), HTML hostil no corpo em texto e carrossel com uma imagem só.
+        A opção <code>disabledBodyScroll</code> vem do interruptor da seção "Tamanho e comportamento".
+    </p>
+    <div class="d-flex flex-wrap gap-2">
+        <button type="button" class="btn btn-outline-secondary" (click)="openLong(longBody)">Corpo longo</button>
+        <button type="button" class="btn btn-outline-secondary" (click)="openHtml()">HTML hostil</button>
+        <button type="button" class="btn btn-outline-secondary" (click)="openSingleImage()">Uma imagem</button>
+    </div>
+</demo-card>
+
+<!-- Teclado -->
+<demo-card cardId="md-teclado" heading="Teclado e toque">
+    <div class="table-responsive overflow-y-hidden">
+        <table class="table table-sm mb-0">
+            <caption class="visually-hidden">Teclas e gestos do modal</caption>
+            <thead><tr><th scope="col">Onde</th><th scope="col">Ação</th><th scope="col">Efeito</th></tr></thead>
+            <tbody>
+                <tr><td>Modal</td><td><kbd>Esc</kbd></td><td>Fecha o de cima; com <code>staticBackdrop</code>, não faz nada.</td></tr>
+                <tr><td>Modal</td><td>Toque no fundo</td><td>Fecha; com <code>staticBackdrop</code>, não fecha.</td></tr>
+                <tr><td>Modal</td><td><kbd>Tab</kbd></td><td>Anda só dentro dele (focus trap do Bootstrap).</td></tr>
+                <tr><td>Carrossel</td><td><kbd>←</kbd> e <kbd>→</kbd></td><td>Imagem anterior e próxima.</td></tr>
+                <tr><td>Fila</td><td>Fechar o de cima</td><td>O anterior reaparece.</td></tr>
+            </tbody>
+        </table>
+    </div>
+</demo-card>
+
+<!-- Opções e funções -->
+<demo-card cardId="md-api" heading="Opções e funções">
+    <div class="table-responsive overflow-y-hidden">
+        <table class="table table-sm mb-0">
+            <caption class="visually-hidden">Opções e funções do NgBsModalService</caption>
+            <thead><tr><th scope="col">Nome</th><th scope="col">Padrão</th><th scope="col">Efeito</th></tr></thead>
+            <tbody>
+                <tr><td><code>open(content, options?)</code></td><td>—</td><td>Abre e devolve <code>Observable&lt;void&gt;</code> que dispara ao fechar.</td></tr>
+                <tr><td><code>close()</code>, <code>closeAll()</code></td><td>—</td><td>Fecha o de cima ou todos.</td></tr>
+                <tr><td><code>content</code></td><td>—</td><td><code>TemplateRef</code> completo, ou <code>&#123; header, body, footer &#125;</code> (texto ou template; o rodapé só em template).</td></tr>
+                <tr><td><code>size</code></td><td>padrão do Bootstrap</td><td><code>sm</code>, <code>lg</code> ou <code>xl</code>.</td></tr>
+                <tr><td><code>staticBackdrop</code></td><td><code>false</code></td><td>Fundo e <kbd>Esc</kbd> não fecham.</td></tr>
+                <tr><td><code>withoutClose</code></td><td><code>false</code></td><td>Tira o X do cabeçalho.</td></tr>
+                <tr><td><code>disabledBodyScroll</code></td><td><code>false</code></td><td>O modal inteiro rola, em vez de só o corpo.</td></tr>
+                <tr><td><code>popoverTo</code></td><td>—</td><td>Elemento que ancora o modal.</td></tr>
+                <tr><td><code>carousel</code></td><td>—</td><td><code>&#123; index, images: &#123; url, name &#125;[] &#125;</code>.</td></tr>
+                <tr><td><code>customClass</code></td><td>—</td><td>Classes em <code>modal</code>, <code>modalHeader</code>, <code>modalBody</code> e <code>modalFooter</code>.</td></tr>
+            </tbody>
+        </table>
+    </div>
+</demo-card>
+
+<!-- Templates da página -->
+<ng-template #textFooter>
+    <button type="button" class="btn btn-secondary" (click)="close()">Cancelar</button>
+    <button type="button" class="btn btn-primary" (click)="close()">Salvar</button>
 </ng-template>
 
-<ng-template #modalCloseBody>
-    Feche este modal pelo <strong>X</strong>, clicando fora (<strong>backdrop</strong>) ou <strong>ESC</strong> —
-    o card acima mostra "Modal fechado (closed$ disparou)" quando o evento chegar.
-</ng-template>
-
-<ng-template #modalContent>
+<ng-template #fullContent>
     <div class="modal-header">Header</div>
     <div class="modal-body">Body</div>
     <div class="modal-footer">Footer</div>
+</ng-template>
+
+<ng-template #closeBody>
+    <p>Feche pelo <strong>X</strong>, pelo fundo, por <kbd>Esc</kbd> ou aqui.</p>
+    <button type="button" class="btn btn-outline-secondary" (click)="close()">Fechar</button>
+</ng-template>
+
+<ng-template #optionsBody>
+    <p>Corpo de exemplo.</p>
+    <button type="button" class="btn btn-outline-secondary" (click)="close()">Fechar</button>
+</ng-template>
+
+<ng-template #styledBody>
+    <p class="mb-0">Cabeçalho vermelho, corpo cinza e rodapé centralizado.</p>
+</ng-template>
+
+<ng-template #queueBody>
+    <p>Este é o A.</p>
+    <button type="button" class="btn btn-outline-secondary" (click)="openQueue('B')">Abrir B sobre o A</button>
+</ng-template>
+
+<ng-template #controlBody>
+    <p>Este é o A.</p>
+    <div class="d-flex flex-wrap gap-2">
+        <button type="button" class="btn btn-outline-secondary" (click)="openQueue('B', controlBodyB)">Abrir B</button>
+        <button type="button" class="btn btn-outline-secondary" (click)="close()">close()</button>
+        <button type="button" class="btn btn-outline-danger" (click)="closeAll()">closeAll()</button>
+    </div>
+</ng-template>
+
+<ng-template #controlBodyB>
+    <p>Este é o B.</p>
+    <div class="d-flex flex-wrap gap-2">
+        <button type="button" class="btn btn-outline-secondary" (click)="close()">close()</button>
+        <button type="button" class="btn btn-outline-danger" (click)="closeAll()">closeAll()</button>
+    </div>
+</ng-template>
+
+<ng-template #longBody>
+    @for (paragraph of paragraphs; track paragraph) {
+        <p>Parágrafo {{ paragraph }} de 30.</p>
+    }
 </ng-template>

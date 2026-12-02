@@ -23,6 +23,7 @@ export class NgBsModalServiceComponent implements OnInit {
     private modal: Modal | undefined;
     private modalQueue: NgBsModalServiceData[] = [];
     private keepInQueue?: boolean;
+    private pristine = true;
     private action: 'open' | 'close' | 'closeAll' = 'close';
     private html = {} as {
         modal: HTMLElement | null;
@@ -85,6 +86,7 @@ export class NgBsModalServiceComponent implements OnInit {
     }
 
     private closeModal() {
+        const alreadyShowing = this.keepInQueue;
         if (this.action === 'closeAll') {
             this.modalQueue.forEach((m) => this.notifyClosed(m));
             this.modalQueue = [];
@@ -97,6 +99,10 @@ export class NgBsModalServiceComponent implements OnInit {
         if (this.modalQueue.length > 0) {
             const lastModal = this.modalQueue[this.modalQueue.length - 1];
             this.setModalData(lastModal);
+            // keepInQueue: o modal novo já está abrindo; recriar agora derrubaria a instância no meio da animação.
+            if (!alreadyShowing) {
+                this.recreateModal();
+            }
             this.modal?.show();
         }
     }
@@ -130,7 +136,22 @@ export class NgBsModalServiceComponent implements OnInit {
     private showModal(modal: NgBsModalServiceData) {
         this.modalQueue.push(modal);
         this.setModalData(modal);
+        this.recreateModal();
         this.modal?.show();
+    }
+
+    // O Bootstrap lê data-bs-backdrop e data-bs-keyboard só ao criar a instância: sem recriar, staticBackdrop do primeiro modal vale para todos.
+    private recreateModal() {
+        const element = document.getElementById(this.modalId);
+        if (!element) {
+            return;
+        }
+        if (this.pristine) {
+            this.pristine = false;
+            return;
+        }
+        this.modal?.dispose();
+        this.modal = Modal.getOrCreateInstance(element);
     }
 
     private setModalData(modal: NgBsModalServiceData) {

@@ -4,7 +4,8 @@
             [attr.data-bs-backdrop]="data.options.staticBackdrop ? 'static' : null"
             [attr.data-bs-keyboard]="data.options.staticBackdrop ? 'false' : 'true'"
             [class]="data.options.customClass?.modal ?? ''">
-            <div class="modal-dialog modal-dialog-centered modal-{{ data.options.size }}" [id]="modalId + '-dialog'"
+            <div class="modal-dialog modal-dialog-centered"
+                [class]="data.options.size ? 'modal-' + data.options.size : ''" [id]="modalId + '-dialog'"
                 [class.modal-dialog-scrollable]="!data.options.disabledBodyScroll">
                 <div class="modal-content" [id]="modalId + '-content'">
                     <!-- chave = o objeto de cada open(): recria o conteúdo mesmo com o mesmo TemplateRef (o ngTemplateOutlet reaproveitaria a view). Via método, porque `track current` dispara o aviso NG0956 a cada recriação. -->
