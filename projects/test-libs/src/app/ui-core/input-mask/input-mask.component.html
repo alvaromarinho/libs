@@ -1,105 +1,180 @@
-<page-header [(toggleCode)]="toggleCode">Máscara de campo</page-header>
-<ui-page-intro entry="@alvaromarinho/ui-core/input-mask" names="createMask, createNumberInput" />
+<page-header [showCode]="false">Máscara de campo</page-header>
+<ui-page-intro entry="@alvaromarinho/ui-core/input-mask" names="createMask, createNumberInput, formatMask, formatNumber" />
 
 <p class="text-body-secondary">
     Padrão com <code>0</code> (dígito), <code>9</code> (dígito opcional) e <code>A</code> (letra ou dígito); <code>||</code>
     separa alternativas. O cursor fica junto do mesmo caractere ao editar no meio ou colar. O valor sai sem a máscara e com
     <code>complete</code>, para o formulário validar. O campo de valor digita da direita, como numa maquininha.
+    Esta página mostra cada variação e cada estado; o índice leva direto à seção.
 </p>
 
-<ng-collapse [toggle]="toggleCode()">
-    <div class="card mb-4">
-        <div class="card-header"><i class="bi bi-code-slash me-1" aria-hidden="true"></i> Código</div>
-        <div class="card-body style-code">
-<pre><code class="language-typescript">import &#123; createMask, createNumberInput &#125; from '&#64;alvaromarinho/ui-core/input-mask';
+<ui-page-index [sections]="sections" />
 
-const phone = createMask(input, &#123;
-    pattern: '(00) 0000-0000||(00) 00000-0000',
-    onChange: (value, &#123; complete &#125;) =&gt; save(value, complete),   // '11987654321', true
-&#125;);
-const price = createNumberInput(priceInput, &#123;
-    currency: 'BRL', locale: 'pt-BR',
-    onChange: value =&gt; save(value),                            // 1234.56 ou null
-&#125;);
-phone.update(&#123; value: '6133334444' &#125;);</code></pre>
-        </div>
-    </div>
-</ng-collapse>
-
-<section class="card mb-4" aria-labelledby="demo-masks">
-    <h2 class="card-header fs-6 fw-normal" id="demo-masks">Padrões comuns</h2>
-    <div class="card-body">
-        <div class="row g-3">
-            @for (field of fields; track field.id) {
-                <div class="col-12 col-md-6">
-                    <label class="form-label" [for]="'mask-' + field.id">{{ field.label }}</label>
-                    <input class="form-control" [id]="'mask-' + field.id" [attr.autocomplete]="field.autocomplete" [attr.aria-describedby]="'mask-' + field.id + '-value'">
-                    <div class="form-text" [id]="'mask-' + field.id + '-value'">
-                        @if (values()[field.id]; as state) {
-                            Valor <code>{{ state.value || '—' }}</code> · {{ state.complete ? 'completo' : 'incompleto' }}
-                        } @else {
-                            Padrão <code>{{ field.options.pattern }}</code>
-                        }
-                    </div>
-                </div>
-            }
-        </div>
-    </div>
-</section>
-
-<section class="card mb-4" aria-labelledby="demo-numbers">
-    <h2 class="card-header fs-6 fw-normal" id="demo-numbers">Valor e unidade</h2>
-    <div class="card-body">
-        <div class="row g-3">
+<!-- Padrões -->
+<demo-card cardId="mk-padroes" heading="Padrões comuns" [code]="snippets['mk-padroes']">
+    <p class="small text-body-secondary">Digite, apague no meio e cole texto com pontuação: o cursor acompanha o caractere. A placa aceita letras e vira maiúscula; a série mantém os literais no valor.</p>
+    <div class="row g-3">
+        @for (field of fields; track field.id) {
             <div class="col-12 col-md-6">
-                <label class="form-label" for="mask-price">Preço</label>
-                <input #priceInput id="mask-price" class="form-control" autocomplete="off" aria-describedby="mask-price-value">
-                <div class="form-text" id="mask-price-value">Valor <code>{{ price() ?? 'null' }}</code></div>
-            </div>
-            <div class="col-12 col-md-6">
-                <label class="form-label" for="mask-area">Área do imóvel</label>
-                <input #areaInput id="mask-area" class="form-control" autocomplete="off" aria-describedby="mask-area-value">
-                <div class="form-text" id="mask-area-value">Valor <code>{{ area() ?? 'null' }}</code></div>
-            </div>
-        </div>
-    </div>
-</section>
-
-<section class="card mb-4" aria-labelledby="demo-errors">
-    <h2 class="card-header fs-6 fw-normal" id="demo-errors">Erro de campo</h2>
-    <div class="card-body">
-        <p class="small text-body-secondary">
-            O erro aparece ao sair do campo ou no envio e some assim que o valor fica completo. O campo ganha <code>aria-invalid</code> e
-            <code>aria-describedby</code> só enquanto está inválido; a mensagem fica logo abaixo (<code>.am-error</code>). O envio inválido foca o primeiro campo com erro.
-        </p>
-        <form class="row g-3" novalidate (submit)="submitErrors($event)">
-            @for (field of errorFields; track field.id) {
-                <div class="col-12 col-md-6">
-                    <label class="form-label" [for]="'err-' + field.id">{{ field.label }}</label>
-                    <input class="form-control" [class.is-invalid]="errors()[field.id]" [id]="'err-' + field.id" inputmode="numeric" autocomplete="off" required
-                        [attr.aria-invalid]="errors()[field.id] ? 'true' : null" [attr.aria-describedby]="errors()[field.id] ? 'err-' + field.id + '-error' : null" (blur)="validate(field)">
-                    @if (errors()[field.id]; as message) {
-                        <p class="am-error invalid-feedback d-block" [id]="'err-' + field.id + '-error'">{{ message }}</p>
+                <label class="form-label" [for]="'mask-' + field.id">{{ field.label }}</label>
+                <input class="form-control" [id]="'mask-' + field.id" [attr.autocomplete]="field.autocomplete" [attr.aria-describedby]="'mask-' + field.id + '-value'">
+                <div class="form-text" [id]="'mask-' + field.id + '-value'">
+                    @if (values()[field.id]; as state) {
+                        Valor <code>{{ state.value || '—' }}</code> · {{ state.complete ? 'completo' : 'incompleto' }}
+                    } @else {
+                        Padrão <code>{{ field.options.pattern }}</code>
                     }
                 </div>
-            }
-            <div class="col-12 d-flex align-items-center gap-3">
-                <button type="submit" class="btn btn-primary">Enviar</button>
-                <output class="small" aria-live="polite">{{ sent() }}</output>
             </div>
-        </form>
+        }
     </div>
-</section>
+</demo-card>
 
-<section class="card" aria-labelledby="demo-format">
-    <h2 class="card-header fs-6 fw-normal" id="demo-format">Formatar texto fora do campo</h2>
-    <div class="card-body">
-        <p class="small text-body-secondary">Para célula de tabela ou texto corrido.</p>
-        <dl class="value-list mb-0">
-            @for (sample of samples; track sample.code) {
-                <dt><code>{{ sample.code }}</code></dt>
-                <dd>{{ sample.result }}</dd>
-            }
-        </dl>
+<!-- Valor e unidade -->
+<demo-card cardId="mk-valor" heading="Valor e unidade" [code]="snippets['mk-valor']">
+    <p class="small text-body-secondary">Digite <kbd>1</kbd>, <kbd>2</kbd>, <kbd>3</kbd>: o campo mostra 0,01, 0,12 e 1,23. <kbd>Backspace</kbd> tira o último dígito. O valor sai como número, ou <code>null</code> com o campo vazio.</p>
+    <div class="row g-3">
+        @for (field of numbers; track field.id) {
+            <div class="col-12 col-md-6">
+                <label class="form-label" [for]="'mask-' + field.id">{{ field.label }}</label>
+                <input class="form-control" [id]="'mask-' + field.id" autocomplete="off" [attr.aria-describedby]="'mask-' + field.id + '-value'">
+                <div class="form-text" [id]="'mask-' + field.id + '-value'">Valor <code>{{ numberValues()[field.id] ?? 'null' }}</code></div>
+            </div>
+        }
     </div>
-</section>
+</demo-card>
+
+<!-- Erro de campo -->
+<demo-card cardId="mk-erro" heading="Erro de campo" [code]="snippets['mk-erro']">
+    <p class="small text-body-secondary">
+        O erro aparece ao sair do campo ou no envio e some assim que o valor fica completo. O campo ganha <code>aria-invalid</code> e
+        <code>aria-describedby</code> só enquanto está inválido; a mensagem fica logo abaixo (<code>.am-error</code>). O envio inválido foca o primeiro campo com erro.
+    </p>
+    <form class="row g-3" novalidate (submit)="submitErrors($event)">
+        @for (field of errorFields; track field.id) {
+            <div class="col-12 col-md-6">
+                <label class="form-label" [for]="'err-' + field.id">{{ field.label }}</label>
+                <input class="form-control" [class.is-invalid]="errors()[field.id]" [id]="'err-' + field.id" autocomplete="off" required
+                    [attr.aria-invalid]="errors()[field.id] ? 'true' : null" [attr.aria-describedby]="errors()[field.id] ? 'err-' + field.id + '-error' : null" (blur)="validate(field)">
+                @if (errors()[field.id]; as message) {
+                    <p class="am-error invalid-feedback d-block" [id]="'err-' + field.id + '-error'">{{ message }}</p>
+                }
+            </div>
+        }
+        <div class="col-12 d-flex align-items-center gap-3">
+            <button type="submit" class="btn btn-primary">Enviar</button>
+            <output class="small" aria-live="polite">{{ sent() }}</output>
+        </div>
+    </form>
+</demo-card>
+
+<!-- Controle por código -->
+<demo-card cardId="mk-codigo" heading="Controle por código" [code]="snippets['mk-codigo']">
+    <p class="small text-body-secondary">
+        <code>update</code> troca valor ou padrão e formata na hora; <code>value()</code> e <code>complete()</code> leem o estado.
+        O <code>onChange</code> só dispara quando valor ou <code>complete</code> mudam: repetir o mesmo valor não gera linha no registro.
+    </p>
+    <div class="d-flex flex-wrap gap-2 mb-3">
+        <button type="button" class="btn btn-outline-secondary" (click)="control('fill')">Preencher</button>
+        <button type="button" class="btn btn-outline-secondary" (click)="control('partial')">Preencher pela metade</button>
+        <button type="button" class="btn btn-outline-secondary" (click)="control('clear')">Limpar</button>
+        <button type="button" class="btn btn-outline-secondary" (click)="control('pattern')">Trocar CPF por CNPJ</button>
+        <button type="button" class="btn btn-outline-secondary" (click)="control('read')">Ler</button>
+    </div>
+    <label class="form-label" for="ctl-field">Documento ({{ ctlPattern() === '000.000.000-00' ? 'CPF' : 'CNPJ' }})</label>
+    <input id="ctl-field" class="form-control demo-w-field" autocomplete="off">
+    <ol class="small mt-3 mb-0 ps-3" aria-live="polite">
+        @for (line of ctlLog(); track $index) {
+            <li><code>{{ line }}</code></li>
+        } @empty {
+            <li class="list-unstyled ms-n3 text-body-secondary">Nenhuma chamada ainda.</li>
+        }
+    </ol>
+</demo-card>
+
+<!-- Fora do campo -->
+<demo-card cardId="mk-fora" heading="Formatar texto fora do campo" [code]="snippets['mk-fora']">
+    <p class="small text-body-secondary">Para célula de tabela ou texto corrido. As funções puras não tocam no DOM.</p>
+    <dl class="value-list mb-0">
+        @for (sample of samples; track sample.code) {
+            <dt><code>{{ sample.code }}</code></dt>
+            <dd>{{ sample.result }}</dd>
+        }
+    </dl>
+</demo-card>
+
+<!-- Pior caso -->
+<demo-card cardId="mk-pior" heading="Pior caso" [code]="snippets['mk-pior']">
+    <p class="small text-body-secondary">
+        Texto sujo, mais dígitos que o padrão, letras num padrão numérico, número além de 15 dígitos (perde precisão como número do JavaScript),
+        negativo sem <code>allowNegative</code> e valor menor que uma casa decimal.
+    </p>
+    <div class="d-flex flex-wrap gap-2 mb-3">
+        <button type="button" class="btn btn-outline-secondary" (click)="worst('junk')">CPF com lixo</button>
+        <button type="button" class="btn btn-outline-secondary" (click)="worst('long')">18 dígitos no CPF</button>
+        <button type="button" class="btn btn-outline-secondary" (click)="worst('letters')">Letras no CPF</button>
+        <button type="button" class="btn btn-outline-secondary" (click)="worst('empty')">CPF vazio</button>
+        <button type="button" class="btn btn-outline-secondary" (click)="worst('big')">17 dígitos no valor</button>
+        <button type="button" class="btn btn-outline-secondary" (click)="worst('negative')">Valor negativo</button>
+        <button type="button" class="btn btn-outline-secondary" (click)="worst('tiny')">Valor 0,004</button>
+        <button type="button" class="btn btn-outline-secondary" (click)="worst('reset')">Voltar ao normal</button>
+    </div>
+    <div class="row g-3">
+        <div class="col-12 col-md-6">
+            <label class="form-label" for="worst-mask">CPF</label>
+            <input id="worst-mask" class="form-control" autocomplete="off" aria-describedby="worst-mask-value">
+            <div class="form-text" id="worst-mask-value" aria-live="polite">Valor <code>{{ worstMask().value || '—' }}</code> · {{ worstMask().complete ? 'completo' : 'incompleto' }}</div>
+        </div>
+        <div class="col-12 col-md-6">
+            <label class="form-label" for="worst-number">Valor</label>
+            <input id="worst-number" class="form-control" autocomplete="off" aria-describedby="worst-number-value">
+            <div class="form-text" id="worst-number-value" aria-live="polite">Valor <code>{{ worstNumber() ?? 'null' }}</code></div>
+        </div>
+    </div>
+</demo-card>
+
+<!-- Teclado -->
+<demo-card cardId="mk-teclado" heading="Teclado, toque e colagem">
+    <div class="table-responsive overflow-y-hidden">
+        <table class="table table-sm mb-0">
+            <caption class="visually-hidden">Teclas e gestos dos campos com máscara</caption>
+            <thead><tr><th scope="col">Onde</th><th scope="col">Ação</th><th scope="col">Efeito</th></tr></thead>
+            <tbody>
+                <tr><td>Máscara</td><td>Digitar</td><td>Só passa o que o padrão aceita; o literal seguinte entra sozinho.</td></tr>
+                <tr><td>Máscara</td><td><kbd>Backspace</kbd> ou <kbd>Delete</kbd> junto de um literal</td><td>Remove o caractere significativo mais próximo, não só o literal.</td></tr>
+                <tr><td>Máscara</td><td>Colar</td><td>Tira a pontuação, aplica o padrão e deixa o cursor depois do que foi colado.</td></tr>
+                <tr><td>Máscara</td><td>Editar no meio</td><td>O cursor fica junto do mesmo caractere.</td></tr>
+                <tr><td>Valor</td><td>Dígitos</td><td>Entram pela direita, como numa maquininha.</td></tr>
+                <tr><td>Valor</td><td><kbd>-</kbd></td><td>Troca o sinal, só com <code>allowNegative</code>.</td></tr>
+                <tr><td>Celular</td><td><code>inputmode</code></td><td><code>numeric</code> sem <code>A</code> no padrão e nos valores; <code>text</code> com <code>A</code>. Um <code>inputmode</code> próprio no campo é mantido.</td></tr>
+                <tr><td>Formulário</td><td><code>reset</code></td><td>O campo volta ao valor inicial e o <code>onChange</code> avisa.</td></tr>
+                <tr><td>Teclado IME</td><td>Composição</td><td>Não formata durante a composição.</td></tr>
+            </tbody>
+        </table>
+    </div>
+</demo-card>
+
+<!-- Opções -->
+<demo-card cardId="mk-opcoes" heading="Opções e funções">
+    <div class="table-responsive overflow-y-hidden">
+        <table class="table table-sm mb-0">
+            <caption class="visually-hidden">Opções e funções da máscara de campo</caption>
+            <thead><tr><th scope="col">Nome</th><th scope="col">Padrão</th><th scope="col">Efeito</th></tr></thead>
+            <tbody>
+                <tr><td><code>createMask(input, options)</code></td><td>—</td><td>Devolve <code>update</code>, <code>value</code>, <code>complete</code> e <code>destroy</code>.</td></tr>
+                <tr><td><code>pattern</code></td><td>—</td><td><code>0</code> dígito, <code>9</code> dígito opcional, <code>A</code> letra ou dígito; o resto é literal; <code>||</code> separa alternativas.</td></tr>
+                <tr><td><code>value</code></td><td>texto do campo</td><td>Valor inicial, com ou sem máscara.</td></tr>
+                <tr><td><code>keepMask</code></td><td><code>false</code></td><td>O valor mantém os literais.</td></tr>
+                <tr><td><code>uppercase</code></td><td><code>false</code></td><td>Converte as letras em maiúsculas.</td></tr>
+                <tr><td><code>onChange(value, {{ '{' }} complete {{ '}' }})</code></td><td>—</td><td>Quando o valor ou <code>complete</code> mudam.</td></tr>
+                <tr><td><code>createNumberInput(input, options)</code></td><td>—</td><td>Devolve <code>update</code>, <code>value</code> e <code>destroy</code>; o valor é número ou <code>null</code>.</td></tr>
+                <tr><td><code>currency</code>, <code>locale</code></td><td>—</td><td>Código ISO 4217 (<code>BRL</code>) e idioma do <code>Intl</code>.</td></tr>
+                <tr><td><code>decimals</code></td><td>da moeda, ou 2</td><td>Casas decimais.</td></tr>
+                <tr><td><code>prefix</code>, <code>suffix</code></td><td>—</td><td>Texto antes e depois, para unidades (<code>kg</code>).</td></tr>
+                <tr><td><code>allowNegative</code></td><td><code>false</code></td><td><kbd>-</kbd> troca o sinal.</td></tr>
+                <tr><td><code>formatMask</code>, <code>isMaskComplete</code>, <code>unmask</code></td><td>—</td><td>Aplicam o padrão, conferem se está completo e tiram os literais, sem campo.</td></tr>
+                <tr><td><code>formatNumber(value, options)</code></td><td>—</td><td>Texto do número; <code>''</code> para <code>null</code>.</td></tr>
+            </tbody>
+        </table>
+    </div>
+</demo-card>
