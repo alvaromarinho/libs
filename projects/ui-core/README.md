@@ -31,7 +31,8 @@ await closed; // resolves when the toast closes
 ```
 
 - `send(title, message = null, style = 'primary', duration?)`. Styles: `primary`, `secondary`, `success`, `danger`, `warning`, `info`, `light`, `dark`.
-- Duration by style: `warning` 7 s, the rest 4 s; `danger` stays until closed. `Infinity` keeps it open.
+- Duration by style: `warning` 7 s, `danger` 10 s, the rest 4 s. `Infinity` keeps it open (no progress bar).
+- A progress bar at the bottom counts the time down and pauses with the timer (`.am-toast-progress`; color: `--am-toast-progress`, default the text color).
 - Title and message are text (`textContent`), never markup.
 - `danger` is `role="alert"`; the rest `role="status"`.
 - Pauses while the pointer is over it, the focus is inside it or the tab is hidden.
@@ -292,7 +293,7 @@ const users = createCombobox(document.querySelector('#users'), {
 
 Drawer next to a fixed column on wider screens: render the content twice (a `<nav>` column shown from the breakpoint and the `.am-drawer` for small screens; in Angular, one `ng-template` used in both). A closed `<dialog>` shown as a column keeps the `dialog` role in the accessibility tree, so the library does not offer that.
 
-Selectors weigh one class (the component's); states and children sit in `:where()`. They beat the element rules of a CSS reset (Bootstrap's reboot) and lose to any project rule with a class loaded later. Tokens (all optional): `--am-bg`, `--am-bg-raised` (dialog, menu, toast and list: a lighter surface in dark mode), `--am-fg`, `--am-border-color`, `--am-border-width`, `--am-radius`, `--am-radius-lg`, `--am-shadow`, `--am-shadow-lg`, `--am-space`, `--am-dialog-width`, `--am-drawer-width`, `--am-menu-gap`, `--am-toast-width`, `--am-toast-z`, `--am-toast-bg`, `--am-toast-fg`, `--am-toast-border`, `--am-toast-icon-color`, `--am-primary`, `--am-success`, `--am-danger`, `--am-warning`, `--am-info`, `--am-primary-fg`, `--am-muted`, `--am-hover`, `--am-active` (pressed, on touch), `--am-focus`, `--am-field-padding`, `--am-field-border-color`, `--am-disabled-bg`.
+Selectors weigh one class (the component's); states and children sit in `:where()`. They beat the element rules of a CSS reset (Bootstrap's reboot) and lose to any project rule with a class loaded later. Tokens (all optional): `--am-bg`, `--am-bg-raised` (dialog, menu, toast and list: a lighter surface in dark mode), `--am-fg`, `--am-border-color`, `--am-border-width`, `--am-radius`, `--am-radius-lg`, `--am-shadow`, `--am-shadow-lg`, `--am-space`, `--am-dialog-width`, `--am-drawer-width`, `--am-menu-gap`, `--am-toast-width`, `--am-toast-z`, `--am-toast-progress`, `--am-toast-bg`, `--am-toast-fg`, `--am-toast-border`, `--am-toast-icon-color`, `--am-primary`, `--am-success`, `--am-danger`, `--am-warning`, `--am-info`, `--am-primary-fg`, `--am-muted`, `--am-hover`, `--am-active` (pressed, on touch), `--am-focus`, `--am-field-padding`, `--am-field-border-color`, `--am-disabled-bg`.
 
 ## Credits
 

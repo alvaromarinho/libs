@@ -20,6 +20,7 @@ interface Entry {
     focused: boolean;
     closing: boolean;
     element?: HTMLElement;
+    bar?: HTMLElement;
     resolve: () => void;
 }
 
@@ -45,8 +46,8 @@ const CLOSE_ICON = ['M2.146 2.854a.5.5 0 1 1 .708-.708L8 7.293l5.146-5.147a.5.5 
 
 // ---------- state ----------
 
-// Error stays until closed: it may need reading twice or acting on.
-const DURATIONS: Partial<Record<ToastStyle, number>> = { warning: 7000, danger: Infinity };
+// Error stays longer: it may need reading twice or acting on.
+const DURATIONS: Partial<Record<ToastStyle, number>> = { warning: 7000, danger: 10000 };
 const DEFAULT_DURATION = 4000;
 
 const config: ToastConfig = { max: 5, regionLabel: 'Notifications', closeLabel: 'Close' };
@@ -66,7 +67,7 @@ if (observer && typeof document !== 'undefined') {
 
 // ---------- API ----------
 
-/** Auto-close time for a style: warning 7 s, danger until closed, the rest 4 s. */
+/** Auto-close time for a style: warning 7 s, danger 10 s, the rest 4 s. */
 export function toastDuration(style: ToastStyle): number {
     return DURATIONS[style] ?? DEFAULT_DURATION;
 }
@@ -150,10 +151,12 @@ function build(entry: Entry): HTMLElement {
 
     const text = document.createElement('div');
     text.className = 'am-toast-text';
-    const title = document.createElement('strong');
-    title.className = 'am-toast-title';
-    title.textContent = entry.title;
-    text.append(title);
+    if (entry.title !== '') {
+        const title = document.createElement('strong');
+        title.className = 'am-toast-title';
+        title.textContent = entry.title;
+        text.append(title);
+    }
     if (entry.message) {
         const message = document.createElement('p');
         message.className = 'am-toast-message';
@@ -171,6 +174,18 @@ function build(entry: Entry): HTMLElement {
     });
 
     element.append(icon(ICONS[entry.style], 'am-toast-icon'), text, button);
+    if (Number.isFinite(entry.remaining)) {
+        const track = document.createElement('div');
+        track.className = 'am-toast-progress';
+        track.setAttribute('aria-hidden', 'true');
+        const bar = document.createElement('div');
+        bar.className = 'am-toast-progress-bar';
+        bar.style.animationDuration = `${entry.remaining}ms`;
+        bar.style.animationPlayState = 'paused';
+        track.append(bar);
+        element.append(track);
+        entry.bar = bar;
+    }
     element.addEventListener('pointerenter', () => {
         setPause(entry, 'hovered', true);
     });
@@ -210,6 +225,9 @@ function start(entry: Entry): void {
         return;
     }
     entry.startedAt = Date.now();
+    if (entry.bar) {
+        entry.bar.style.animationPlayState = 'running';
+    }
     entry.timer = setTimeout(() => {
         close(entry);
     }, entry.remaining);
@@ -221,6 +239,9 @@ function stop(entry: Entry): void {
     }
     clearTimeout(entry.timer);
     entry.timer = undefined;
+    if (entry.bar) {
+        entry.bar.style.animationPlayState = 'paused';
+    }
     entry.remaining = Math.max(entry.remaining - (Date.now() - entry.startedAt), 0);
 }
 

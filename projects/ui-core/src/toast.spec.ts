@@ -22,9 +22,9 @@ describe('toast', () => {
         vi.useRealTimers();
     });
 
-    it('duração por estilo: aviso 7 s, erro até fechar, o resto 4 s', () => {
+    it('duração por estilo: aviso 7 s, erro 10 s, o resto 4 s', () => {
         expect(toastDuration('warning')).toBe(7000);
-        expect(toastDuration('danger')).toBe(Infinity);
+        expect(toastDuration('danger')).toBe(10000);
         expect(toastDuration('success')).toBe(4000);
         expect(toastDuration('primary')).toBe(4000);
     });
@@ -40,15 +40,31 @@ describe('toast', () => {
         expect(closed).toHaveBeenCalledOnce();
     });
 
-    it('erro fica até fechar e aviso 7 s', async () => {
+    it('erro dura 10 s e aviso 7 s', async () => {
         void send('Falhou', null, 'danger');
         void send('Atenção', null, 'warning');
         await settle(6999);
         expect(toasts()).toHaveLength(2);
         await settle(1);
         expect(toasts().map(t => t.dataset['amStyle'])).toEqual(['danger']);
-        await settle(60000);
-        expect(toasts().map(t => t.dataset['amStyle'])).toEqual(['danger']);
+        await settle(2999);
+        expect(toasts()).toHaveLength(1);
+        await settle(1);
+        expect(toasts()).toHaveLength(0);
+    });
+
+    it('barra de progresso: dura o prazo, pausa com o ponteiro e não existe sem prazo', () => {
+        void send('Salvo', null, 'success');
+        void send('Fixo', null, 'success', Infinity);
+        const [timed, fixed] = toasts();
+        const bar = timed.querySelector<HTMLElement>('.am-toast-progress-bar')!;
+        expect(bar.style.animationDuration).toBe('4000ms');
+        expect(bar.style.animationPlayState).toBe('running');
+        timed.dispatchEvent(new Event('pointerenter'));
+        expect(bar.style.animationPlayState).toBe('paused');
+        timed.dispatchEvent(new Event('pointerleave'));
+        expect(bar.style.animationPlayState).toBe('running');
+        expect(fixed.querySelector('.am-toast-progress')).toBeNull();
     });
 
     it('pausa com a aba oculta e retoma com o tempo que faltava', async () => {
@@ -171,6 +187,12 @@ describe('toast', () => {
     it('sem mensagem, não cria o parágrafo', () => {
         void send('Só título');
         expect(toasts()[0].querySelector('.am-toast-message')).toBeNull();
+    });
+
+    it('sem título, não cria o título; a mensagem fica sozinha', () => {
+        void send('', 'Só mensagem');
+        expect(toasts()[0].querySelector('.am-toast-title')).toBeNull();
+        expect(toasts()[0].querySelector('.am-toast-message')?.textContent).toBe('Só mensagem');
     });
 
     it('erro é alert; o resto é status', () => {

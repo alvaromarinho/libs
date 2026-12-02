@@ -331,6 +331,8 @@
     color: var(--am-toast-fg, CanvasText);
     box-shadow: var(--am-shadow, 0 0.5rem 1rem rgb(0 0 0 / 0.15));
     transition: opacity 0.2s ease-out, translate 0.2s ease-out;
+    position: relative;
+    overflow: hidden;
 }
 
 @starting-style {
@@ -375,6 +377,10 @@
     margin: 0.25rem 0 0;
 }
 
+.am-toast-message:where(:first-child) {
+    margin-block-start: 0;
+}
+
 .am-toast-close {
     flex: none;
     display: grid;
@@ -405,6 +411,26 @@
 .am-toast-close-icon {
     inline-size: 1rem;
     block-size: 1rem;
+}
+
+/* Countdown: shrinks over the toast's duration; the script pauses it with the timer. */
+.am-toast-progress {
+    position: absolute;
+    inset: auto 0 0;
+    block-size: 0.25rem;
+    background: color-mix(in srgb, currentColor 15%, transparent);
+}
+
+.am-toast-progress-bar {
+    block-size: 100%;
+    background: var(--am-toast-progress, currentColor);
+    opacity: 0.6;
+    animation: am-toast-countdown linear forwards;
+}
+
+@keyframes am-toast-countdown {
+    from { inline-size: 100%; }
+    to { inline-size: 0; }
 }
 
 @media (pointer: coarse) {
