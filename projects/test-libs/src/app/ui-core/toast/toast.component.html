@@ -1,52 +1,164 @@
-<page-header [(toggleCode)]="toggleCode">Toast</page-header>
-<ui-page-intro entry="@alvaromarinho/ui-core/toast" names="toast, configureToast" />
+<page-header [showCode]="false">Toast</page-header>
+<ui-page-intro entry="@alvaromarinho/ui-core/toast" names="toast, dismiss, dismissAll, configureToast, toastDuration" />
 
 <p class="text-body-secondary">
     Aviso de resultado de ação numa região <code>popover="manual"</code>, criada no primeiro envio. Título e mensagem
     são texto, nunca markup. Pausa com o ponteiro em cima ou o foco dentro; erro (<code>danger</code>) é
     <code>role="alert"</code>, o resto <code>role="status"</code>. Com um modal aberto, a região entra nele e o toast continua clicável.
+    O toast não tem botão de ação próprio: o único controle é o X. Esta página mostra cada opção e cada estado.
 </p>
 
-<ng-collapse [toggle]="toggleCode()">
-    <div class="card mb-4">
-        <div class="card-header"><i class="bi bi-code-slash me-1" aria-hidden="true"></i> Código</div>
-        <div class="card-body style-code">
-<pre><code class="language-typescript">import &#123; configureToast, toast &#125; from '&#64;alvaromarinho/ui-core/toast';
-
-configureToast(&#123; regionLabel: 'Notificações', closeLabel: 'Fechar' &#125;);   // uma vez, no início
-
-toast.send('Registro salvo', 'As alterações foram gravadas.', 'success');
-const closed = toast.send('Sem prazo', 'Este só fecha pelo X.', 'info', Infinity);
-await closed;   // resolve quando o toast fecha
-toast.dismissAll();</code></pre>
-        </div>
-    </div>
-</ng-collapse>
+<ui-page-index [sections]="sections" />
 
 <!-- Estilos -->
-<section class="card mb-4" aria-labelledby="demo-styles">
-    <h2 class="card-header fs-6 fw-normal" id="demo-styles">Estilos</h2>
-    <div class="card-body">
-        <p class="small text-body-secondary">Aviso fica 7 s, erro 10 s e o resto 4 s.</p>
-        <div class="d-flex flex-wrap gap-2">
-            @for (item of styles; track item.style) {
-                <button type="button" class="btn btn-{{ item.style === 'light' ? 'outline-secondary' : item.style }}" (click)="send(item.style, item.title, item.message)">
-                    {{ item.label }}
-                </button>
-            }
-        </div>
+<demo-card cardId="ts-styles" heading="Estilos" [code]="snippets['ts-styles']">
+    <p class="small text-body-secondary">Os oito estilos, com e sem mensagem. Estilo desconhecido cai em <code>primary</code>.</p>
+    <div class="d-flex flex-wrap gap-2">
+        @for (item of styles; track item.style) {
+            <button type="button" class="btn btn-{{ item.style === 'light' ? 'outline-secondary' : item.style }}" (click)="send(item.style, item.title, item.message)">
+                {{ item.label }}
+            </button>
+        }
+        <button type="button" class="btn btn-outline-secondary" (click)="sendUnknown()">Estilo desconhecido</button>
     </div>
-</section>
+</demo-card>
 
-<!-- Fila e duração -->
-<section class="card" aria-labelledby="demo-queue">
-    <h2 class="card-header fs-6 fw-normal" id="demo-queue">Fila e duração</h2>
-    <div class="card-body">
-        <div class="d-flex flex-wrap gap-2 mb-2">
-            <button type="button" class="btn btn-outline-secondary" (click)="sendMany()">Mandar 8 de uma vez</button>
-            <button type="button" class="btn btn-outline-secondary" (click)="sendSticky()">Mandar sem prazo</button>
-            <button type="button" class="btn btn-outline-danger" (click)="dismissAll()">Fechar todos</button>
-        </div>
-        <p class="small mb-0">Toasts sem prazo fechados: <output aria-live="polite">{{ closed() }}</output></p>
+<!-- Duração -->
+<demo-card cardId="ts-duration" heading="Duração" [code]="snippets['ts-duration']">
+    <p class="small text-body-secondary">Padrões de <code>toastDuration</code>: <code>warning</code> 7 s, <code>danger</code> 10 s, o resto 4 s.</p>
+    <div class="d-flex flex-wrap gap-2 mb-2">
+        <button type="button" class="btn btn-outline-secondary" (click)="sendDuration(undefined, 'Padrão do estilo')">Padrão</button>
+        <button type="button" class="btn btn-outline-secondary" (click)="sendDuration(1500, 'Curto')">1,5 s</button>
+        <button type="button" class="btn btn-outline-secondary" (click)="sendDuration(0, 'Zero')"><code>0</code></button>
+        <button type="button" class="btn btn-outline-secondary" (click)="sendInfinite()">Sem prazo</button>
+        <button type="button" class="btn btn-outline-danger" (click)="sendDuration(undefined, 'Erro')">Erro (10 s)</button>
     </div>
-</section>
+    <p class="small text-body-secondary mb-1"><code>0</code> fecha assim que aparece. A barra no pé do toast conta o tempo e pausa junto com o prazo; sem prazo, não há barra.</p>
+    <ul class="small mb-0 ps-3">
+        @for (line of durationLog(); track $index) {
+            <li>{{ line }}</li>
+        } @empty {
+            <li>nenhum ainda</li>
+        }
+    </ul>
+</demo-card>
+
+<!-- Promessa -->
+<demo-card cardId="ts-promise" heading="Promessa e fechar por código" [code]="snippets['ts-promise']">
+    <div class="d-flex flex-wrap gap-2 mb-2">
+        <button type="button" class="btn btn-outline-secondary" (click)="sendInfinite()">Mandar sem prazo</button>
+        <button type="button" class="btn btn-outline-secondary" (click)="dismissLast()">Fechar o último (<code>dismiss</code>)</button>
+        <button type="button" class="btn btn-outline-danger" (click)="dismissAll()">Fechar todos</button>
+    </div>
+    <p class="small mb-1">Toasts fechados (a promessa resolveu): <output aria-live="polite">{{ closed() }}</output></p>
+    <ul class="small mb-0 ps-3">
+        @for (line of log(); track $index) {
+            <li>{{ line }}</li>
+        } @empty {
+            <li>nenhum ainda</li>
+        }
+    </ul>
+</demo-card>
+
+<!-- Fila -->
+<demo-card cardId="ts-queue" heading="Fila e limite" [code]="snippets['ts-queue']">
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+        <label class="small" for="ts-max">Limite na tela</label>
+        <input id="ts-max" type="number" class="form-control w-auto" min="1" [max]="maxLimit" [value]="max()" (change)="setMax(maxInput)" #maxInput>
+        <button type="button" class="btn btn-outline-secondary" (click)="sendMany()">Mandar 8 de uma vez</button>
+        <button type="button" class="btn btn-outline-danger" (click)="dismissAll()">Fechar todos</button>
+    </div>
+    <p class="small text-body-secondary mb-0">
+        Avisos mandados nesta página: <output aria-live="polite">{{ sent() }}</output>. Subir o limite com fila cheia mostra os que esperam na hora;
+        <code>dismissAll</code> também descarta a fila.
+    </p>
+</demo-card>
+
+<!-- Pausa -->
+<demo-card cardId="ts-pause" heading="Pausa no ponteiro, no foco e na aba oculta" [code]="snippets['ts-pause']">
+    <div class="d-flex flex-wrap gap-2 mb-2">
+        <button type="button" class="btn btn-outline-secondary" (click)="sendPause()">Mandar (6 s)</button>
+    </div>
+    <p class="small text-body-secondary mb-0">
+        Com o ponteiro em cima, ou com o foco no X (<kbd>Tab</kbd>), o prazo para e o toast ganha <code>data-am-paused</code>.
+        Ao sair, o tempo restante continua de onde parou. Trocar de aba também pausa.
+    </p>
+</demo-card>
+
+<!-- Texto extremo -->
+<demo-card cardId="ts-text" heading="Texto extremo" [code]="snippets['ts-text']">
+    <div class="d-flex flex-wrap gap-2">
+        <button type="button" class="btn btn-outline-secondary" (click)="sendMarkup()">Markup (vira texto)</button>
+        <button type="button" class="btn btn-outline-secondary" (click)="sendLong()">Texto longo</button>
+        <button type="button" class="btn btn-outline-secondary" (click)="sendUnbroken()">Sem espaço para quebrar</button>
+        <button type="button" class="btn btn-outline-secondary" (click)="sendTitleOnly()">Só título</button>
+        <button type="button" class="btn btn-outline-secondary" (click)="sendMessageOnly()">Só mensagem</button>
+        <button type="button" class="btn btn-outline-secondary" (click)="sendEmpty()">Título e mensagem vazios</button>
+    </div>
+</demo-card>
+
+<!-- Sobre modal -->
+<demo-card cardId="ts-modal" heading="Sobre um modal" [code]="snippets['ts-modal']">
+    <button type="button" class="btn btn-primary" (click)="openModal(modal)">Abrir o modal</button>
+</demo-card>
+
+<!-- Rótulos -->
+<demo-card cardId="ts-config" heading="Rótulos da região e do X" [code]="snippets['ts-config']">
+    <p class="small mb-0">
+        <code>configureToast({{ '{' }} regionLabel, closeLabel {{ '}' }})</code> troca os textos lidos pelo leitor de tela
+        (padrão <code>Notifications</code> e <code>Close</code>). Esta demo usa o padrão do pacote; o app do projeto troca no início.
+    </p>
+</demo-card>
+
+<!-- Teclado -->
+<demo-card cardId="ts-teclado" heading="Teclado, toque e movimento">
+    <div class="table-responsive overflow-y-hidden">
+        <table class="table table-sm mb-0">
+            <caption class="visually-hidden">Teclas, gestos e preferências que afetam o toast</caption>
+            <thead><tr><th scope="col">Onde</th><th scope="col">Ação</th><th scope="col">Efeito</th></tr></thead>
+            <tbody>
+                <tr><td>Toast</td><td>Ponteiro em cima</td><td>Pausa o prazo; ao sair, continua do restante.</td></tr>
+                <tr><td>Toast</td><td><kbd>Tab</kbd> até o X</td><td>Pausa enquanto o foco estiver dentro.</td></tr>
+                <tr><td>X</td><td><kbd>Enter</kbd>, <kbd>Espaço</kbd> ou toque</td><td>Fecha o toast e resolve a promessa.</td></tr>
+                <tr><td>Aba</td><td>Oculta</td><td>Pausa (a barra também); volta ao mostrar a aba.</td></tr>
+                <tr><td>Leitor de tela</td><td>—</td><td><code>danger</code> é anunciado na hora (<code>role="alert"</code>); o resto, com educação (<code>role="status"</code>).</td></tr>
+                <tr><td>Movimento</td><td><code>prefers-reduced-motion: reduce</code></td><td>Sem transição de entrada nem de saída; o toast aparece e some direto.</td></tr>
+            </tbody>
+        </table>
+    </div>
+</demo-card>
+
+<!-- Opções -->
+<demo-card cardId="ts-opcoes" heading="Opções e funções">
+    <div class="table-responsive overflow-y-hidden">
+        <table class="table table-sm mb-0">
+            <caption class="visually-hidden">Opções e funções do toast</caption>
+            <thead><tr><th scope="col">Nome</th><th scope="col">Padrão</th><th scope="col">Efeito</th></tr></thead>
+            <tbody>
+                <tr><td><code>send(title, message?, style?, duration?)</code></td><td><code>null</code>, <code>'primary'</code></td><td>Mostra o toast e devolve uma promessa que resolve ao fechar.</td></tr>
+                <tr><td><code>style</code></td><td><code>primary</code></td><td><code>primary</code>, <code>secondary</code>, <code>success</code>, <code>danger</code>, <code>warning</code>, <code>info</code>, <code>light</code>, <code>dark</code>; outro valor vira <code>primary</code>.</td></tr>
+                <tr><td><code>duration</code></td><td>pelo estilo</td><td>Milissegundos; <code>Infinity</code> mantém aberto.</td></tr>
+                <tr><td><code>dismiss(promessa)</code></td><td>—</td><td>Fecha o toast daquela chamada; na fila, descarta.</td></tr>
+                <tr><td><code>dismissAll()</code></td><td>—</td><td>Fecha os visíveis e descarta a fila.</td></tr>
+                <tr><td><code>configureToast({{ '{' }} max {{ '}' }})</code></td><td><code>5</code></td><td>Toasts visíveis ao mesmo tempo; o resto espera.</td></tr>
+                <tr><td><code>configureToast({{ '{' }} regionLabel, closeLabel {{ '}' }})</code></td><td><code>Notifications</code>, <code>Close</code></td><td>Rótulos acessíveis da região e do X.</td></tr>
+                <tr><td><code>toastDuration(style)</code></td><td>—</td><td>Prazo do estilo: <code>warning</code> 7000, <code>danger</code> 10000, o resto 4000.</td></tr>
+                <tr><td><code>.am-toast-region</code>, <code>.am-toast</code></td><td>—</td><td>Classes criadas pelo pacote; tokens <code>--am-toast-width</code>, <code>-z</code>, <code>-bg</code>, <code>-fg</code>, <code>-border</code>, <code>-icon-color</code>.</td></tr>
+            </tbody>
+        </table>
+    </div>
+</demo-card>
+
+<dialog #modal class="am-dialog" aria-labelledby="ts-modal-title">
+    <div class="am-dialog-header">
+        <h2 id="ts-modal-title" class="am-dialog-title">Toast sobre o modal</h2>
+        <button type="button" class="btn-close" aria-label="Fechar" (click)="modal.close()"></button>
+    </div>
+    <div class="am-dialog-body">
+        <p class="mb-2">A página atrás está inerte, mas o toast fica clicável.</p>
+        <button type="button" class="btn btn-outline-secondary" (click)="sendInModal()">Mandar toast</button>
+    </div>
+    <div class="am-dialog-footer">
+        <button type="button" class="btn btn-primary" (click)="modal.close()">Fechar</button>
+    </div>
+</dialog>
