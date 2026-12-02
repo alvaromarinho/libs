@@ -119,23 +119,3 @@ test.describe('paginação', () => {
         await toque.close();
     });
 });
-
-test('área rolável: a borda com mais conteúdo esmaece e a do fim some no fim', async ({ page }) => {
-    const suporte = await page.evaluate(() => CSS.supports('animation-timeline: scroll()'));
-    test.skip(!suporte, 'sem scroll timeline o esmaecer não existe (melhoria progressiva)');
-    await page.evaluate(() => {
-        const wrap = document.createElement('div');
-        wrap.className = 'am-table-wrap';
-        wrap.id = 'larga';
-        wrap.style.inlineSize = '400px';
-        wrap.innerHTML = '<table style="inline-size: 1200px"><tr><td>a</td></tr></table>';
-        document.body.append(wrap);
-    });
-    const larga = page.locator('#larga');
-    const fimDaBorda = () => larga.evaluate(wrap => parseFloat(getComputedStyle(wrap).getPropertyValue('--am-fade-end')));
-    await expect.poll(fimDaBorda).toBeGreaterThan(0);
-    await larga.evaluate(wrap => {
-        wrap.scrollLeft = wrap.scrollWidth;
-    });
-    await expect.poll(fimDaBorda).toBe(0);
-});

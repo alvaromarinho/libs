@@ -427,34 +427,6 @@
     overscroll-behavior-x: contain;
 }
 
-/* The scrolling edge fades where there is more to see; without a scroll timeline, no fade. */
-@property --am-fade-start {
-    syntax: "<length>";
-    inherits: false;
-    initial-value: 0px;
-}
-
-@property --am-fade-end {
-    syntax: "<length>";
-    inherits: false;
-    initial-value: 0px;
-}
-
-@keyframes am-fade-edges {
-    from { --am-fade-start: 0px; --am-fade-end: 1.5rem; }
-    10% { --am-fade-start: 1.5rem; }
-    90% { --am-fade-end: 1.5rem; }
-    to { --am-fade-start: 1.5rem; --am-fade-end: 0px; }
-}
-
-@supports (animation-timeline: scroll()) {
-    .am-table-wrap {
-        mask-image: linear-gradient(to right, transparent, #000 var(--am-fade-start), #000 calc(100% - var(--am-fade-end)), transparent);
-        animation: am-fade-edges linear both;
-        animation-timeline: scroll(x self);
-    }
-}
-
 .am-table :where([data-am-align="start"]) { text-align: start; }
 .am-table :where([data-am-align="center"]) { text-align: center; }
 .am-table :where([data-am-align="end"]) { text-align: end; font-variant-numeric: tabular-nums; }
@@ -1070,16 +1042,6 @@
     .am-combobox-popup:popover-open {
         opacity: 0;
         scale: 0.97;
-    }
-}
-
-/* The list's edges fade where there is more to scroll (same fade as the table; no-clip keeps the shadow). */
-@supports (animation-timeline: scroll()) {
-    .am-combobox-popup {
-        mask-image: linear-gradient(to bottom, transparent, #000 var(--am-fade-start), #000 calc(100% - var(--am-fade-end)), transparent);
-        mask-clip: no-clip;
-        animation: am-fade-edges linear both;
-        animation-timeline: scroll(y self);
     }
 }
 

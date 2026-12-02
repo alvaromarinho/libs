@@ -281,7 +281,7 @@ const users = createCombobox(document.querySelector('#users'), {
 | `.am-sheet` | Bottom sheet |
 | `.am-menu`, `.am-tip` | Popover menu and toggletip anchored to the invoker (`popovertarget`); centered without anchor positioning. Fade in from `scale(.97)` where `@starting-style` exists |
 | `details.am-details` | Rotating arrow on the `summary`; the height animates where `::details-content` and `interpolate-size` exist, elsewhere it opens at once |
-| `.am-table-wrap` (`.am-table-cards`) | Container for `createTable`, horizontal scroll, optional card mode. Where scroll-driven animations exist, the edge with more to scroll fades (`mask-image`) |
+| `.am-table-wrap` (`.am-table-cards`) | Container for `createTable`, horizontal scroll, optional card mode. |
 | `nav.am-pagination` | Targets and current page for pagination |
 | `.am-events` | Calendar with events of `createCalendar`: day cells with event marks (dots when narrow) and the day's list |
 | `.am-datepicker` | Popover of `createDatePicker`, anchored to the button with fallback |
