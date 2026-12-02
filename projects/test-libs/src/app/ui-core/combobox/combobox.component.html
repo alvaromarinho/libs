@@ -8,392 +8,278 @@
     Esta página mostra cada opção e cada estado; o índice leva direto à seção.
 </p>
 
-<nav class="d-flex flex-wrap gap-2 mb-4" aria-label="Seções desta página">
-    @for (section of sections; track section.id) {
-        <button type="button" class="btn btn-sm btn-outline-secondary" (click)="scrollTo(section.id)">{{ section.label }}</button>
-    }
-</nav>
+<ui-page-index [sections]="sections" />
 
 <!-- Escolha única -->
-<section class="card mb-4" aria-labelledby="cb-unica">
-    <div class="card-header d-flex align-items-center justify-content-between gap-2">
-        <h2 class="fs-6 fw-normal mb-0" id="cb-unica">Escolha única</h2>
-        <button type="button" class="btn btn-sm btn-outline-secondary" aria-label="Ver código de Escolha única" [attr.aria-expanded]="isCodeOpen('cb-unica')" aria-controls="cb-unica-code" (click)="toggleCode('cb-unica')">
-            <i class="bi bi-code-slash" aria-hidden="true"></i>
-        </button>
-    </div>
-    <div class="card-body">
-        <div class="row g-3">
-            <div class="col-12 col-md-6">
-                <label class="form-label" for="cb-city">Cidade</label>
-                <div class="am-combobox">
-                    <input id="cb-city" aria-describedby="cb-city-value">
-                </div>
-                <div class="form-text" id="cb-city-value">Agrupada por estado (<code>group</code>); busca também pela sigla (<code>search</code>). Valor <code>{{ city().join(', ') || '—' }}</code></div>
+<demo-card cardId="cb-unica" heading="Escolha única" [code]="snippets['cb-unica']">
+    <div class="row g-3">
+        <div class="col-12 col-md-6">
+            <label class="form-label" for="cb-city">Cidade</label>
+            <div class="am-combobox">
+                <input id="cb-city" aria-describedby="cb-city-value">
             </div>
-            <div class="col-12 col-md-6">
-                <label class="form-label" for="cb-no-clear">Sem botão de limpar</label>
-                <div class="am-combobox">
-                    <input id="cb-no-clear" aria-describedby="cb-no-clear-hint">
-                </div>
-                <div class="form-text" id="cb-no-clear-hint"><code>clearable: false</code>. Apagar o texto e sair volta para a escolha.</div>
+            <div class="form-text" id="cb-city-value">Agrupada por estado (<code>group</code>); busca também pela sigla (<code>search</code>). Valor <code>{{ city().join(', ') || '—' }}</code></div>
+        </div>
+        <div class="col-12 col-md-6">
+            <label class="form-label" for="cb-no-clear">Sem botão de limpar</label>
+            <div class="am-combobox">
+                <input id="cb-no-clear" aria-describedby="cb-no-clear-hint">
             </div>
-            <div class="col-12 col-md-6">
-                <label class="form-label" for="cb-no-arrow">Sem seta</label>
-                <div class="am-combobox">
-                    <input id="cb-no-arrow" aria-describedby="cb-no-arrow-hint">
-                </div>
-                <div class="form-text" id="cb-no-arrow-hint"><code>arrow: false</code>. Na busca remota a seta já vem desligada.</div>
+            <div class="form-text" id="cb-no-clear-hint"><code>clearable: false</code>. Apagar o texto e sair volta para a escolha.</div>
+        </div>
+        <div class="col-12 col-md-6">
+            <label class="form-label" for="cb-no-arrow">Sem seta</label>
+            <div class="am-combobox">
+                <input id="cb-no-arrow" aria-describedby="cb-no-arrow-hint">
             </div>
+            <div class="form-text" id="cb-no-arrow-hint"><code>arrow: false</code>. Na busca remota a seta já vem desligada.</div>
         </div>
     </div>
-    <ng-collapse [toggle]="isCodeOpen('cb-unica')">
-        <div class="card-body style-code border-top" id="cb-unica-code">
-<pre><code class="language-js">{{ snippets['cb-unica'] }}</code></pre>
-        </div>
-    </ng-collapse>
-</section>
+</demo-card>
 
 <!-- Escolha múltipla -->
-<section class="card mb-4" aria-labelledby="cb-multipla">
-    <div class="card-header d-flex align-items-center justify-content-between gap-2">
-        <h2 class="fs-6 fw-normal mb-0" id="cb-multipla">Escolha múltipla</h2>
-        <button type="button" class="btn btn-sm btn-outline-secondary" aria-label="Ver código de Escolha múltipla" [attr.aria-expanded]="isCodeOpen('cb-multipla')" aria-controls="cb-multipla-code" (click)="toggleCode('cb-multipla')">
-            <i class="bi bi-code-slash" aria-hidden="true"></i>
-        </button>
-    </div>
-    <div class="card-body">
-        <div class="row g-3">
-            <div class="col-12 col-md-6">
-                <label class="form-label" for="cb-clients">Clientes, lista aberta</label>
-                <div class="am-combobox">
-                    <input id="cb-clients" aria-describedby="cb-clients-value">
-                </div>
-                <div class="form-text" id="cb-clients-value"><code>closeOnSelect: false</code>, opção com descrição (<code>render</code>) e chip com o código (<code>chip</code>). Valor <code>{{ clients().join(', ') || '—' }}</code></div>
+<demo-card cardId="cb-multipla" heading="Escolha múltipla" [code]="snippets['cb-multipla']">
+    <div class="row g-3">
+        <div class="col-12 col-md-6">
+            <label class="form-label" for="cb-clients">Clientes, lista aberta</label>
+            <div class="am-combobox">
+                <input id="cb-clients" aria-describedby="cb-clients-value">
             </div>
-            <div class="col-12 col-md-6">
-                <label class="form-label" for="cb-clients-closing">Clientes, fecha ao escolher</label>
-                <div class="am-combobox">
-                    <input id="cb-clients-closing" aria-describedby="cb-clients-closing-value">
-                </div>
-                <div class="form-text" id="cb-clients-closing-value">Padrão. Backspace no campo vazio tira o último chip; escolher de novo uma opção marcada a remove. Valor <code>{{ clientsClosing().join(', ') || '—' }}</code></div>
+            <div class="form-text" id="cb-clients-value"><code>closeOnSelect: false</code>, opção com descrição (<code>render</code>) e chip com o código (<code>chip</code>). Valor <code>{{ clients().join(', ') || '—' }}</code></div>
+        </div>
+        <div class="col-12 col-md-6">
+            <label class="form-label" for="cb-clients-closing">Clientes, fecha ao escolher</label>
+            <div class="am-combobox">
+                <input id="cb-clients-closing" aria-describedby="cb-clients-closing-value">
             </div>
+            <div class="form-text" id="cb-clients-closing-value">Padrão. Backspace no campo vazio tira o último chip; escolher de novo uma opção marcada a remove. Valor <code>{{ clientsClosing().join(', ') || '—' }}</code></div>
         </div>
     </div>
-    <ng-collapse [toggle]="isCodeOpen('cb-multipla')">
-        <div class="card-body style-code border-top" id="cb-multipla-code">
-<pre><code class="language-js">{{ snippets['cb-multipla'] }}</code></pre>
-        </div>
-    </ng-collapse>
-</section>
+</demo-card>
 
 <!-- Busca remota -->
-<section class="card mb-4" aria-labelledby="cb-remota">
-    <div class="card-header d-flex align-items-center justify-content-between gap-2">
-        <h2 class="fs-6 fw-normal mb-0" id="cb-remota">Busca remota</h2>
-        <button type="button" class="btn btn-sm btn-outline-secondary" aria-label="Ver código de Busca remota" [attr.aria-expanded]="isCodeOpen('cb-remota')" aria-controls="cb-remota-code" (click)="toggleCode('cb-remota')">
-            <i class="bi bi-code-slash" aria-hidden="true"></i>
-        </button>
-    </div>
-    <div class="card-body">
-        <div class="d-flex flex-wrap gap-4 mb-3">
-            <div class="form-check form-switch">
-                <input class="form-check-input" type="checkbox" role="switch" id="cb-slow" [checked]="slow()" (change)="slow.set(!slow())">
-                <label class="form-check-label" for="cb-slow">Resposta lenta (1,5 s)</label>
-            </div>
-            <div class="form-check form-switch">
-                <input class="form-check-input" type="checkbox" role="switch" id="cb-failing" [checked]="failing()" (change)="failing.set(!failing())">
-                <label class="form-check-label" for="cb-failing">Falhar a busca</label>
-            </div>
-            <div class="small text-body-secondary align-self-center" aria-live="off">Chamadas <strong>{{ calls() }}</strong>, canceladas <strong>{{ cancelled() }}</strong></div>
+<demo-card cardId="cb-remota" heading="Busca remota" [code]="snippets['cb-remota']">
+    <div class="d-flex flex-wrap gap-4 mb-3">
+        <div class="form-check form-switch">
+            <input class="form-check-input" type="checkbox" role="switch" id="cb-slow" [checked]="slow()" (change)="slow.set(!slow())">
+            <label class="form-check-label" for="cb-slow">Resposta lenta (1,5 s)</label>
         </div>
-        <div class="row g-3">
-            <div class="col-12 col-md-6">
-                <label class="form-label" for="cb-user">Responsável</label>
-                <div class="am-combobox">
-                    <input id="cb-user" aria-describedby="cb-user-value">
-                </div>
-                <div class="form-text" id="cb-user-value"><code>load</code> a partir de 3 letras (<code>minLength</code>), 300 ms depois da última tecla (<code>delay</code>). Digitar de novo cancela a busca anterior. Valor <code>{{ user().join(', ') || '—' }}</code></div>
+        <div class="form-check form-switch">
+            <input class="form-check-input" type="checkbox" role="switch" id="cb-failing" [checked]="failing()" (change)="failing.set(!failing())">
+            <label class="form-check-label" for="cb-failing">Falhar a busca</label>
+        </div>
+        <div class="small text-body-secondary align-self-center" aria-live="off">Chamadas <strong>{{ calls() }}</strong>, canceladas <strong>{{ cancelled() }}</strong></div>
+    </div>
+    <div class="row g-3">
+        <div class="col-12 col-md-6">
+            <label class="form-label" for="cb-user">Responsável</label>
+            <div class="am-combobox">
+                <input id="cb-user" aria-describedby="cb-user-value">
             </div>
-            <div class="col-12 col-md-6">
-                <label class="form-label" for="cb-english">Textos em inglês</label>
-                <div class="am-combobox">
-                    <input id="cb-english" aria-describedby="cb-english-value">
-                </div>
-                <div class="form-text" id="cb-english-value"><code>labels</code> troca vazio, buscando, erro, mínimo, limpar e remover. Valor <code>{{ english().join(', ') || '—' }}</code></div>
+            <div class="form-text" id="cb-user-value"><code>load</code> a partir de 3 letras (<code>minLength</code>), 300 ms depois da última tecla (<code>delay</code>). Digitar de novo cancela a busca anterior. Valor <code>{{ user().join(', ') || '—' }}</code></div>
+        </div>
+        <div class="col-12 col-md-6">
+            <label class="form-label" for="cb-english">Textos em inglês</label>
+            <div class="am-combobox">
+                <input id="cb-english" aria-describedby="cb-english-value">
             </div>
+            <div class="form-text" id="cb-english-value"><code>labels</code> troca vazio, buscando, erro, mínimo, limpar e remover. Valor <code>{{ english().join(', ') || '—' }}</code></div>
         </div>
     </div>
-    <ng-collapse [toggle]="isCodeOpen('cb-remota')">
-        <div class="card-body style-code border-top" id="cb-remota-code">
-<pre><code class="language-js">{{ snippets['cb-remota'] }}</code></pre>
-        </div>
-    </ng-collapse>
-</section>
+</demo-card>
 
 <!-- Criar item -->
-<section class="card mb-4" aria-labelledby="cb-criar">
-    <div class="card-header d-flex align-items-center justify-content-between gap-2">
-        <h2 class="fs-6 fw-normal mb-0" id="cb-criar">Criar item</h2>
-        <button type="button" class="btn btn-sm btn-outline-secondary" aria-label="Ver código de Criar item" [attr.aria-expanded]="isCodeOpen('cb-criar')" aria-controls="cb-criar-code" (click)="toggleCode('cb-criar')">
-            <i class="bi bi-code-slash" aria-hidden="true"></i>
-        </button>
+<demo-card cardId="cb-criar" heading="Criar item" [code]="snippets['cb-criar']">
+    <div class="form-check form-switch mb-3">
+        <input class="form-check-input" type="checkbox" role="switch" id="cb-failing-create" [checked]="failingCreate()" (change)="failingCreate.set(!failingCreate())">
+        <label class="form-check-label" for="cb-failing-create">Falhar ao adicionar (campo da direita)</label>
     </div>
-    <div class="card-body">
-        <div class="form-check form-switch mb-3">
-            <input class="form-check-input" type="checkbox" role="switch" id="cb-failing-create" [checked]="failingCreate()" (change)="failingCreate.set(!failingCreate())">
-            <label class="form-check-label" for="cb-failing-create">Falhar ao adicionar (campo da direita)</label>
+    <div class="row g-3">
+        <div class="col-12 col-md-6">
+            <label class="form-label" for="cb-tags">Etiquetas</label>
+            <div class="am-combobox">
+                <input id="cb-tags" aria-describedby="cb-tags-value">
+            </div>
+            <div class="form-text" id="cb-tags-value"><code>create</code> oferece o termo digitado; Enter adiciona. Valor <code>{{ tags().join(', ') || '—' }}</code></div>
         </div>
-        <div class="row g-3">
-            <div class="col-12 col-md-6">
-                <label class="form-label" for="cb-tags">Etiquetas</label>
-                <div class="am-combobox">
-                    <input id="cb-tags" aria-describedby="cb-tags-value">
-                </div>
-                <div class="form-text" id="cb-tags-value"><code>create</code> oferece o termo digitado; Enter adiciona. Valor <code>{{ tags().join(', ') || '—' }}</code></div>
+        <div class="col-12 col-md-6">
+            <label class="form-label" for="cb-async-tags">Etiquetas salvas no servidor</label>
+            <div class="am-combobox">
+                <input id="cb-async-tags" aria-describedby="cb-async-tags-value">
             </div>
-            <div class="col-12 col-md-6">
-                <label class="form-label" for="cb-async-tags">Etiquetas salvas no servidor</label>
-                <div class="am-combobox">
-                    <input id="cb-async-tags" aria-describedby="cb-async-tags-value">
-                </div>
-                <div class="form-text" id="cb-async-tags-value"><code>create</code> assíncrono (600 ms); a falha mostra <code>createError</code> e mantém o termo. Valor <code>{{ asyncTags().join(', ') || '—' }}</code></div>
-            </div>
+            <div class="form-text" id="cb-async-tags-value"><code>create</code> assíncrono (600 ms); a falha mostra <code>createError</code> e mantém o termo. Valor <code>{{ asyncTags().join(', ') || '—' }}</code></div>
         </div>
     </div>
-    <ng-collapse [toggle]="isCodeOpen('cb-criar')">
-        <div class="card-body style-code border-top" id="cb-criar-code">
-<pre><code class="language-js">{{ snippets['cb-criar'] }}</code></pre>
-        </div>
-    </ng-collapse>
-</section>
+</demo-card>
 
 <!-- Estados -->
-<section class="card mb-4" aria-labelledby="cb-estados">
-    <div class="card-header d-flex align-items-center justify-content-between gap-2">
-        <h2 class="fs-6 fw-normal mb-0" id="cb-estados">Estados</h2>
-        <button type="button" class="btn btn-sm btn-outline-secondary" aria-label="Ver código de Estados" [attr.aria-expanded]="isCodeOpen('cb-estados')" aria-controls="cb-estados-code" (click)="toggleCode('cb-estados')">
-            <i class="bi bi-code-slash" aria-hidden="true"></i>
-        </button>
-    </div>
-    <div class="card-body">
-        <div class="row g-3">
-            <div class="col-12 col-md-6">
-                <label class="form-label" for="cb-disabled">Desabilitado</label>
-                <div class="am-combobox">
-                    <input id="cb-disabled" aria-describedby="cb-disabled-hint">
-                </div>
-                <div class="form-check form-switch mt-2">
-                    <input class="form-check-input" type="checkbox" role="switch" id="cb-disabled-switch" [checked]="disabled()" (change)="setDisabled(!disabled())">
-                    <label class="form-check-label" for="cb-disabled-switch">Bloquear o campo</label>
-                </div>
-                <div class="form-text" id="cb-disabled-hint"><code>update(&#123; disabled &#125;)</code> fecha a lista e bloqueia o campo.</div>
+<demo-card cardId="cb-estados" heading="Estados" [code]="snippets['cb-estados']">
+    <div class="row g-3">
+        <div class="col-12 col-md-6">
+            <label class="form-label" for="cb-disabled">Desabilitado</label>
+            <div class="am-combobox">
+                <input id="cb-disabled" aria-describedby="cb-disabled-hint">
             </div>
-            <div class="col-12 col-md-6">
-                <label class="form-label" for="cb-required">Obrigatório</label>
-                <div class="am-combobox" [class.is-invalid]="requiredTouched() && required().length === 0">
-                    <input id="cb-required" [attr.aria-invalid]="requiredTouched() && required().length === 0 ? 'true' : null" [attr.aria-describedby]="requiredTouched() && required().length === 0 ? 'cb-required-error' : null">
-                </div>
-                @if (requiredTouched() && required().length === 0) {
-                    <div class="invalid-feedback d-block" id="cb-required-error">Escolha uma cidade para continuar.</div>
-                } @else {
-                    <div class="form-text">Abra a lista e saia sem escolher: o erro aparece e some ao escolher.</div>
-                }
+            <div class="form-check form-switch mt-2">
+                <input class="form-check-input" type="checkbox" role="switch" id="cb-disabled-switch" [checked]="disabled()" (change)="setDisabled(!disabled())">
+                <label class="form-check-label" for="cb-disabled-switch">Bloquear o campo</label>
             </div>
-            <div class="col-12 col-md-6">
-                <label class="form-label" for="cb-empty">Lista vazia</label>
-                <div class="am-combobox">
-                    <input id="cb-empty" aria-describedby="cb-empty-hint">
-                </div>
-                <div class="form-text" id="cb-empty-hint"><code>items: []</code> mostra <code>labels.empty</code>.</div>
+            <div class="form-text" id="cb-disabled-hint"><code>update(&#123; disabled &#125;)</code> fecha a lista e bloqueia o campo.</div>
+        </div>
+        <div class="col-12 col-md-6">
+            <label class="form-label" for="cb-required">Obrigatório</label>
+            <div class="am-combobox" [class.is-invalid]="requiredTouched() && required().length === 0">
+                <input id="cb-required" [attr.aria-invalid]="requiredTouched() && required().length === 0 ? 'true' : null" [attr.aria-describedby]="requiredTouched() && required().length === 0 ? 'cb-required-error' : null">
             </div>
+            @if (requiredTouched() && required().length === 0) {
+                <div class="invalid-feedback d-block" id="cb-required-error">Escolha uma cidade para continuar.</div>
+            } @else {
+                <div class="form-text">Abra a lista e saia sem escolher: o erro aparece e some ao escolher.</div>
+            }
+        </div>
+        <div class="col-12 col-md-6">
+            <label class="form-label" for="cb-empty">Lista vazia</label>
+            <div class="am-combobox">
+                <input id="cb-empty" aria-describedby="cb-empty-hint">
+            </div>
+            <div class="form-text" id="cb-empty-hint"><code>items: []</code> mostra <code>labels.empty</code>.</div>
         </div>
     </div>
-    <ng-collapse [toggle]="isCodeOpen('cb-estados')">
-        <div class="card-body style-code border-top" id="cb-estados-code">
-<pre><code class="language-js">{{ snippets['cb-estados'] }}</code></pre>
-        </div>
-    </ng-collapse>
-</section>
+</demo-card>
 
 <!-- Formulário nativo -->
-<section class="card mb-4" aria-labelledby="cb-formulario">
-    <div class="card-header d-flex align-items-center justify-content-between gap-2">
-        <h2 class="fs-6 fw-normal mb-0" id="cb-formulario">Formulário nativo</h2>
-        <button type="button" class="btn btn-sm btn-outline-secondary" aria-label="Ver código de Formulário nativo" [attr.aria-expanded]="isCodeOpen('cb-formulario')" aria-controls="cb-formulario-code" (click)="toggleCode('cb-formulario')">
-            <i class="bi bi-code-slash" aria-hidden="true"></i>
-        </button>
-    </div>
-    <div class="card-body">
-        <p class="small text-body-secondary">Com <code>name</code>, o combobox cria um <code>input</code> escondido por valor, e o <code>FormData</code> enxerga tudo. O reset do formulário devolve os valores iniciais. Enter com a lista aberta escolhe e não envia.</p>
-        <form (submit)="send($event)" (reset)="resetForm()">
-            <div class="row g-3">
-                <div class="col-12 col-md-6">
-                    <label class="form-label" for="cb-form-city">Cidade</label>
-                    <div class="am-combobox">
-                        <input id="cb-form-city">
-                    </div>
-                </div>
-                <div class="col-12 col-md-6">
-                    <label class="form-label" for="cb-form-tags">Etiquetas</label>
-                    <div class="am-combobox">
-                        <input id="cb-form-tags">
-                    </div>
+<demo-card cardId="cb-formulario" heading="Formulário nativo" [code]="snippets['cb-formulario']">
+    <p class="small text-body-secondary">Com <code>name</code>, o combobox cria um <code>input</code> escondido por valor, e o <code>FormData</code> enxerga tudo. O reset do formulário devolve os valores iniciais. Enter com a lista aberta escolhe e não envia.</p>
+    <form (submit)="send($event)" (reset)="resetForm()">
+        <div class="row g-3">
+            <div class="col-12 col-md-6">
+                <label class="form-label" for="cb-form-city">Cidade</label>
+                <div class="am-combobox">
+                    <input id="cb-form-city">
                 </div>
             </div>
-            <div class="d-flex gap-2 mt-3">
-                <button type="submit" class="btn btn-primary">Enviar</button>
-                <button type="reset" class="btn btn-outline-secondary">Restaurar</button>
+            <div class="col-12 col-md-6">
+                <label class="form-label" for="cb-form-tags">Etiquetas</label>
+                <div class="am-combobox">
+                    <input id="cb-form-tags">
+                </div>
             </div>
-            @if (formResult() !== null) {
-                <p class="mt-3 mb-0 small" role="status">Enviado: <code>{{ formResult() }}</code></p>
-            }
-        </form>
-    </div>
-    <ng-collapse [toggle]="isCodeOpen('cb-formulario')">
-        <div class="card-body style-code border-top" id="cb-formulario-code">
-<pre><code class="language-js">{{ snippets['cb-formulario'] }}</code></pre>
         </div>
-    </ng-collapse>
-</section>
+        <div class="d-flex gap-2 mt-3">
+            <button type="submit" class="btn btn-primary">Enviar</button>
+            <button type="reset" class="btn btn-outline-secondary">Restaurar</button>
+        </div>
+        @if (formResult() !== null) {
+            <p class="mt-3 mb-0 small" role="status">Enviado: <code>{{ formResult() }}</code></p>
+        }
+    </form>
+</demo-card>
 
 <!-- Controle por código -->
-<section class="card mb-4" aria-labelledby="cb-codigo">
-    <div class="card-header d-flex align-items-center justify-content-between gap-2">
-        <h2 class="fs-6 fw-normal mb-0" id="cb-codigo">Controle por código</h2>
-        <button type="button" class="btn btn-sm btn-outline-secondary" aria-label="Ver código de Controle por código" [attr.aria-expanded]="isCodeOpen('cb-codigo')" aria-controls="cb-codigo-code" (click)="toggleCode('cb-codigo')">
-            <i class="bi bi-code-slash" aria-hidden="true"></i>
-        </button>
-    </div>
-    <div class="card-body">
-        <div class="row g-3">
-            <div class="col-12 col-md-6">
-                <label class="form-label" for="cb-controlled">Cidade</label>
-                <div class="am-combobox">
-                    <input id="cb-controlled" aria-describedby="cb-controlled-value">
-                </div>
-                <div class="form-text" id="cb-controlled-value">Lista <strong>{{ controlledOpen() ? 'aberta' : 'fechada' }}</strong>. Valor <code>{{ controlled().join(', ') || '—' }}</code></div>
-                <div class="d-flex flex-wrap gap-2 mt-3">
-                    <button type="button" class="btn btn-sm btn-outline-secondary" (click)="chooseGoiania()">Escolher Goiânia</button>
-                    <button type="button" class="btn btn-sm btn-outline-secondary" (click)="swapItems()">Trocar a lista</button>
-                    <button type="button" class="btn btn-sm btn-outline-secondary" (click)="openList()">Abrir</button>
-                    <button type="button" class="btn btn-sm btn-outline-secondary" (click)="closeList()">Fechar</button>
-                    <button type="button" class="btn btn-sm btn-outline-secondary" (click)="readSelection()">Ler a escolha</button>
-                </div>
-                <div class="form-text mt-2"><code>update(&#123; values, items &#125;)</code>, <code>open()</code>, <code>close()</code>, <code>selected()</code> e <code>values()</code>. Valor que não está na lista espera a próxima <code>update(&#123; items &#125;)</code>. <code>update</code> não chama <code>onChange</code> quando o campo fica com o que foi passado.</div>
+<demo-card cardId="cb-codigo" heading="Controle por código" [code]="snippets['cb-codigo']">
+    <div class="row g-3">
+        <div class="col-12 col-md-6">
+            <label class="form-label" for="cb-controlled">Cidade</label>
+            <div class="am-combobox">
+                <input id="cb-controlled" aria-describedby="cb-controlled-value">
             </div>
-            <div class="col-12 col-md-6">
-                <p class="form-label mb-1" id="cb-log-title">Eventos</p>
-                <ul class="list-unstyled small mb-0" aria-labelledby="cb-log-title">
-                    @for (line of log(); track $index) {
-                        <li><code>{{ line }}</code></li>
-                    } @empty {
-                        <li class="text-body-secondary">Use o campo para ver <code>onChange</code> e <code>onOpenChange</code>.</li>
-                    }
-                </ul>
+            <div class="form-text" id="cb-controlled-value">Lista <strong>{{ controlledOpen() ? 'aberta' : 'fechada' }}</strong>. Valor <code>{{ controlled().join(', ') || '—' }}</code></div>
+            <div class="d-flex flex-wrap gap-2 mt-3">
+                <button type="button" class="btn btn-sm btn-outline-secondary" (click)="chooseGoiania()">Escolher Goiânia</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary" (click)="swapItems()">Trocar a lista</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary" (click)="openList()">Abrir</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary" (click)="closeList()">Fechar</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary" (click)="readSelection()">Ler a escolha</button>
             </div>
+            <div class="form-text mt-2"><code>update(&#123; values, items &#125;)</code>, <code>open()</code>, <code>close()</code>, <code>selected()</code> e <code>values()</code>. Valor que não está na lista espera a próxima <code>update(&#123; items &#125;)</code>. <code>update</code> não chama <code>onChange</code> quando o campo fica com o que foi passado.</div>
+        </div>
+        <div class="col-12 col-md-6">
+            <p class="form-label mb-1" id="cb-log-title">Eventos</p>
+            <ul class="list-unstyled small mb-0" aria-labelledby="cb-log-title">
+                @for (line of log(); track $index) {
+                    <li><code>{{ line }}</code></li>
+                } @empty {
+                    <li class="text-body-secondary">Use o campo para ver <code>onChange</code> e <code>onOpenChange</code>.</li>
+                }
+            </ul>
         </div>
     </div>
-    <ng-collapse [toggle]="isCodeOpen('cb-codigo')">
-        <div class="card-body style-code border-top" id="cb-codigo-code">
-<pre><code class="language-js">{{ snippets['cb-codigo'] }}</code></pre>
-        </div>
-    </ng-collapse>
-</section>
+</demo-card>
 
 <!-- Pior caso -->
-<section class="card mb-4" aria-labelledby="cb-pior">
-    <div class="card-header d-flex align-items-center justify-content-between gap-2">
-        <h2 class="fs-6 fw-normal mb-0" id="cb-pior">Pior caso</h2>
-        <button type="button" class="btn btn-sm btn-outline-secondary" aria-label="Ver código de Pior caso" [attr.aria-expanded]="isCodeOpen('cb-pior')" aria-controls="cb-pior-code" (click)="toggleCode('cb-pior')">
-            <i class="bi bi-code-slash" aria-hidden="true"></i>
-        </button>
-    </div>
-    <div class="card-body">
-        <div class="row g-3">
-            <div class="col-12 col-md-6">
-                <label class="form-label" for="cb-many">300 itens</label>
-                <div class="am-combobox">
-                    <input id="cb-many" aria-describedby="cb-many-hint">
-                </div>
-                <div class="form-text" id="cb-many-hint">A lista rola; a busca filtra sem travar.</div>
+<demo-card cardId="cb-pior" heading="Pior caso" [code]="snippets['cb-pior']">
+    <div class="row g-3">
+        <div class="col-12 col-md-6">
+            <label class="form-label" for="cb-many">300 itens</label>
+            <div class="am-combobox">
+                <input id="cb-many" aria-describedby="cb-many-hint">
             </div>
-            <div class="col-12 col-md-6">
-                <label class="form-label" for="cb-worst">Textos difíceis</label>
-                <div class="am-combobox">
-                    <input id="cb-worst" aria-describedby="cb-worst-hint">
-                </div>
-                <div class="form-text" id="cb-worst-hint">Nome muito longo, duas letras, acento, apóstrofo, <code>&lt;script&gt;</code> e <code>&amp;amp;</code> aparecem como texto.</div>
+            <div class="form-text" id="cb-many-hint">A lista rola; a busca filtra sem travar.</div>
+        </div>
+        <div class="col-12 col-md-6">
+            <label class="form-label" for="cb-worst">Textos difíceis</label>
+            <div class="am-combobox">
+                <input id="cb-worst" aria-describedby="cb-worst-hint">
             </div>
-            <div class="col-12 col-md-6">
-                <label class="form-label" for="cb-single">Um item só</label>
-                <div class="am-combobox">
-                    <input id="cb-single">
-                </div>
-            </div>
-            <div class="col-12 col-md-6">
-                <label class="form-label" for="cb-twelve">Doze etiquetas</label>
-                <div class="am-combobox">
-                    <input id="cb-twelve" aria-describedby="cb-twelve-hint">
-                </div>
-                <div class="form-text" id="cb-twelve-hint">Os chips quebram em linhas; o limpar e a seta ficam no fim, centralizados.</div>
+            <div class="form-text" id="cb-worst-hint">Nome muito longo, duas letras, acento, apóstrofo, <code>&lt;script&gt;</code> e <code>&amp;amp;</code> aparecem como texto.</div>
+        </div>
+        <div class="col-12 col-md-6">
+            <label class="form-label" for="cb-single">Um item só</label>
+            <div class="am-combobox">
+                <input id="cb-single">
             </div>
         </div>
-    </div>
-    <ng-collapse [toggle]="isCodeOpen('cb-pior')">
-        <div class="card-body style-code border-top" id="cb-pior-code">
-<pre><code class="language-js">{{ snippets['cb-pior'] }}</code></pre>
+        <div class="col-12 col-md-6">
+            <label class="form-label" for="cb-twelve">Doze etiquetas</label>
+            <div class="am-combobox">
+                <input id="cb-twelve" aria-describedby="cb-twelve-hint">
+            </div>
+            <div class="form-text" id="cb-twelve-hint">Os chips quebram em linhas; o limpar e a seta ficam no fim, centralizados.</div>
         </div>
-    </ng-collapse>
-</section>
+    </div>
+</demo-card>
 
 <!-- Teclado -->
-<section class="card mb-4" aria-labelledby="cb-teclado">
-    <h2 class="card-header fs-6 fw-normal" id="cb-teclado">Teclado</h2>
-    <div class="card-body">
-        <div class="table-responsive overflow-y-hidden">
-            <table class="table table-sm mb-0">
-                <caption class="visually-hidden">Teclas do combobox</caption>
-                <thead><tr><th scope="col">Tecla</th><th scope="col">Efeito</th></tr></thead>
-                <tbody>
-                    <tr><td><kbd>↓</kbd></td><td>Abre a lista; com ela aberta, vai para a próxima opção (volta ao início no fim).</td></tr>
-                    <tr><td><kbd>↑</kbd></td><td>Abre na última opção; com a lista aberta, vai para a anterior.</td></tr>
-                    <tr><td><kbd>Alt</kbd> + <kbd>↑</kbd></td><td>Fecha a lista.</td></tr>
-                    <tr><td><kbd>Enter</kbd></td><td>Escolhe a opção ativa sem enviar o formulário; com a lista fechada, envia normalmente.</td></tr>
-                    <tr><td><kbd>Esc</kbd></td><td>Fecha só a lista, não o dialog em volta.</td></tr>
-                    <tr><td><kbd>Tab</kbd></td><td>Fecha a lista e segue o foco.</td></tr>
-                    <tr><td><kbd>Backspace</kbd></td><td>Em escolha múltipla e campo vazio, tira o último chip.</td></tr>
-                </tbody>
-            </table>
-        </div>
+<demo-card cardId="cb-teclado" heading="Teclado">
+    <div class="table-responsive overflow-y-hidden">
+        <table class="table table-sm mb-0">
+            <caption class="visually-hidden">Teclas do combobox</caption>
+            <thead><tr><th scope="col">Tecla</th><th scope="col">Efeito</th></tr></thead>
+            <tbody>
+                <tr><td><kbd>↓</kbd></td><td>Abre a lista; com ela aberta, vai para a próxima opção (volta ao início no fim).</td></tr>
+                <tr><td><kbd>↑</kbd></td><td>Abre na última opção; com a lista aberta, vai para a anterior.</td></tr>
+                <tr><td><kbd>Alt</kbd> + <kbd>↑</kbd></td><td>Fecha a lista.</td></tr>
+                <tr><td><kbd>Enter</kbd></td><td>Escolhe a opção ativa sem enviar o formulário; com a lista fechada, envia normalmente.</td></tr>
+                <tr><td><kbd>Esc</kbd></td><td>Fecha só a lista, não o dialog em volta.</td></tr>
+                <tr><td><kbd>Tab</kbd></td><td>Fecha a lista e segue o foco.</td></tr>
+                <tr><td><kbd>Backspace</kbd></td><td>Em escolha múltipla e campo vazio, tira o último chip.</td></tr>
+            </tbody>
+        </table>
     </div>
-</section>
+</demo-card>
 
 <!-- Opções -->
-<section class="card mb-4" aria-labelledby="cb-opcoes">
-    <h2 class="card-header fs-6 fw-normal" id="cb-opcoes">Opções e métodos</h2>
-    <div class="card-body">
-        <div class="table-responsive overflow-y-hidden">
-            <table class="table table-sm mb-0">
-                <caption class="visually-hidden">Opções do createCombobox</caption>
-                <thead><tr><th scope="col">Opção</th><th scope="col">Padrão</th><th scope="col">Efeito</th></tr></thead>
-                <tbody>
-                    <tr><td><code>items</code></td><td>—</td><td>Lista local, filtrada por <code>search</code>.</td></tr>
-                    <tr><td><code>load</code>, <code>minLength</code>, <code>delay</code></td><td>—, 0, 300</td><td>Lista remota com cancelamento da busca anterior.</td></tr>
-                    <tr><td><code>label</code>, <code>value</code></td><td>texto do item</td><td>Texto mostrado e valor enviado.</td></tr>
-                    <tr><td><code>search</code></td><td>contém, sem acento</td><td>Filtro local; <code>includesText</code> ajuda com vários campos.</td></tr>
-                    <tr><td><code>render</code>, <code>chip</code></td><td>o rótulo</td><td>Conteúdo da opção e texto do chip.</td></tr>
-                    <tr><td><code>group</code></td><td>—</td><td>Agrupa na ordem do primeiro item.</td></tr>
-                    <tr><td><code>multiple</code>, <code>closeOnSelect</code></td><td>false, true</td><td>Chips; fechar ou não ao escolher.</td></tr>
-                    <tr><td><code>clearable</code>, <code>arrow</code></td><td>true, true (false com <code>load</code>)</td><td>Botão de limpar e seta.</td></tr>
-                    <tr><td><code>create</code></td><td>—</td><td>Oferece o termo digitado; aceita promessa.</td></tr>
-                    <tr><td><code>name</code></td><td>—</td><td>Um <code>input</code> escondido por valor, para formulário nativo.</td></tr>
-                    <tr><td><code>values</code>, <code>selected</code></td><td>—</td><td>Escolha inicial por valor ou por item.</td></tr>
-                    <tr><td><code>labels</code></td><td>inglês</td><td>Textos da interface.</td></tr>
-                    <tr><td><code>onChange</code>, <code>onOpenChange</code></td><td>—</td><td>Avisos de escolha e de abrir ou fechar.</td></tr>
-                    <tr><td><code>update</code>, <code>selected()</code>, <code>values()</code>, <code>open()</code>, <code>close()</code>, <code>destroy()</code></td><td></td><td>Métodos do retorno.</td></tr>
-                </tbody>
-            </table>
-        </div>
+<demo-card cardId="cb-opcoes" heading="Opções e métodos">
+    <div class="table-responsive overflow-y-hidden">
+        <table class="table table-sm mb-0">
+            <caption class="visually-hidden">Opções do createCombobox</caption>
+            <thead><tr><th scope="col">Opção</th><th scope="col">Padrão</th><th scope="col">Efeito</th></tr></thead>
+            <tbody>
+                <tr><td><code>items</code></td><td>—</td><td>Lista local, filtrada por <code>search</code>.</td></tr>
+                <tr><td><code>load</code>, <code>minLength</code>, <code>delay</code></td><td>—, 0, 300</td><td>Lista remota com cancelamento da busca anterior.</td></tr>
+                <tr><td><code>label</code>, <code>value</code></td><td>texto do item</td><td>Texto mostrado e valor enviado.</td></tr>
+                <tr><td><code>search</code></td><td>contém, sem acento</td><td>Filtro local; <code>includesText</code> ajuda com vários campos.</td></tr>
+                <tr><td><code>render</code>, <code>chip</code></td><td>o rótulo</td><td>Conteúdo da opção e texto do chip.</td></tr>
+                <tr><td><code>group</code></td><td>—</td><td>Agrupa na ordem do primeiro item.</td></tr>
+                <tr><td><code>multiple</code>, <code>closeOnSelect</code></td><td>false, true</td><td>Chips; fechar ou não ao escolher.</td></tr>
+                <tr><td><code>clearable</code>, <code>arrow</code></td><td>true, true (false com <code>load</code>)</td><td>Botão de limpar e seta.</td></tr>
+                <tr><td><code>create</code></td><td>—</td><td>Oferece o termo digitado; aceita promessa.</td></tr>
+                <tr><td><code>name</code></td><td>—</td><td>Um <code>input</code> escondido por valor, para formulário nativo.</td></tr>
+                <tr><td><code>values</code>, <code>selected</code></td><td>—</td><td>Escolha inicial por valor ou por item.</td></tr>
+                <tr><td><code>labels</code></td><td>inglês</td><td>Textos da interface.</td></tr>
+                <tr><td><code>onChange</code>, <code>onOpenChange</code></td><td>—</td><td>Avisos de escolha e de abrir ou fechar.</td></tr>
+                <tr><td><code>update</code>, <code>selected()</code>, <code>values()</code>, <code>open()</code>, <code>close()</code>, <code>destroy()</code></td><td></td><td>Métodos do retorno.</td></tr>
+            </tbody>
+        </table>
     </div>
-</section>
+</demo-card>

@@ -1,0 +1,21 @@
+<section class="card mb-4" [attr.aria-labelledby]="cardId()">
+    <div class="card-header d-flex align-items-center justify-content-between gap-2">
+        <h2 class="fs-6 fw-normal mb-0" [id]="cardId()">{{ heading() }}</h2>
+        @if (code() !== '') {
+            <button type="button" class="btn btn-sm btn-outline-secondary" [attr.aria-label]="'Ver código de ' + heading()"
+                [attr.aria-expanded]="isOpen()" [attr.aria-controls]="cardId() + '-code'" (click)="toggle()">
+                <i class="bi bi-code-slash" aria-hidden="true"></i>
+            </button>
+        }
+    </div>
+    <div class="card-body">
+        <ng-content />
+    </div>
+    @if (code() !== '') {
+        <ng-collapse [toggle]="isOpen()">
+            <div class="card-body style-code border-top" [id]="cardId() + '-code'" [attr.inert]="isOpen() ? null : ''">
+<pre><code [class]="'language-' + language()">{{ code() }}</code></pre>
+            </div>
+        </ng-collapse>
+    }
+</section>

@@ -1,7 +1,8 @@
-import { Component, DestroyRef, ElementRef, Injector, afterNextRender, inject, signal } from '@angular/core';
+import { Component, DestroyRef, ElementRef, afterNextRender, inject, signal } from '@angular/core';
 import { createCombobox, includesText } from '@alvaromarinho/ui-core/combobox';
 import type { ComboboxHandle, ComboboxLabels, ComboboxOptions } from '@alvaromarinho/ui-core/combobox';
-import { NgCollapseComponent } from 'ng-collapse';
+import { DemoCardComponent } from '../shared/demo-card.component';
+import { PageIndexComponent } from '../shared/page-index.component';
 import { PageHeaderComponent } from '../../shared/page-header/page-header.component';
 import { PageIntroComponent } from '../shared/page-intro.component';
 import { highlightCode } from '../shared/prism';
@@ -73,16 +74,14 @@ const ENGLISH_LABELS: Partial<ComboboxLabels> = {
 
 @Component({
     selector: 'ui-combobox-example',
-    imports: [NgCollapseComponent, PageHeaderComponent, PageIntroComponent],
+    imports: [DemoCardComponent, PageHeaderComponent, PageIndexComponent, PageIntroComponent],
     templateUrl: './combobox.component.html'
 })
 export class ComboboxExampleComponent {
 
     // ---------- estado ----------
 
-    private injector = inject(Injector);
     snippets = SNIPPETS;
-    openCodes = signal<string[]>([]);
     sections = [
         { id: 'cb-unica', label: 'Escolha única' },
         { id: 'cb-multipla', label: 'Múltipla' },
@@ -145,22 +144,6 @@ export class ComboboxExampleComponent {
     }
 
     // ---------- ações da página ----------
-
-    scrollTo(id: string): void {
-        const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches;
-        document.getElementById(id)?.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'start' });
-    }
-
-    isCodeOpen(id: string): boolean {
-        return this.openCodes().includes(id);
-    }
-
-    toggleCode(id: string): void {
-        this.openCodes.update(ids => ids.includes(id) ? ids.filter(other => other !== id) : [...ids, id]);
-        afterNextRender(() => {
-            highlightCode();
-        }, { injector: this.injector });
-    }
 
     setDisabled(value: boolean): void {
         this.disabled.set(value);

@@ -1,91 +1,154 @@
-<page-header [(toggleCode)]="toggleCode">Dialog, gaveta e menu</page-header>
+<page-header [showCode]="false">Dialog, gaveta e menu</page-header>
 <ui-page-intro entry="@alvaromarinho/ui-core/dialog" names="lightDismiss, lockScroll" />
 
 <p class="text-body-secondary">
     Cada tela tem o próprio <code>&lt;dialog&gt;</code> e chama <code>showModal()</code>: o navegador cuida do foco, do Esc
     e do fundo inerte. O ui-core acrescenta o fechar ao tocar fora (<code>lightDismiss</code>) e a trava da rolagem
     (<code>lockScroll</code>). Menu e dica usam <code>popover</code>; a expansão, <code>&lt;details&gt;</code>. Nada disso precisa do JS do Bootstrap.
+    Esta página mostra cada variação e cada estado; o índice leva direto à seção.
 </p>
 
-<ng-collapse [toggle]="toggleCode()">
-    <div class="card mb-4">
-        <div class="card-header"><i class="bi bi-code-slash me-1" aria-hidden="true"></i> Código</div>
-        <div class="card-body style-code">
-<pre><code class="language-html">&lt;button type="button" class="btn btn-primary" (click)="open(edit)"&gt;Editar registro&lt;/button&gt;
-
-&lt;dialog #edit class="am-dialog" aria-labelledby="edit-title"&gt;
-    &lt;div class="am-dialog-header"&gt;
-        &lt;h2 id="edit-title" class="am-dialog-title"&gt;Editar registro&lt;/h2&gt;
-        &lt;button type="button" class="btn-close" aria-label="Fechar" (click)="edit.close()"&gt;&lt;/button&gt;
-    &lt;/div&gt;
-    &lt;div class="am-dialog-body"&gt;...&lt;/div&gt;
-    &lt;div class="am-dialog-footer"&gt;...&lt;/div&gt;
-&lt;/dialog&gt;
-
-&lt;button type="button" class="btn btn-outline-secondary" popovertarget="actions"&gt;Ações&lt;/button&gt;
-&lt;ul id="actions" class="am-menu" popover&gt;
-    &lt;li&gt;&lt;button type="button" class="dropdown-item"&gt;Duplicar&lt;/button&gt;&lt;/li&gt;
-&lt;/ul&gt;</code></pre>
-<pre><code class="language-typescript">import &#123; lightDismiss, lockScroll &#125; from '&#64;alvaromarinho/ui-core/dialog';
-
-const off = lightDismiss(dialog);     // uma vez, depois que o dialog existe
-dialog.showModal();
-const release = lockScroll(dialog);   // a cada abertura
-// ao destruir: off(); release();</code></pre>
-        </div>
-    </div>
-</ng-collapse>
+<ui-page-index [sections]="sections" />
 
 <!-- Modal -->
-<section class="card mb-4" aria-labelledby="demo-modal">
-    <h2 class="card-header fs-6 fw-normal" id="demo-modal">Modal, com outro por cima</h2>
-    <div class="card-body">
-        <p class="small text-body-secondary">Esc, o X ou um toque fora fecham. "Apagar" abre a confirmação por cima; o toast aparece na frente dos dois.</p>
-        <button type="button" class="btn btn-primary" (click)="open(edit)">Editar registro</button>
-    </div>
-</section>
+<demo-card cardId="dl-modal" heading="Modal, com outro por cima" [code]="snippets['dl-modal']">
+    <p class="small text-body-secondary">Esc, o X ou um toque fora fecham. "Apagar" abre a confirmação por cima; o toast aparece na frente dos dois.</p>
+    <button type="button" class="btn btn-primary" (click)="open(edit)">Editar registro</button>
+</demo-card>
+
+<!-- Formulário -->
+<demo-card cardId="dl-form" heading="Formulário com method=dialog" [code]="snippets['dl-form']">
+    <p class="small text-body-secondary">Os botões do <code>&lt;form method="dialog"&gt;</code> fecham o dialog e gravam o <code>value</code> em <code>returnValue</code>, sem JS. Esc e toque fora deixam o valor vazio.</p>
+    <button type="button" class="btn btn-primary" (click)="open(choice)">Aprovar proposta</button>
+    <p class="mt-3 mb-0 small" role="status">Resultado: <code>{{ formResult() }}</code></p>
+</demo-card>
+
+<!-- Corpo longo -->
+<demo-card cardId="dl-long" heading="Corpo longo" [code]="snippets['dl-long']">
+    <p class="small text-body-secondary">Com mais texto que a tela, o dialog inteiro rola (cabeçalho e rodapé vão junto) e nunca passa da altura útil.</p>
+    <button type="button" class="btn btn-outline-secondary" (click)="open(long)">Abrir com 25 parágrafos</button>
+</demo-card>
+
+<!-- Proteger -->
+<demo-card cardId="dl-guard" heading="Proteger alterações não salvas" [code]="snippets['dl-guard']">
+    <p class="small text-body-secondary">O <code>lightDismiss</code> dispara <code>cancel</code> antes de fechar; <code>preventDefault()</code> mantém aberto. Esc e toque fora passam pelo mesmo caminho. Digite algo e tente fechar. No Chrome, um segundo Esc sem tocar em nada entre os dois fecha sem disparar <code>cancel</code> (proteção do navegador); por isso o botão Descartar é o caminho previsto.</p>
+    <button type="button" class="btn btn-outline-secondary" (click)="open(guard)">Abrir editor</button>
+    <p class="mt-3 mb-0 small">Sem <code>lightDismiss</code>: <button type="button" class="btn btn-link btn-sm p-0 align-baseline" (click)="open(strict)">abrir dialog que só fecha pelo botão</button>.</p>
+</demo-card>
 
 <!-- Gaveta e folha -->
-<section class="card mb-4" aria-labelledby="demo-drawer">
-    <h2 class="card-header fs-6 fw-normal" id="demo-drawer">Gaveta lateral e folha inferior</h2>
-    <div class="card-body">
-        <p class="small text-body-secondary">O mesmo <code>&lt;dialog&gt;</code> com outra classe: <code>.am-drawer</code> (<code>data-am-side="start|end"</code>) e <code>.am-sheet</code>.</p>
-        <div class="d-flex flex-wrap gap-2">
-            <button type="button" class="btn btn-outline-secondary" (click)="open(drawer)">Abrir gaveta</button>
-            <button type="button" class="btn btn-outline-secondary" (click)="open(sheet)">Abrir folha</button>
-        </div>
+<demo-card cardId="dl-drawer" heading="Gaveta lateral e folha inferior" [code]="snippets['dl-drawer']">
+    <p class="small text-body-secondary">O mesmo <code>&lt;dialog&gt;</code> com outra classe: <code>.am-drawer</code> (<code>data-am-side="start|end"</code>) e <code>.am-sheet</code>. Em celular a folha sobe da base e respeita a área segura.</p>
+    <div class="d-flex flex-wrap gap-2">
+        <button type="button" class="btn btn-outline-secondary" (click)="open(drawer)">Gaveta à esquerda</button>
+        <button type="button" class="btn btn-outline-secondary" (click)="open(drawerEnd)">Gaveta à direita</button>
+        <button type="button" class="btn btn-outline-secondary" (click)="open(sheet)">Folha</button>
     </div>
-</section>
+</demo-card>
 
-<!-- Menu, dica e details -->
-<section class="card" aria-labelledby="demo-popover">
-    <h2 class="card-header fs-6 fw-normal" id="demo-popover">Menu, dica e detalhes</h2>
-    <div class="card-body">
-        <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+<!-- Trava da rolagem -->
+<demo-card cardId="dl-lock" heading="Trava da rolagem" [code]="snippets['dl-lock']">
+    <p class="small text-body-secondary">Com o dialog aberto, a página não rola e a barra não faz o conteúdo pular: a largura dela vira <code>--am-scrollbar-width</code>. Dialogs empilhados dividem a mesma trava.</p>
+    <button type="button" class="btn btn-outline-secondary" (click)="open(lock)">Abrir e ler a trava</button>
+</demo-card>
+
+<!-- Menu -->
+<demo-card cardId="dl-menu" heading="Menu" [code]="snippets['dl-menu']">
+    <p class="small text-body-secondary">Popover ancorado ao botão, com fallback para o lado oposto quando falta espaço. Esc e toque fora fecham. O da direita fica no canto para mostrar a inversão.</p>
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+        <div class="d-flex flex-wrap align-items-center gap-2">
             <button type="button" class="btn btn-outline-secondary" popovertarget="demo-actions">
                 Ações <i class="bi bi-chevron-down" aria-hidden="true"></i>
             </button>
             <ul id="demo-actions" #actions class="am-menu" popover>
                 <li><button type="button" class="dropdown-item" (click)="choose('Duplicar', actions)">Duplicar</button></li>
                 <li><button type="button" class="dropdown-item" (click)="choose('Mover', actions)">Mover</button></li>
+                <li><button type="button" class="dropdown-item" disabled>Arquivar (indisponível)</button></li>
                 <li><hr class="dropdown-divider"></li>
                 <li><button type="button" class="dropdown-item text-danger" (click)="choose('Apagar', actions)">Apagar</button></li>
             </ul>
             <span class="small">Ação escolhida: <output aria-live="polite">{{ chosen() }}</output></span>
         </div>
-        <p class="mb-3">
-            Prazo de 7 dias
-            <button type="button" class="btn btn-sm btn-link p-1" popovertarget="demo-tip" aria-label="Por que 7 dias?">
-                <i class="bi bi-info-circle" aria-hidden="true"></i>
+        <div>
+            <button type="button" class="btn btn-outline-secondary" popovertarget="demo-actions-end">
+                No canto <i class="bi bi-chevron-down" aria-hidden="true"></i>
             </button>
-            <span id="demo-tip" class="am-tip" popover>O prazo padrão de resposta do contrato.</span>
-        </p>
-        <details class="am-details">
-            <summary>Histórico de alterações</summary>
-            <p class="mt-2 mb-0">12/11, 05/11 e 29/10.</p>
-        </details>
+            <ul id="demo-actions-end" #actionsEnd class="am-menu" popover>
+                <li><button type="button" class="dropdown-item" (click)="choose('Exportar', actionsEnd)">Exportar com um nome bem comprido</button></li>
+                <li><button type="button" class="dropdown-item" (click)="choose('Imprimir', actionsEnd)">Imprimir</button></li>
+            </ul>
+        </div>
     </div>
-</section>
+</demo-card>
+
+<!-- Dica -->
+<demo-card cardId="dl-tip" heading="Dica (toggletip)" [code]="snippets['dl-tip']">
+    <p class="small text-body-secondary">Abre ao tocar ou com Enter e fecha com Esc ou ao tocar fora; funciona no teclado e no toque, ao contrário de <code>title</code>.</p>
+    <p class="mb-0">
+        Prazo de 7 dias
+        <button type="button" class="btn btn-sm btn-link p-1" popovertarget="demo-tip" aria-label="Por que 7 dias?">
+            <i class="bi bi-info-circle" aria-hidden="true"></i>
+        </button>
+        <span id="demo-tip" class="am-tip" popover>O prazo padrão de resposta do contrato.</span>
+    </p>
+</demo-card>
+
+<!-- Detalhes -->
+<demo-card cardId="dl-details" heading="Detalhes e grupo exclusivo" [code]="snippets['dl-details']">
+    <details class="am-details mb-3">
+        <summary>Histórico de alterações</summary>
+        <p class="mt-2 mb-0">12/11, 05/11 e 29/10.</p>
+    </details>
+    <p class="small text-body-secondary mb-2">Com o mesmo <code>name</code>, abrir um fecha os outros (acordeão nativo).</p>
+    <details class="am-details" name="faq" open>
+        <summary>Como cancelo?</summary>
+        <p class="mt-2 mb-2">Pelo botão "Cancelar" do contrato, até 7 dias depois.</p>
+    </details>
+    <details class="am-details" name="faq">
+        <summary>Como altero o prazo?</summary>
+        <p class="mt-2 mb-2">Fale com o suporte; o prazo só muda por escrito.</p>
+    </details>
+    <details class="am-details" name="faq">
+        <summary>Um título bem comprido para ver como a seta e o texto se comportam quando a linha quebra em telas pequenas</summary>
+        <p class="mt-2 mb-0">Resposta curta.</p>
+    </details>
+</demo-card>
+
+<!-- Teclado -->
+<demo-card cardId="dl-teclado" heading="Teclado e toque">
+    <div class="table-responsive overflow-y-hidden">
+        <table class="table table-sm mb-0">
+            <caption class="visually-hidden">Teclas e gestos do dialog, do menu e da dica</caption>
+            <thead><tr><th scope="col">Onde</th><th scope="col">Ação</th><th scope="col">Efeito</th></tr></thead>
+            <tbody>
+                <tr><td>Dialog</td><td><kbd>Esc</kbd></td><td>Fecha o de cima (dispara <code>cancel</code>).</td></tr>
+                <tr><td>Dialog</td><td><kbd>Tab</kbd></td><td>Anda só dentro dele; o fundo fica inerte.</td></tr>
+                <tr><td>Dialog</td><td>Toque fora</td><td>Fecha, com <code>lightDismiss</code>; só conta se o toque começa e termina fora.</td></tr>
+                <tr><td>Menu e dica</td><td><kbd>Enter</kbd> ou <kbd>Espaço</kbd></td><td>Abre; <kbd>Esc</kbd> fecha e devolve o foco ao botão.</td></tr>
+                <tr><td>Detalhes</td><td><kbd>Enter</kbd> ou <kbd>Espaço</kbd></td><td>Abre ou fecha o <code>summary</code> focado.</td></tr>
+            </tbody>
+        </table>
+    </div>
+</demo-card>
+
+<!-- Classes e funções -->
+<demo-card cardId="dl-opcoes" heading="Classes e funções">
+    <div class="table-responsive overflow-y-hidden">
+        <table class="table table-sm mb-0">
+            <caption class="visually-hidden">Classes e funções do dialog</caption>
+            <thead><tr><th scope="col">Nome</th><th scope="col">Efeito</th></tr></thead>
+            <tbody>
+                <tr><td><code>.am-dialog</code> (<code>-header</code>, <code>-title</code>, <code>-body</code>, <code>-footer</code>)</td><td>Modal centralizado, com no máximo a altura útil; passando disso, rola por inteiro.</td></tr>
+                <tr><td><code>.am-drawer</code> + <code>data-am-side</code></td><td>Gaveta lateral em altura total (<code>start</code> ou <code>end</code>).</td></tr>
+                <tr><td><code>.am-sheet</code></td><td>Folha inferior.</td></tr>
+                <tr><td><code>.am-menu</code>, <code>.am-tip</code></td><td>Menu e dica em <code>popover</code>, ancorados ao botão.</td></tr>
+                <tr><td><code>details.am-details</code></td><td>Seta que gira e altura animada onde o navegador permite.</td></tr>
+                <tr><td><code>lightDismiss(dialog)</code></td><td>Fecha ao tocar fora. Devolve a função que remove os ouvintes.</td></tr>
+                <tr><td><code>lockScroll(dialog)</code></td><td>Trava a rolagem da página até fechar. Devolve a função de soltar.</td></tr>
+            </tbody>
+        </table>
+    </div>
+</demo-card>
 
 <!-- Dialogs da página -->
 <dialog #edit class="am-dialog" aria-labelledby="edit-title">
@@ -116,6 +179,96 @@ const release = lockScroll(dialog);   // a cada abertura
     </div>
 </dialog>
 
+<dialog #choice class="am-dialog" aria-labelledby="choice-title" (close)="onFormClose(choice)">
+    <form method="dialog">
+        <div class="am-dialog-header">
+            <h2 id="choice-title" class="am-dialog-title">Aprovar a proposta?</h2>
+        </div>
+        <div class="am-dialog-body">O cliente recebe o aviso assim que você escolher.</div>
+        <div class="am-dialog-footer">
+            <button value="recusada" class="btn btn-outline-danger me-auto">Recusar</button>
+            <button value="aprovada" class="btn btn-primary">Aprovar</button>
+        </div>
+    </form>
+</dialog>
+
+<dialog #long class="am-dialog" aria-labelledby="long-title">
+    <div class="am-dialog-header">
+        <h2 id="long-title" class="am-dialog-title">Termos de uso, com um título comprido que quebra em duas linhas no celular</h2>
+        <button type="button" class="btn-close" aria-label="Fechar" (click)="long.close()"></button>
+    </div>
+    <div class="am-dialog-body">
+        <p>Parágrafo 1. O dialog rola por dentro e a página de trás não se mexe enquanto ele está aberto.</p>
+        <p>Parágrafo 2. O dialog rola por dentro e a página de trás não se mexe enquanto ele está aberto.</p>
+        <p>Parágrafo 3. O dialog rola por dentro e a página de trás não se mexe enquanto ele está aberto.</p>
+        <p>Parágrafo 4. O dialog rola por dentro e a página de trás não se mexe enquanto ele está aberto.</p>
+        <p>Parágrafo 5. O dialog rola por dentro e a página de trás não se mexe enquanto ele está aberto.</p>
+        <p>Parágrafo 6. O dialog rola por dentro e a página de trás não se mexe enquanto ele está aberto.</p>
+        <p>Parágrafo 7. O dialog rola por dentro e a página de trás não se mexe enquanto ele está aberto.</p>
+        <p>Parágrafo 8. O dialog rola por dentro e a página de trás não se mexe enquanto ele está aberto.</p>
+        <p>Parágrafo 9. O dialog rola por dentro e a página de trás não se mexe enquanto ele está aberto.</p>
+        <p>Parágrafo 10. O dialog rola por dentro e a página de trás não se mexe enquanto ele está aberto.</p>
+        <p>Parágrafo 11. O dialog rola por dentro e a página de trás não se mexe enquanto ele está aberto.</p>
+        <p>Parágrafo 12. O dialog rola por dentro e a página de trás não se mexe enquanto ele está aberto.</p>
+        <p>Parágrafo 13. O dialog rola por dentro e a página de trás não se mexe enquanto ele está aberto.</p>
+        <p>Parágrafo 14. O dialog rola por dentro e a página de trás não se mexe enquanto ele está aberto.</p>
+        <p>Parágrafo 15. O dialog rola por dentro e a página de trás não se mexe enquanto ele está aberto.</p>
+        <p>Parágrafo 16. O dialog rola por dentro e a página de trás não se mexe enquanto ele está aberto.</p>
+        <p>Parágrafo 17. O dialog rola por dentro e a página de trás não se mexe enquanto ele está aberto.</p>
+        <p>Parágrafo 18. O dialog rola por dentro e a página de trás não se mexe enquanto ele está aberto.</p>
+        <p>Parágrafo 19. O dialog rola por dentro e a página de trás não se mexe enquanto ele está aberto.</p>
+        <p>Parágrafo 20. O dialog rola por dentro e a página de trás não se mexe enquanto ele está aberto.</p>
+        <p>Parágrafo 21. O dialog rola por dentro e a página de trás não se mexe enquanto ele está aberto.</p>
+        <p>Parágrafo 22. O dialog rola por dentro e a página de trás não se mexe enquanto ele está aberto.</p>
+        <p>Parágrafo 23. O dialog rola por dentro e a página de trás não se mexe enquanto ele está aberto.</p>
+        <p>Parágrafo 24. O dialog rola por dentro e a página de trás não se mexe enquanto ele está aberto.</p>
+        <p>Parágrafo 25. O dialog rola por dentro e a página de trás não se mexe enquanto ele está aberto.</p>
+    </div>
+    <div class="am-dialog-footer">
+        <button type="button" class="btn btn-secondary" (click)="long.close()">Fechar</button>
+        <button type="button" class="btn btn-primary" (click)="save(long)">Aceitar</button>
+    </div>
+</dialog>
+
+<dialog #guard class="am-dialog" aria-labelledby="guard-title" (cancel)="guardCancel($event)" (close)="resetGuard(guardNote)">
+    <div class="am-dialog-header">
+        <h2 id="guard-title" class="am-dialog-title">Nova anotação</h2>
+    </div>
+    <div class="am-dialog-body">
+        <label class="form-label" for="guard-note">Texto</label>
+        <textarea #guardNote id="guard-note" class="form-control" rows="3" (input)="markDirty()"></textarea>
+        <p class="small text-danger mt-2 mb-0" role="alert">{{ guardMessage() }}</p>
+    </div>
+    <div class="am-dialog-footer">
+        <button type="button" class="btn btn-outline-secondary me-auto" (click)="guard.close()">Descartar</button>
+        <button type="button" class="btn btn-primary" (click)="save(guard)">Salvar</button>
+    </div>
+</dialog>
+
+<dialog #strict class="am-dialog" aria-labelledby="strict-title" data-no-dismiss>
+    <div class="am-dialog-header">
+        <h2 id="strict-title" class="am-dialog-title">Só fecha pelo botão</h2>
+    </div>
+    <div class="am-dialog-body">Este dialog não usa <code>lightDismiss</code>: tocar fora não fecha. O Esc continua valendo, porque é do navegador.</div>
+    <div class="am-dialog-footer">
+        <button type="button" class="btn btn-primary" (click)="strict.close()">Entendi</button>
+    </div>
+</dialog>
+
+<dialog #lock class="am-dialog" aria-labelledby="lock-title">
+    <div class="am-dialog-header">
+        <h2 id="lock-title" class="am-dialog-title">Trava da rolagem</h2>
+        <button type="button" class="btn-close" aria-label="Fechar" (click)="lock.close()"></button>
+    </div>
+    <div class="am-dialog-body">
+        <p class="mb-2">Leitura ao abrir:</p>
+        <p class="mb-0"><code>{{ lockInfo() }}</code></p>
+    </div>
+    <div class="am-dialog-footer">
+        <button type="button" class="btn btn-primary" (click)="lock.close()">Fechar</button>
+    </div>
+</dialog>
+
 <dialog #drawer class="am-drawer" data-am-side="start" aria-labelledby="drawer-title">
     <div class="am-dialog-header">
         <h2 id="drawer-title" class="am-dialog-title">Menu</h2>
@@ -126,6 +279,24 @@ const release = lockScroll(dialog);   // a cada abertura
         <a class="nav-link px-0" href="#" (click)="$event.preventDefault(); drawer.close()">Clientes</a>
         <a class="nav-link px-0" href="#" (click)="$event.preventDefault(); drawer.close()">Tarefas</a>
     </nav>
+</dialog>
+
+<dialog #drawerEnd class="am-drawer" data-am-side="end" aria-labelledby="drawer-end-title">
+    <div class="am-dialog-header">
+        <h2 id="drawer-end-title" class="am-dialog-title">Filtros</h2>
+        <button type="button" class="btn-close" aria-label="Fechar" (click)="drawerEnd.close()"></button>
+    </div>
+    <div class="am-dialog-body">
+        <label class="form-label" for="drawer-status">Situação</label>
+        <select id="drawer-status" class="form-select">
+            <option>Todas</option>
+            <option>Abertas</option>
+            <option>Concluídas</option>
+        </select>
+    </div>
+    <div class="am-dialog-footer">
+        <button type="button" class="btn btn-primary" (click)="drawerEnd.close()">Aplicar</button>
+    </div>
 </dialog>
 
 <dialog #sheet class="am-sheet" aria-labelledby="sheet-title">
