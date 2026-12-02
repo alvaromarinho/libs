@@ -1,114 +1,130 @@
-<page-header [(toggleCode)]="toggleCode">ng-bs-toast-service</page-header>
+<page-header [showCode]="false">ng-bs-toast-service</page-header>
+<ui-page-intro entry="ng-bs-toast-service" names="NgBsToastService, NgBsToastServiceComponent" />
 
-<p class="text-muted">
-    Serviço de notificações toast para Angular + Bootstrap 5, com ícones do
+<p class="text-body-secondary">
+    Notificações toast para Angular e Bootstrap 5, com ícones do
     <a href="https://icons.getbootstrap.com/" target="_blank" rel="noopener">Bootstrap Icons</a>.
-    Assim como o modal, basta montar <code>&lt;ng-bs-toast-service /&gt;</code> uma vez na raiz da
-    aplicação e chamar <code>toastService.send(...)</code> de qualquer componente ou serviço.
+    Monte <code>&lt;ng-bs-toast-service /&gt;</code> uma vez na raiz e chame <code>toastService.send(...)</code> de qualquer
+    componente ou serviço. Esta página mostra cada variação e cada estado; o índice leva direto à seção.
 </p>
 
-<div class="d-flex flex-wrap gap-2 mb-4">
-    <span class="chip"><i class="bi bi-check2 text-success"></i> 8 cores do Bootstrap</span>
-    <span class="chip"><i class="bi bi-check2 text-success"></i> 2 temas (bootstrap / bootstrap-dark)</span>
-    <span class="chip"><i class="bi bi-check2 text-success"></i> 7 posições</span>
-    <span class="chip"><i class="bi bi-check2 text-success"></i> Barra de progresso, pausa no hover</span>
-    <span class="chip"><i class="bi bi-check2 text-success"></i> Duração por estilo (warning 7s, danger 10s, resto 4s)</span>
-    <span class="chip"><i class="bi bi-check2 text-success"></i> Fila com limite por posição</span>
-    <span class="chip"><i class="bi bi-check2 text-success"></i> dismiss(id) / dismissAll()</span>
-</div>
+<ui-page-index [sections]="sections" />
 
-<ng-collapse [toggle]="toggleCode()">
-    <div class="card mb-4">
-        <div class="card-header">
-            <i class="bi bi-code-slash me-1"></i> Código
-        </div>
-        <div class="card-body style-code">
-Instalação (app.component.html):
-<pre><code class="language-html">&lt;ng-bs-toast-service [maxToastsPerPosition]="5" /&gt;</code></pre>
-Typescript:
-<pre><code class="language-js">toastService = inject(NgBsToastService);
+<p class="small" role="status">Último enviado: <code>{{ lastSent() }}</code></p>
 
-send(style: ToastStyle) &#123;
-    // duration omitido: resolvido pelo style (warning 7s, danger 10s, resto 4s)
-    this.toastService.send('Título', 'Mensagem', style, undefined, &#123;
-        theme: 'bootstrap-dark', // 'bootstrap' | 'bootstrap-dark'
-        position: 'bottom-end'   // top/middle/bottom x start/center/end
-    &#125;).subscribe(() => console.log('toast fechado'));
-&#125;</code></pre>
-Template:
-<pre><code class="language-html">&lt;button (click)="send('success')"&gt;Success&lt;/button&gt;</code></pre>
-Fechar programaticamente:
-<pre><code class="language-js">this.toastService.dismiss(id);   // um toast específico
-this.toastService.dismissAll();  // todos, mostrados ou na fila</code></pre>
-        </div>
-    </div>
-</ng-collapse>
-
-@if (lastSent()) {
-    <div class="alert alert-info py-1 mb-3 small">
-        <strong>Último enviado:</strong> {{ lastSent() }}
-    </div>
-}
-
-<div class="card mb-4">
-    <div class="card-header">Tema e posição</div>
-    <div class="card-body">
-        <div class="mb-2">
-            <div class="small text-muted mb-1">Tema (independente da cor)</div>
-            <div class="btn-group btn-group-sm" role="group">
-                @for (t of themes; track t) {
-                    <button type="button" class="btn"
-                        [class.btn-primary]="theme() === t"
-                        [class.btn-outline-primary]="theme() !== t"
-                        (click)="theme.set(t)">{{ t }}</button>
-                }
-            </div>
-        </div>
-        <div>
-            <div class="small text-muted mb-1">Posição</div>
-            <div class="d-flex flex-wrap gap-1">
-                @for (p of positions; track p) {
-                    <button type="button" class="btn btn-sm"
-                        [class.btn-secondary]="position() === p"
-                        [class.btn-outline-secondary]="position() !== p"
-                        (click)="position.set(p)">{{ p }}</button>
-                }
-            </div>
-        </div>
-    </div>
-</div>
-
-<div class="card mb-4">
-    <div class="card-header">8 estilos disponíveis</div>
-    <div class="card-body">
-        <div class="d-flex flex-wrap gap-2">
-            @for (style of styles; track style) {
-                <button class="btn btn-{{ style }}" (click)="send(style)">{{ style }}</button>
+<!-- Estilos, tema e posição -->
+<demo-card cardId="tg-estilos" heading="Estilos, tema e posição" [code]="snippets['tg-estilos']">
+    <p class="small text-body-secondary">Tema e posição valem para todos os botões da página. No celular (&lt; 576 px), qualquer posição fica colada no topo, com a largura cheia.</p>
+    <div class="mb-3">
+        <div class="small text-body-secondary mb-1" id="tg-theme-label">Tema (independente da cor)</div>
+        <div class="btn-group btn-group-sm" role="group" aria-labelledby="tg-theme-label">
+            @for (t of themes; track t) {
+                <button type="button" class="btn" [class.btn-primary]="theme() === t" [class.btn-outline-primary]="theme() !== t"
+                    [attr.aria-pressed]="theme() === t" (click)="theme.set(t)">{{ t }}</button>
             }
         </div>
-        <p class="text-muted small mb-0 mt-2">
-            Duração automática pelo estilo: <strong>warning</strong> 7s, <strong>danger</strong> 10s, os demais 4s
-            — passe o mouse sobre um toast pra pausar a contagem.
-        </p>
     </div>
-</div>
-
-<div class="card">
-    <div class="card-header">Outros cenários</div>
-    <div class="card-body">
-        <div class="d-flex flex-wrap gap-2 mb-2">
-            <button class="btn btn-outline-secondary" (click)="sendTitleOnly()">Só título (sem mensagem)</button>
-            <button class="btn btn-outline-warning" (click)="sendAll()">Disparar os 8 estilos em sequência</button>
-            <button class="btn btn-outline-primary" (click)="sendQueueDemo()">Fila (7 de uma vez, máx. 5 visíveis)</button>
-            <button class="btn btn-outline-info" (click)="sendWithClose()">Detectar fechamento (Observable)</button>
-            <button class="btn btn-outline-danger" (click)="dismissAll()">Fechar todos agora</button>
+    <div class="mb-3">
+        <div class="small text-body-secondary mb-1" id="tg-position-label">Posição</div>
+        <div class="d-flex flex-wrap gap-1" role="group" aria-labelledby="tg-position-label">
+            @for (p of positions; track p) {
+                <button type="button" class="btn btn-sm" [class.btn-secondary]="position() === p" [class.btn-outline-secondary]="position() !== p"
+                    [attr.aria-pressed]="position() === p" (click)="position.set(p)">{{ p }}</button>
+            }
         </div>
-        <p class="text-muted small mb-0">
-            <strong>Fila</strong> mostra o comportamento de <code>maxToastsPerPosition</code> — os 2 excedentes só
-            aparecem quando um dos 5 visíveis fechar. <strong>Detectar fechamento</strong> mostra o
-            <code>Observable&lt;void&gt;</code> retornado por <code>send()</code>, igual ao <code>open()</code> do
-            <code>ng-bs-modal-service</code>. No mobile (&lt;576px), qualquer posição escolhida acima aparece
-            colada no topo e com largura cheia.
-        </p>
     </div>
-</div>
+    <div class="d-flex flex-wrap gap-2 mb-2">
+        @for (style of styles; track style) {
+            <button type="button" class="btn" [class]="'btn-' + style" (click)="send(style)">{{ style }}</button>
+        }
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <button type="button" class="btn btn-outline-secondary" (click)="sendTitleOnly()">Só título</button>
+        <button type="button" class="btn btn-outline-warning" (click)="sendAll()">Os 8 estilos em sequência</button>
+    </div>
+</demo-card>
+
+<!-- Duração -->
+<demo-card cardId="tg-duracao" heading="Duração e pausa" [code]="snippets['tg-duracao']">
+    <p class="small text-body-secondary">Sem duração, o estilo decide: aviso 7 s, erro 10 s, o resto 4 s. Passe o mouse num toast: a barra para e o tempo restante fica guardado.</p>
+    <div class="d-flex flex-wrap gap-2">
+        @for (item of durations; track item.label) {
+            <button type="button" class="btn btn-outline-secondary" (click)="sendDuration(item.style, item.label, item.duration)">{{ item.label }}</button>
+        }
+    </div>
+</demo-card>
+
+<!-- Fila -->
+<demo-card cardId="tg-fila" heading="Fila por posição" [code]="snippets['tg-fila']">
+    <p class="small text-body-secondary">Cada posição mostra até <code>maxToastsPerPosition</code> (5); os outros esperam uma vaga e entram quando um fecha.</p>
+    <div class="d-flex flex-wrap gap-2">
+        <button type="button" class="btn btn-outline-primary" (click)="sendQueue(7)">7 de uma vez</button>
+        <button type="button" class="btn btn-outline-primary" (click)="sendQueue(30)">30 de uma vez</button>
+        <button type="button" class="btn btn-outline-danger" (click)="dismissAll()">Fechar todos e esvaziar a fila</button>
+    </div>
+</demo-card>
+
+<!-- Fechamento -->
+<demo-card cardId="tg-fechamento" heading="Detectar fechamento" [code]="snippets['tg-fechamento']">
+    <p class="small text-body-secondary">O <code>Observable</code> de <code>send()</code> completa quando o toast fecha: sozinho, pelo X ou por <code>dismissAll()</code>.</p>
+    <div class="d-flex flex-wrap gap-2">
+        <button type="button" class="btn btn-outline-info" (click)="sendWithClose()">Enviar e aguardar</button>
+        <button type="button" class="btn btn-outline-danger" (click)="dismissAll()">dismissAll()</button>
+    </div>
+    <ol class="small mt-3 mb-0 ps-3" aria-live="polite">
+        @for (line of closeLog(); track $index) {
+            <li><code>{{ line }}</code></li>
+        } @empty {
+            <li class="list-unstyled ms-n3 text-body-secondary">Nenhum fechamento ainda.</li>
+        }
+    </ol>
+</demo-card>
+
+<!-- Pior caso -->
+<demo-card cardId="tg-pior" heading="Pior caso" [code]="snippets['tg-pior']">
+    <p class="small text-body-secondary">Título e mensagem enormes e sem espaços, HTML no texto (aparece como texto), duração 0 e as 7 posições ao mesmo tempo.</p>
+    <div class="d-flex flex-wrap gap-2">
+        <button type="button" class="btn btn-outline-secondary" (click)="sendWorst('long')">Texto enorme</button>
+        <button type="button" class="btn btn-outline-secondary" (click)="sendWorst('html')">HTML no texto</button>
+        <button type="button" class="btn btn-outline-secondary" (click)="sendWorst('zero')">Duração 0</button>
+        <button type="button" class="btn btn-outline-secondary" (click)="sendWorst('positions')">7 posições juntas</button>
+    </div>
+</demo-card>
+
+<!-- Teclado -->
+<demo-card cardId="tg-teclado" heading="Teclado, toque e leitor de tela">
+    <div class="table-responsive overflow-y-hidden">
+        <table class="table table-sm mb-0">
+            <caption class="visually-hidden">Interação com o toast</caption>
+            <thead><tr><th scope="col">Onde</th><th scope="col">Ação</th><th scope="col">Efeito</th></tr></thead>
+            <tbody>
+                <tr><td>Toast</td><td>Mouse em cima</td><td>Pausa a barra e o tempo; ao sair, segue do que restava.</td></tr>
+                <tr><td>Toast</td><td><kbd>Tab</kbd> até o X, <kbd>Enter</kbd> ou <kbd>Espaço</kbd></td><td>Fecha o toast.</td></tr>
+                <tr><td>Leitor de tela</td><td>Aviso e erro</td><td><code>role="alert"</code> e <code>aria-live="assertive"</code>.</td></tr>
+                <tr><td>Leitor de tela</td><td>Os outros estilos</td><td><code>role="status"</code> e <code>aria-live="polite"</code>.</td></tr>
+                <tr><td>Celular</td><td>&lt; 576 px</td><td>Colado no topo, com a largura cheia.</td></tr>
+            </tbody>
+        </table>
+    </div>
+</demo-card>
+
+<!-- Opções e funções -->
+<demo-card cardId="tg-api" heading="Opções e funções">
+    <div class="table-responsive overflow-y-hidden">
+        <table class="table table-sm mb-0">
+            <caption class="visually-hidden">Opções e funções do NgBsToastService</caption>
+            <thead><tr><th scope="col">Nome</th><th scope="col">Padrão</th><th scope="col">Efeito</th></tr></thead>
+            <tbody>
+                <tr><td><code>send(title, message, style?, duration?, options?)</code></td><td>—</td><td>Mostra o toast e devolve <code>Observable&lt;void&gt;</code> que completa ao fechar. <code>message</code> pode ser <code>null</code>.</td></tr>
+                <tr><td><code>style</code></td><td><code>primary</code></td><td><code>primary</code>, <code>secondary</code>, <code>success</code>, <code>danger</code>, <code>warning</code>, <code>info</code>, <code>light</code> ou <code>dark</code>.</td></tr>
+                <tr><td><code>duration</code></td><td>pelo estilo</td><td>Milissegundos: aviso 7000, erro 10000, o resto 4000.</td></tr>
+                <tr><td><code>options.theme</code></td><td>o do componente</td><td><code>bootstrap</code> (cor cheia) ou <code>bootstrap-dark</code> (tom suave).</td></tr>
+                <tr><td><code>options.position</code></td><td><code>top-end</code></td><td>Sete posições, de <code>top-start</code> a <code>bottom-end</code>.</td></tr>
+                <tr><td><code>dismiss(id)</code>, <code>dismissAll()</code></td><td>—</td><td>Fecha um toast pelo id interno, ou todos (mostrados e na fila).</td></tr>
+                <tr><td><code>[maxToastsPerPosition]</code></td><td>5</td><td>Quantos toasts uma posição mostra; os outros esperam.</td></tr>
+                <tr><td><code>[theme]</code></td><td><code>bootstrap</code></td><td>Tema usado quando o <code>send()</code> não passa o próprio.</td></tr>
+                <tr><td><code>resolveToastDuration(style)</code></td><td>—</td><td>Duração padrão de um estilo.</td></tr>
+            </tbody>
+        </table>
+    </div>
+</demo-card>
