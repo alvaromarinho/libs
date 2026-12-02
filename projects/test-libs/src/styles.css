@@ -459,3 +459,6 @@ html[data-plain] .content-panel dialog .btn-close::before {
 /* Larguras para mostrar o modo cartão por contêiner (página da tabela). */
 .demo-w-md { max-inline-size: 30rem; }
 .demo-w-sm { max-inline-size: 20rem; }
+
+/* Grade do mês em largura de leitura (páginas do calendário). */
+.demo-cal-sm { max-inline-size: 24rem; }

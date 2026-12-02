@@ -1,58 +1,161 @@
-<page-header [(toggleCode)]="toggleCode">Calendário</page-header>
-<ui-page-intro entry="@alvaromarinho/ui-core/calendar" names="createCalendar" />
+<page-header [showCode]="false">Calendário</page-header>
+<ui-page-intro entry="@alvaromarinho/ui-core/calendar" names="createCalendarGrid, createCalendar" />
 
 <p class="text-body-secondary">
     Datas entram e saem como texto <code>AAAA-MM-DD</code>, sem <code>Date</code> no caminho, então não há salto de fuso.
     A grade segue o padrão ARIA de grid: um dia na ordem do Tab, setas andam dia e semana, PageUp e PageDown trocam o mês.
-    O primeiro dia da semana vem do idioma.
+    O primeiro dia da semana vem do idioma. Esta página mostra cada opção e cada estado.
 </p>
 
-<ng-collapse [toggle]="toggleCode()">
-    <div class="card mb-4">
-        <div class="card-header"><i class="bi bi-code-slash me-1" aria-hidden="true"></i> Código</div>
-        <div class="card-body style-code">
-<pre><code class="language-typescript">import &#123; createCalendarGrid &#125; from '&#64;alvaromarinho/ui-core/calendar-grid';
-import &#123; createCalendar &#125; from '&#64;alvaromarinho/ui-core/calendar';
+<ui-page-index [sections]="sections" />
 
-const grid = createCalendarGrid(element, &#123;
-    value: '2026-12-01', min: '2026-11-01', max: '2027-01-31', locale: 'pt-BR',
-    labels: &#123; previous: 'Mês anterior', next: 'Próximo mês' &#125;,
-    onSelect: date =&gt; grid.update(&#123; value: date &#125;),
-&#125;);
+<!-- Grade do mês -->
+<demo-card cardId="cl-grade" heading="Grade do mês" [code]="snippets['cl-grade']">
+    <p class="small text-body-secondary">Só 30 dias para trás e 60 para a frente: os outros ficam desabilitados, mas recebem o foco. Hoje tem <code>aria-current="date"</code>.</p>
+    <div class="demo-cal-sm" #grid></div>
+    <p class="small mt-3 mb-0">Escolhido: <output aria-live="polite">{{ selected() }}</output></p>
+</demo-card>
 
-const agenda = createCalendar&lt;Visit&gt;(container, &#123;
-    locale: 'pt-BR',
-    labels: &#123; count: n =&gt; `$&#123;n&#125; eventos`, empty: 'Nenhum evento neste dia', allDay: 'Dia todo' &#125;,
-    onMonthChange: (&#123; first, last &#125;) =&gt; load(first, last),
-    onEventClick: visit =&gt; open(visit),
-&#125;);
-agenda.update(&#123; events &#125;);</code></pre>
+<!-- Calendário com eventos -->
+<demo-card cardId="cl-eventos" heading="Calendário com eventos" [code]="snippets['cl-eventos']">
+    <p class="small text-body-secondary">
+        A célula mostra os títulos até <code>maxPerDay</code> e o resto vira <code>+N</code>. A lista do dia escolhido fica embaixo da grade, com hora, título e descrição.
+        Um evento de vários dias aparece em todos os dias dele.
+    </p>
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+        <label class="small" for="cl-max">Eventos por dia na célula</label>
+        <input id="cl-max" type="number" class="form-control w-auto" min="1" max="10" [value]="maxPerDay()" (change)="setMaxPerDay(maxInput)" #maxInput>
+    </div>
+    <div #agenda></div>
+    <p class="small mt-3 mb-0">
+        Evento clicado: <output aria-live="polite">{{ clicked() }}</output><br>
+        Dias na tela: <output>{{ range() }}</output>
+    </p>
+</demo-card>
+
+<!-- Idioma -->
+<demo-card cardId="cl-idioma" heading="Idioma e primeiro dia da semana" [code]="snippets['cl-idioma']">
+    <p class="small text-body-secondary">
+        Nomes do mês e dos dias vêm do idioma. Em árabe o elemento ganha <code>dir="rtl"</code> e as setas esquerda e direita se invertem.
+        <code>firstDay</code> vence o idioma.
+    </p>
+    <div class="d-flex flex-wrap align-items-end gap-3 mb-3">
+        <div>
+            <label class="form-label small" for="cl-locale">Idioma</label>
+            <select id="cl-locale" class="form-select w-auto" (change)="setLocale(localeSelect)" #localeSelect>
+                @for (option of locales; track option.locale; let i = $index) {
+                    <option [value]="i" [selected]="i === localeIndex()">{{ option.label }}</option>
+                }
+            </select>
+        </div>
+        <div>
+            <label class="form-label small" for="cl-first">Primeiro dia</label>
+            <select id="cl-first" class="form-select w-auto" (change)="setFirstDay(firstSelect)" #firstSelect>
+                <option value="0">Do idioma</option>
+                <option value="1">Segunda</option>
+                <option value="6">Sábado</option>
+                <option value="7">Domingo</option>
+            </select>
         </div>
     </div>
-</ng-collapse>
+    <div class="demo-cal-sm" [attr.dir]="isRtl() ? 'rtl' : null" #localeGrid></div>
+</demo-card>
 
-<div class="row g-4">
-    <div class="col-12 col-xl-5">
-        <section class="card" aria-labelledby="demo-grid">
-            <h2 class="card-header fs-6 fw-normal" id="demo-grid">Grade do mês</h2>
-            <div class="card-body">
-                <p class="small text-body-secondary">Só 30 dias para trás e 60 para a frente: os outros ficam desabilitados, mas recebem o foco.</p>
-                <div #grid></div>
-                <p class="small mt-3 mb-0">Escolhido: <output aria-live="polite">{{ selected() }}</output></p>
-            </div>
-        </section>
+<!-- Conteúdo do dia -->
+<demo-card cardId="cl-render" heading="Conteúdo e nome acessível do dia" [code]="snippets['cl-render']">
+    <p class="small text-body-secondary">
+        <code>renderDay</code> põe um nó depois do número; <code>describeDay</code> acrescenta texto ao nome acessível (o conteúdo desenhado fica fora dele).
+        Aqui três dias têm marca.
+    </p>
+    <div class="demo-cal-sm" #renderGrid></div>
+    <p class="small mt-3 mb-0">Dia escolhido: <output aria-live="polite">{{ renderPicked() || 'nenhum' }}</output></p>
+</demo-card>
+
+<!-- Controle por código -->
+<demo-card cardId="cl-controle" heading="Controle por código" [code]="snippets['cl-controle']">
+    <p class="small text-body-secondary">
+        <code>update</code> troca o dia, o mês ou os eventos sem refazer a grade; o foco fica. <code>value()</code> e <code>range()</code> dizem o que está na tela.
+        29/02/2028 mostra o ano bissexto.
+    </p>
+    <div class="d-flex flex-wrap gap-2 mb-3">
+        <button type="button" class="btn btn-outline-secondary" (click)="goToday()">Hoje</button>
+        <button type="button" class="btn btn-outline-secondary" (click)="goMonth(-1)">Mês anterior</button>
+        <button type="button" class="btn btn-outline-secondary" (click)="goMonth(1)">Mês seguinte</button>
+        <button type="button" class="btn btn-outline-secondary" (click)="goLeapDay()">Ir para 29/02/2028</button>
+        <button type="button" class="btn btn-outline-secondary" (click)="clearEvents()">Limpar eventos</button>
+        <button type="button" class="btn btn-outline-secondary" (click)="restoreEvents()">Voltar os eventos</button>
     </div>
-    <div class="col-12 col-xl-7">
-        <section class="card" aria-labelledby="demo-agenda">
-            <h2 class="card-header fs-6 fw-normal" id="demo-agenda">Calendário com eventos</h2>
-            <div class="card-body">
-                <p class="small text-body-secondary">A lista do dia escolhido fica embaixo da grade; em contêiner estreito, cada evento vira um ponto.</p>
-                <div #agenda></div>
-                <p class="small mt-3 mb-0">
-                    Evento clicado: <output aria-live="polite">{{ clicked() }}</output><br>
-                    Dias na tela: <output>{{ range() }}</output>
-                </p>
-            </div>
-        </section>
+    <div #control></div>
+    <p class="small mt-3 mb-1">Dia: <output>{{ controlValue() }}</output> · Tela: <output>{{ controlRange() }}</output></p>
+    <ul class="small mb-0 ps-3">
+        @for (line of controlLog(); track $index) {
+            <li>{{ line }}</li>
+        } @empty {
+            <li>nenhum ainda</li>
+        }
+    </ul>
+</demo-card>
+
+<!-- Pior caso -->
+<demo-card cardId="cl-pior" heading="Pior caso" [code]="snippets['cl-pior']">
+    <p class="small text-body-secondary">
+        Hoje tem 12 compromissos (a célula mostra 3 e <code>+9</code>); um projeto de 38 dias atravessa a virada do mês; um título comprido quebra a linha. O mês de seis meses à frente não tem evento.
+    </p>
+    <div class="d-flex flex-wrap gap-2 mb-3">
+        <button type="button" class="btn btn-outline-secondary" (click)="goWorstMonth()">Mês cheio</button>
+        <button type="button" class="btn btn-outline-secondary" (click)="goEmptyMonth()">Mês sem evento</button>
     </div>
-</div>
+    <div #worst></div>
+    <p class="small mt-3 mb-0">Evento clicado: <output aria-live="polite">{{ worstClicked() }}</output></p>
+</demo-card>
+
+<!-- Contêiner estreito -->
+<demo-card cardId="cl-estreito" heading="Contêiner estreito" [code]="snippets['cl-estreito']">
+    <p class="small text-body-secondary">Com menos de 36rem de largura do contêiner (não da janela) cada evento vira um ponto na célula. A lista do dia continua embaixo.</p>
+    <div class="demo-w-sm">
+        <div #narrow></div>
+    </div>
+</demo-card>
+
+<!-- Teclado -->
+<demo-card cardId="cl-teclado" heading="Teclado, toque e movimento">
+    <div class="table-responsive overflow-y-hidden">
+        <table class="table table-sm mb-0">
+            <caption class="visually-hidden">Teclas e gestos da grade do calendário</caption>
+            <thead><tr><th scope="col">Tecla</th><th scope="col">Efeito</th></tr></thead>
+            <tbody>
+                <tr><td><kbd>Tab</kbd></td><td>Entra na grade num só dia (o escolhido, ou hoje); outro <kbd>Tab</kbd> sai.</td></tr>
+                <tr><td><kbd>←</kbd> <kbd>→</kbd></td><td>Um dia; em <code>dir="rtl"</code> as direções se invertem.</td></tr>
+                <tr><td><kbd>↑</kbd> <kbd>↓</kbd></td><td>Uma semana.</td></tr>
+                <tr><td><kbd>Home</kbd> <kbd>End</kbd></td><td>Início e fim da semana.</td></tr>
+                <tr><td><kbd>PageUp</kbd> <kbd>PageDown</kbd></td><td>Mês anterior e seguinte; com <kbd>Shift</kbd>, o ano.</td></tr>
+                <tr><td><kbd>Enter</kbd> <kbd>Espaço</kbd></td><td>Escolhe o dia. Dia fora de <code>min</code> e <code>max</code> recebe o foco, mas não escolhe.</td></tr>
+                <tr><td>Toque</td><td>Alvo de 44 px com <code>pointer: coarse</code>; os botões de mês usam <code>aria-disabled</code> nos limites, então o foco não cai.</td></tr>
+                <tr><td>Movimento</td><td>O mês novo desliza do lado dele; com <code>prefers-reduced-motion: reduce</code> nada se mexe.</td></tr>
+            </tbody>
+        </table>
+    </div>
+</demo-card>
+
+<!-- Opções -->
+<demo-card cardId="cl-opcoes" heading="Opções e funções">
+    <div class="table-responsive overflow-y-hidden">
+        <table class="table table-sm mb-0">
+            <caption class="visually-hidden">Opções e funções do calendário</caption>
+            <thead><tr><th scope="col">Nome</th><th scope="col">Padrão</th><th scope="col">Efeito</th></tr></thead>
+            <tbody>
+                <tr><td><code>createCalendarGrid(el, options)</code></td><td>—</td><td>Grade do mês; devolve <code>update</code>, <code>focus</code> e <code>destroy</code>.</td></tr>
+                <tr><td><code>value</code>, <code>month</code>, <code>min</code>, <code>max</code></td><td>hoje</td><td>Dia escolhido, mês mostrado e limites (<code>AAAA-MM-DD</code>, <code>AAAA-MM</code>).</td></tr>
+                <tr><td><code>locale</code>, <code>firstDay</code></td><td>idioma do aparelho</td><td>Textos e primeiro dia da semana (1 segunda … 7 domingo).</td></tr>
+                <tr><td><code>renderDay</code>, <code>describeDay</code></td><td>—</td><td>Conteúdo depois do número e texto no nome acessível.</td></tr>
+                <tr><td><code>onSelect</code>, <code>onMonthChange</code></td><td>—</td><td>Dia escolhido e mês trocado.</td></tr>
+                <tr><td><code>createCalendar(el, options)</code></td><td>—</td><td>Grade com eventos e lista do dia; <code>update</code>, <code>range()</code>, <code>value()</code>, <code>destroy</code>.</td></tr>
+                <tr><td><code>events[]</code></td><td>—</td><td><code>start</code>, <code>end</code>, <code>title</code>, <code>color</code>, <code>description</code> e campos seus; hora opcional (<code>AAAA-MM-DDTHH:mm</code>).</td></tr>
+                <tr><td><code>maxPerDay</code></td><td><code>3</code></td><td>Títulos na célula antes do <code>+N</code>.</td></tr>
+                <tr><td><code>labels</code></td><td>inglês</td><td><code>previous</code>, <code>next</code>, <code>count</code>, <code>more</code>, <code>empty</code>, <code>allDay</code>.</td></tr>
+                <tr><td><code>onEventClick</code>, <code>onMonthChange</code></td><td>—</td><td>Evento clicado e dias na tela (<code>first</code> a <code>last</code>) para buscar os eventos.</td></tr>
+                <tr><td>Funções puras</td><td>—</td><td><code>isDate</code>, <code>today</code>, <code>addDays</code>, <code>addMonths</code>, <code>weekday</code>, <code>monthWeeks</code>, <code>moveDate</code>, <code>clampDate</code>, <code>toUtcDate</code>, <code>isRtl</code>.</td></tr>
+            </tbody>
+        </table>
+    </div>
+</demo-card>
