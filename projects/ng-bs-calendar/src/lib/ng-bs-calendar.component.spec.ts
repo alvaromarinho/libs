@@ -434,6 +434,43 @@ describe('NgBsCalendarComponent', () => {
     });
   });
 
+  describe('start changing after init', () => {
+    it('re-anchors and emits changeWeek when start changes', async () => {
+      await create([]);
+      let range: any = null;
+      component.changeWeek.subscribe(r => range = r);
+
+      fixture.componentRef.setInput('start', '2026-07-19');
+      await fixture.whenStable();
+
+      expect(schedule().week[0].label).toBe('2026-07-19');
+      expect(range).toEqual({ start: '2026-07-19', end: '2026-07-25' });
+    });
+
+    it('does not emit changeWeek on the first binding', async () => {
+      fixture = TestBed.createComponent(NgBsCalendarComponent);
+      component = fixture.componentInstance;
+      const ranges: any[] = [];
+      component.changeWeek.subscribe(r => ranges.push(r));
+      fixture.componentRef.setInput('start', SUNDAY);
+      await fixture.whenStable();
+      expect(ranges).toEqual([]);
+    });
+  });
+
+  describe('loading', () => {
+    it('replaces the grid with an in-flow status spinner', async () => {
+      await create([]);
+      fixture.componentRef.setInput('loading', true);
+      await fixture.whenStable();
+      const el: HTMLElement = fixture.nativeElement;
+      expect(el.querySelector('#schedule')).toBeNull();
+      const spinner = el.querySelector('.spinner-border')!;
+      expect(spinner.getAttribute('role')).toBe('status');
+      expect(el.querySelector('.position-absolute')).toBeNull();
+    });
+  });
+
   describe('view toggling', () => {
     it('rebuilds the schedule and emits changeWeek when view changes after init', async () => {
       await create([]);

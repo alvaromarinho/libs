@@ -8,7 +8,7 @@ export const SNIPPETS: Record<string, string> = {
 // changeWeek: { start, end } do intervalo exibido; clickEmptyCell: { day, hour }`,
 
     'cal-horario': `<ng-bs-calendar
-    [data]="agenda" view="day"
+    [data]="workday" view="day"
     startHour="08:00" endHour="17:00" [slotMinutes]="15"
     [breakHours]="[{ start: '12:00', end: '13:00' }]" />
 

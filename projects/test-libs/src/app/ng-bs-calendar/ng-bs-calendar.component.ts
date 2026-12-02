@@ -25,6 +25,15 @@ const event = (id: number, title: string, color: string, offset: number, start: 
     id, title, color, start: at(offset, start), end: at(endOffset, end),
 });
 
+// Entrada inválida cai no padrão, e a grade não muda: a nota diz o que o componente fez.
+const WORST_NOTES: Partial<Record<WorstKind, string>> = {
+    loading: 'A grade dá lugar ao indicador de carregamento.',
+    slot: 'slotMinutes 17 não divide 1440: o componente usa 30 minutos e avisa no console. A grade fica igual à normal.',
+    start: 'startHour "8:00" não bate com um slot (falta o zero): o componente usa 00:00 e avisa no console. A grade fica igual à normal.',
+    end: 'endHour "25:00" não existe: o componente usa 24:00 e avisa no console. A grade fica igual à normal.',
+    breaks: 'Das três faixas, só 10:00–11:00 vale (aparece hachurada). 12:10 não bate com um slot e 15:00–14:00 tem início depois do fim: as duas são ignoradas, com aviso no console.',
+};
+
 const BASE: Worst = { data: [], loading: false, slotMinutes: 30, startHour: '00:00', endHour: '24:00', breakHours: [] };
 
 @Component({
@@ -67,6 +76,13 @@ export class BsCalendarExampleComponent {
     readonly tomorrow = dayjs().add(1, 'day').format('YYYY-MM-DD');
     readonly yesterday = dayjs().subtract(1, 'day').format('YYYY-MM-DD');
 
+    // Sem evento dentro da pausa de 12:00 às 13:00, para a faixa aparecer inteira.
+    readonly workday: CalendarData[] = [
+        event(1, 'Reunião', '#0d6efd', 0, '09:00', '10:30'),
+        event(2, 'Atendimento', '#198754', 0, '13:00', '14:00'),
+        event(3, 'Revisão', '#fd7e14', 0, '15:00', '16:00'),
+    ];
+
     readonly agenda: CalendarData[] = [
         { ...event(1, 'Reunião', '#0d6efd', 0, '09:00', '10:30'), description: 'Sala 2' },
         event(2, 'Almoço', '#198754', 0, '12:00', '13:00'),
@@ -104,6 +120,7 @@ export class BsCalendarExampleComponent {
 
     worst = signal<Worst>(BASE);
     worstLabel = signal('Normal');
+    worstNote = signal('');
 
     // ---------- ações ----------
 
@@ -136,7 +153,7 @@ export class BsCalendarExampleComponent {
     }
 
     codeJump(offsetDays: number): void {
-        this.codeStart.set(dayjs().add(offsetDays, 'day').format('YYYY-MM-DD'));
+        this.codeStart.update(start => dayjs(start).add(offsetDays, 'day').format('YYYY-MM-DD'));
     }
 
     codeReceive(range: { start: string; end: string }): void {
@@ -146,6 +163,7 @@ export class BsCalendarExampleComponent {
     setWorst(kind: WorstKind): void {
         const label = this.worstKinds.find(item => item.kind === kind)!.label;
         this.worstLabel.set(label);
+        this.worstNote.set(WORST_NOTES[kind] ?? '');
         const crowd = Array.from({ length: 10 }, (_, index) => event(index + 1, `E${index + 1}`, '#0d6efd', 0, '10:00', '11:00'));
         const changes: Record<WorstKind, Partial<Worst>> = {
             empty: { data: [] },

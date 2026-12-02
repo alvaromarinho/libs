@@ -35,7 +35,7 @@
 <demo-card cardId="cal-horario" heading="Faixa de horário, slot e pausa" [code]="snippets['cal-horario']">
     <p class="small text-body-secondary">
         <code>startHour</code> e <code>endHour</code> cortam a grade; <code>slotMinutes</code> precisa dividir 1440 sem resto;
-        <code>breakHours</code> bloqueia faixas (célula cinza, sem clique) e não esconde evento já marcado nela.
+        <code>breakHours</code> bloqueia faixas (célula hachurada, sem clique) e não esconde evento já marcado nela.
     </p>
     <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
         <button type="button" class="btn btn-sm btn-outline-primary" [class.active]="businessHours()" [attr.aria-pressed]="businessHours()" (click)="businessHours.set(!businessHours())">Horário 08:00–17:00</button>
@@ -48,7 +48,7 @@
         </select>
     </div>
     <ng-bs-calendar
-        [data]="agenda" [start]="now" view="day"
+        [data]="workday" [start]="now" view="day"
         [startHour]="businessHours() ? '08:00' : '00:00'" [endHour]="businessHours() ? '17:00' : '24:00'"
         [slotMinutes]="slotMinutes()" [breakHours]="lunch() ? lunchBreak : noBreak" />
 </demo-card>
@@ -66,7 +66,7 @@
 <demo-card cardId="cal-codigo" heading="Navegação por código" [code]="snippets['cal-codigo']">
     <p class="small text-body-secondary">
         Com <code>showButtons</code> desligado, <code>prevWeek()</code>, <code>todayWeek()</code> e <code>nextWeek()</code> navegam pela referência do componente.
-        <code>start</code> define o primeiro dia; <code>changeWeek</code> informa o intervalo exibido, para o chamador buscar os dados.
+        <code>start</code> define o primeiro dia e, ao mudar, reposiciona o calendário e emite <code>changeWeek</code> (os botões de <code>start</code> somam e subtraem 14 dias do valor atual); <code>changeWeek</code> informa o intervalo exibido, para o chamador buscar os dados.
     </p>
     <div class="d-flex flex-wrap gap-2 mb-3">
         <div class="btn-group btn-group-sm" role="group" aria-label="Visão">
@@ -97,7 +97,7 @@
             <button type="button" class="btn btn-outline-secondary btn-sm" (click)="setWorst(item.kind)">{{ item.label }}</button>
         }
     </div>
-    <p class="small mb-3" role="status">Caso: {{ worstLabel() }}</p>
+    <p class="small mb-3" role="status">Caso: {{ worstLabel() }}@if (worstNote()) { <span class="text-body-secondary"> — {{ worstNote() }}</span> }</p>
     <div class="position-relative">
         <ng-bs-calendar
             [data]="worst().data" [start]="now" [view]="worst().data === null || worst().data!.length < 10 ? 'week' : 'day'" [loading]="worst().loading"
@@ -130,7 +130,7 @@
             <thead><tr><th scope="col">Nome</th><th scope="col">Padrão</th><th scope="col">Efeito</th></tr></thead>
             <tbody>
                 <tr><td><code>data</code></td><td><code>[]</code></td><td>Eventos: <code>&#123; id, title, start, end, color, description? &#125;</code>, datas ISO sem fuso.</td></tr>
-                <tr><td><code>start</code></td><td>semana de hoje</td><td>Primeiro dia (<code>YYYY-MM-DD</code>); em semana, alinha ao domingo.</td></tr>
+                <tr><td><code>start</code></td><td>semana de hoje</td><td>Primeiro dia (<code>YYYY-MM-DD</code>); em semana, alinha ao domingo. Mudar depois do init reposiciona e emite <code>changeWeek</code>.</td></tr>
                 <tr><td><code>view</code></td><td><code>week</code></td><td><code>week</code> ou <code>day</code>.</td></tr>
                 <tr><td><code>showButtons</code></td><td><code>true</code></td><td>Botões «, HOJE e ».</td></tr>
                 <tr><td><code>startHour</code>, <code>endHour</code></td><td><code>00:00</code>, <code>24:00</code></td><td>Faixa exibida; precisa bater com um slot.</td></tr>

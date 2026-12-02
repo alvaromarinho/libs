@@ -228,7 +228,7 @@ export class AppComponent {
 |---------------|-------------------|--------------|-------------|
 | `data`        | `CalendarData[]`  | `[]`         | Array of calendar events. Reactive — can be replaced after init (e.g. `[data]="events$ \| async"` resolving, or the host refetching after `changeWeek`); the grid recomputes overlap sizing and redraws. The objects you pass are not modified. Doesn't re-emit `changeWeek` on its own (that'd loop back into the fetch that changed `data`). |
 | `loading`     | `boolean`         | `false`      | Shows loading state |
-| `start`       | `string`          | current week (today in `view: 'day'`) | Start date in 'YYYY-MM-DD' format. Read once on init; navigate with the buttons afterwards. |
+| `start`       | `string`          | current week (today in `view: 'day'`) | Start date in 'YYYY-MM-DD' format. Changing it after init re-anchors the calendar and emits `changeWeek`; the buttons navigate from there. |
 | `showButtons` | `boolean`         | `true`       | Show/hide navigation buttons |
 | `view`        | `'week' \| 'day'` | `'week'`     | Grid mode — `'day'` shows a single day filling the available width (no forced horizontal scroll), navigating one day at a time. The library doesn't auto-switch by viewport; bind it yourself, e.g. `[view]="isMobile() ? 'day' : 'week'"` from `BreakpointObserver`. Reactive — can be toggled after init; toggling re-anchors on the day currently visible (not necessarily "today") and re-emits `changeWeek` for the new range. A `CalendarView` type (`'week' | 'day'`) is exported for typing your own state. |
 

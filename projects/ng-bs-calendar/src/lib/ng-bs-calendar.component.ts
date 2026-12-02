@@ -194,6 +194,20 @@ export class NgBsCalendarComponent implements OnInit, OnDestroy {
                 previousView = view;
             });
         });
+
+        // Mudar `start` depois do init reposiciona o calendário e emite `changeWeek`, como a navegação.
+        let startSeen = false;
+        let previousStart: string | undefined;
+        effect(() => {
+            const start = this.start();
+            untracked(() => {
+                if (startSeen && start && start !== previousStart) {
+                    this.navigate(start);
+                }
+                startSeen = true;
+                previousStart = start;
+            });
+        });
     }
 
     ngOnInit(): void {
