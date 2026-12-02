@@ -126,7 +126,7 @@ export class AppComponent {
 | Input                | Type      | Default | Description                           |
 |----------------------|-----------|---------|---------------------------------------|
 | `toggle`             | `boolean` | `false` | Controls the collapse/expand state    |
-| `transitionDuration` | `number`  | 500     | Durations of transition               |
+| `transitionDuration` | `number`  | 500     | Expand time in ms; collapse takes 60% of it |
 
 ### Component
 
@@ -377,17 +377,7 @@ export class FormSectionComponent {
 
 ### Custom Animation Duration
 
-You can customize the transition by overriding the CSS:
-
-```css
-ng-collapse ::ng-deep .ng-collapse {
-  transition: max-height 0.5s ease-in-out !important;
-}
-
-ng-collapse ::ng-deep .ng-collapse.show {
-  transition: max-height 0.7s ease-in !important;
-}
-```
+Use the `transitionDuration` input (milliseconds, default 500). Collapsing takes 60% of it (300 ms by default). The easing is fixed in the component CSS.
 
 ### Custom Max Height
 
