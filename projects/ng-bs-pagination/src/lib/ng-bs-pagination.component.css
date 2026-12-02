@@ -12,3 +12,12 @@
         min-height: 44px;
     }
 }
+
+/* Nine page numbers plus the edge buttons do not fit in a phone width: wrap instead of widening the page. */
+nav {
+    max-width: 100%;
+}
+
+.pagination {
+    flex-wrap: wrap;
+}

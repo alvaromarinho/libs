@@ -274,4 +274,34 @@ describe('NgBsPaginationComponent', () => {
             expect(wrapper().classList).toContain('flex-row-reverse');
         });
     });
+
+    describe('inputs outside the possible range', () => {
+        const infoText = (): string => el().querySelector('.small')?.textContent?.trim() ?? '';
+        const activePage = (): string => el().querySelector('.page-item.active')?.textContent?.trim() ?? '';
+
+        it('clamps a current beyond the last page to the last page', async () => {
+            await set(() => { host.total.set(124); host.current.set(99); });
+            expect(activePage()).toBe('13');
+            expect(infoText()).toBe('Mostrando 121–124 de 124');
+        });
+
+        it('clamps a current below 1 to the first page', async () => {
+            await set(() => { host.total.set(124); host.current.set(-3); });
+            expect(activePage()).toBe('1');
+            expect(infoText()).toBe('Mostrando 1–10 de 124');
+        });
+
+        it('treats itemPerPage 0 as 1 instead of an infinite page count', async () => {
+            await set(() => { host.total.set(3); host.itemPerPage.set(0); });
+            expect(el().querySelectorAll('.page-item.active ~ .page-item').length).toBeGreaterThan(0);
+            expect(infoText()).toBe('Mostrando 1–1 de 3');
+        });
+
+        it('marks the disabled edge buttons with aria-disabled', async () => {
+            await set(() => host.current.set(1));
+            const buttons = el().querySelectorAll<HTMLButtonElement>('.page-item.disabled .page-link');
+            expect(buttons.length).toBe(2);
+            buttons.forEach(button => expect(button.getAttribute('aria-disabled')).toBe('true'));
+        });
+    });
 });

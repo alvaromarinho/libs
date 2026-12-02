@@ -47,13 +47,18 @@ export class NgBsPaginationComponent {
 
     protected readonly infoTemplate = contentChild<TemplateRef<PaginationInfoContext>>(TemplateRef);
 
-    protected readonly totalPages = computed(() => Math.ceil(this.total() / this.itemPerPage()) || 1);
+    // Entradas fora do possível (0 por página, página 99 de 13, total negativo) valem como o limite mais próximo.
+    protected readonly perPage = computed(() => Math.max(1, Math.floor(this.itemPerPage()) || 1));
+
+    protected readonly totalPages = computed(() => Math.ceil(Math.max(0, this.total()) / this.perPage()) || 1);
+
+    protected readonly currentPage = computed(() => Math.min(Math.max(1, Math.floor(this.current()) || 1), this.totalPages()));
 
     protected readonly pages = computed(() => {
         const maxPages = Math.max(1, this.maxPagesToShow());
         const half = Math.floor(maxPages / 2);
 
-        let start = Math.max(1, this.current() - half);
+        let start = Math.max(1, this.currentPage() - half);
         const end = Math.min(this.totalPages(), start + maxPages - 1);
         start = Math.max(1, end - maxPages + 1);
 
@@ -61,10 +66,10 @@ export class NgBsPaginationComponent {
     });
 
     protected readonly infoContext = computed<PaginationInfoContext>(() => {
-        const total = this.total();
-        const current = this.current();
-        const start = total === 0 ? 0 : (current - 1) * this.itemPerPage() + 1;
-        const end = Math.min(current * this.itemPerPage(), total);
+        const total = Math.max(0, this.total());
+        const current = this.currentPage();
+        const start = total === 0 ? 0 : (current - 1) * this.perPage() + 1;
+        const end = Math.min(current * this.perPage(), total);
         return { start, end, total, current, totalPages: this.totalPages() };
     });
 
@@ -87,17 +92,17 @@ export class NgBsPaginationComponent {
     });
 
     protected goTo(page: number): void {
-        if (page < 1 || page > this.totalPages() || page === this.current()) return;
+        if (page < 1 || page > this.totalPages() || page === this.currentPage()) return;
         this.change.emit(page);
     }
 
     protected goFirst(): void {
-        if (this.current() === 1) return;
+        if (this.currentPage() === 1) return;
         this.first.emit(1);
     }
 
     protected goLast(): void {
-        if (this.current() === this.totalPages()) return;
+        if (this.currentPage() === this.totalPages()) return;
         this.last.emit(this.totalPages());
     }
 

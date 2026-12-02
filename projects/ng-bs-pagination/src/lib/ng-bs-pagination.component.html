@@ -15,34 +15,34 @@
             <ul class="pagination mb-0" [class]="sizeClass()">
 
                 @if (firstLast().show) {
-                    <li class="page-item" [class.disabled]="current() === 1">
-                        <button class="page-link" type="button" (click)="goFirst()" title="Primeira página">
+                    <li class="page-item" [class.disabled]="currentPage() === 1">
+                        <button class="page-link" type="button" (click)="goFirst()" title="Primeira página" [attr.aria-disabled]="currentPage() === 1 ? 'true' : null">
                             <span [attr.aria-hidden]="firstLast().mode === 'icon' ? 'true' : null">{{ firstLast().labels.first }}</span>
                         </button>
                     </li>
                 }
 
-                <li class="page-item" [class.disabled]="current() === 1">
-                    <button class="page-link" type="button" (click)="goTo(current() - 1)" title="Página anterior">
+                <li class="page-item" [class.disabled]="currentPage() === 1">
+                    <button class="page-link" type="button" (click)="goTo(currentPage() - 1)" title="Página anterior" [attr.aria-disabled]="currentPage() === 1 ? 'true' : null">
                         <span [attr.aria-hidden]="prevNext().mode === 'icon' ? 'true' : null">{{ prevNext().labels.prev }}</span>
                     </button>
                 </li>
 
                 @for (page of pages(); track page) {
-                    <li class="page-item" [class.active]="page === current()">
-                        <button class="page-link" type="button" (click)="goTo(page)" [attr.aria-current]="page === current() ? 'page' : null">{{ page }}</button>
+                    <li class="page-item" [class.active]="page === currentPage()">
+                        <button class="page-link" type="button" (click)="goTo(page)" [attr.aria-current]="page === currentPage() ? 'page' : null">{{ page }}</button>
                     </li>
                 }
 
-                <li class="page-item" [class.disabled]="current() === totalPages()">
-                    <button class="page-link" type="button" (click)="goTo(current() + 1)" title="Próxima página">
+                <li class="page-item" [class.disabled]="currentPage() === totalPages()">
+                    <button class="page-link" type="button" (click)="goTo(currentPage() + 1)" title="Próxima página" [attr.aria-disabled]="currentPage() === totalPages() ? 'true' : null">
                         <span [attr.aria-hidden]="prevNext().mode === 'icon' ? 'true' : null">{{ prevNext().labels.next }}</span>
                     </button>
                 </li>
 
                 @if (firstLast().show) {
-                    <li class="page-item" [class.disabled]="current() === totalPages()">
-                        <button class="page-link" type="button" (click)="goLast()" title="Última página">
+                    <li class="page-item" [class.disabled]="currentPage() === totalPages()">
+                        <button class="page-link" type="button" (click)="goLast()" title="Última página" [attr.aria-disabled]="currentPage() === totalPages() ? 'true' : null">
                             <span [attr.aria-hidden]="firstLast().mode === 'icon' ? 'true' : null">{{ firstLast().labels.last }}</span>
                         </button>
                     </li>

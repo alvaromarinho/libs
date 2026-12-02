@@ -1,122 +1,153 @@
-<page-header [(toggleCode)]="toggleCode">ng-bs-pagination</page-header>
+<page-header [showCode]="false">ng-bs-pagination</page-header>
+<ui-page-intro entry="ng-bs-pagination" names="NgBsPaginationComponent" />
 
-<p class="text-muted">
-    Componente de paginação configurável para Angular + Bootstrap 5. A propriedade <code>current</code> é
-    sempre de mão única — o componente nunca a altera diretamente, apenas emite <code>change</code>,
-    <code>first</code> e <code>last</code> para que o consumidor atualize o estado.
+<p class="text-body-secondary">
+    Paginação configurável para Angular e Bootstrap 5. A entrada <code>current</code> é de mão única: o componente nunca a altera,
+    só emite <code>change</code>, <code>first</code> e <code>last</code>, e quem usa atualiza o estado.
+    Esta página mostra cada variação e cada estado; o índice leva direto à seção.
 </p>
 
-<div class="d-flex flex-wrap gap-2 mb-4">
-    <span class="chip"><i class="bi bi-check2 text-success"></i> Layouts split/center/stacked</span>
-    <span class="chip"><i class="bi bi-check2 text-success"></i> Janela de páginas configurável</span>
-    <span class="chip"><i class="bi bi-check2 text-success"></i> Botões primeira/última</span>
-    <span class="chip"><i class="bi bi-check2 text-success"></i> Tamanhos sm/md/lg</span>
-    <span class="chip"><i class="bi bi-check2 text-success"></i> Texto de info customizável</span>
-    <span class="chip"><i class="bi bi-check2 text-success"></i> Navegação por texto ou ícone</span>
-</div>
+<ui-page-index [sections]="sections" />
 
-<ng-collapse [toggle]="toggleCode()">
-    <div class="card mb-4">
-        <div class="card-header">
-            <i class="bi bi-code-slash me-1"></i> Código
+<!-- Layouts -->
+<demo-card cardId="pg-layouts" heading="Layouts e posição da informação" [code]="snippets['pg-layouts']">
+    <p class="small text-body-secondary">Três layouts (<code>stacked</code>, <code>split</code>, <code>center</code>), cada um com a informação no início ou no fim.</p>
+    @for (item of layouts; track item.label; let index = $index) {
+        <p class="small fw-semibold mb-1" [class.mt-4]="index > 0">{{ item.label }}</p>
+        <ng-bs-pagination
+            [total]="124" [current]="layoutPages()[index]" [itemPerPage]="10"
+            [layout]="{ type: item.type, infoPosition: item.end ? 'end' : 'start' }"
+            (change)="setLayoutPage(index, $event)" (first)="setLayoutPage(index, $event)" (last)="setLayoutPage(index, $event)" />
+    }
+</demo-card>
+
+<!-- Janela de páginas -->
+<demo-card cardId="pg-janela" heading="Janela de páginas" [code]="snippets['pg-janela']">
+    <p class="small text-body-secondary">Quantos números aparecem ao mesmo tempo; a janela acompanha a página atual e encosta nas pontas.</p>
+    @for (size of windows; track size; let index = $index) {
+        <p class="small fw-semibold mb-1" [class.mt-4]="index > 0"><code>maxPagesToShow</code> = {{ size }}</p>
+        <ng-bs-pagination
+            [total]="124" [current]="windowPages()[index]" [itemPerPage]="10" [maxPagesToShow]="size" [layout]="{ type: 'center', showInfo: false }"
+            (change)="setWindowPage(index, $event)" (first)="setWindowPage(index, $event)" (last)="setWindowPage(index, $event)" />
+    }
+</demo-card>
+
+<!-- Botões e tamanhos -->
+<demo-card cardId="pg-botoes" heading="Botões e tamanhos" [code]="snippets['pg-botoes']">
+    <p class="small text-body-secondary">Ícones ou texto nos botões de navegação e nas pontas; tamanhos <code>sm</code>, <code>md</code> e <code>lg</code>; pontas opcionais.</p>
+    <p class="small fw-semibold mb-1">Ícones (padrão)</p>
+    <ng-bs-pagination [total]="124" [current]="buttons().icons" [layout]="{ type: 'center', showInfo: false }"
+        (change)="setButtons('icons', $event)" (first)="setButtons('icons', $event)" (last)="setButtons('icons', $event)" />
+    <p class="small fw-semibold mb-1 mt-4">Pequeno, sem as pontas, navegação em texto</p>
+    <ng-bs-pagination [total]="124" [current]="buttons().small" size="sm" [layout]="{ type: 'center', showInfo: false }"
+        [firstLast]="{ show: false }" [prevNext]="{ mode: 'text', labels: { prev: 'Anterior', next: 'Próxima' } }"
+        (change)="setButtons('small', $event)" />
+    <p class="small fw-semibold mb-1 mt-4">Grande, pontas em texto</p>
+    <ng-bs-pagination [total]="124" [current]="buttons().large" size="lg" [layout]="{ type: 'center', showInfo: false }"
+        [firstLast]="{ mode: 'text', labels: { first: 'Início', last: 'Fim' } }"
+        (change)="setButtons('large', $event)" (first)="setButtons('large', $event)" (last)="setButtons('large', $event)" />
+</demo-card>
+
+<!-- Texto de informação -->
+<demo-card cardId="pg-info" heading="Texto de informação" [code]="snippets['pg-info']">
+    <p class="small text-body-secondary">Um <code>&lt;ng-template&gt;</code> dentro do componente troca o "Mostrando X–Y de Z". Ele recebe <code>start</code>, <code>end</code>, <code>total</code>, <code>current</code> e <code>totalPages</code>. <code>showInfo: false</code> tira o bloco.</p>
+    <p class="small fw-semibold mb-1">Texto próprio</p>
+    <ng-bs-pagination [total]="124" [current]="info().template" [layout]="{ type: 'split' }"
+        (change)="setInfo('template', $event)" (first)="setInfo('template', $event)" (last)="setInfo('template', $event)">
+        <ng-template let-start="start" let-end="end" let-total="total" let-current="current" let-totalPages="totalPages">
+            Registros <strong>{{ start }}</strong> a <strong>{{ end }}</strong> de <strong>{{ total }}</strong> (página {{ current }} de {{ totalPages }})
+        </ng-template>
+    </ng-bs-pagination>
+    <p class="small fw-semibold mb-1 mt-4">Sem informação</p>
+    <ng-bs-pagination [total]="124" [current]="info().hidden" [layout]="{ type: 'split', showInfo: false }"
+        (change)="setInfo('hidden', $event)" (first)="setInfo('hidden', $event)" (last)="setInfo('hidden', $event)" />
+</demo-card>
+
+<!-- Controle por código -->
+<demo-card cardId="pg-controle" heading="Controle por código" [code]="snippets['pg-controle']">
+    <p class="small text-body-secondary">Mude as entradas e use a paginação: o registro mostra cada evento emitido. Nada é emitido ao clicar na página atual ou num botão desabilitado.</p>
+    <div class="row g-3 mb-3">
+        <div class="col-6 col-md-3">
+            <label class="form-label" for="pg-total">Total</label>
+            <input id="pg-total" class="form-control" type="number" min="0" [value]="total()" (input)="setNumber('total', $event)">
         </div>
-        <div class="card-body style-code">
-<pre><code class="language-html">&lt;ng-bs-pagination
-    [total]="124" [current]="current()" [itemPerPage]="10"
-    (change)="current.set($event)" (first)="current.set($event)" (last)="current.set($event)"&gt;
-&lt;/ng-bs-pagination&gt;</code></pre>
+        <div class="col-6 col-md-3">
+            <label class="form-label" for="pg-per">Por página</label>
+            <input id="pg-per" class="form-control" type="number" min="1" [value]="perPage()" (input)="setNumber('perPage', $event)">
+        </div>
+        <div class="col-6 col-md-3">
+            <label class="form-label" for="pg-max">Números visíveis</label>
+            <input id="pg-max" class="form-control" type="number" min="1" [value]="maxPages()" (input)="setNumber('maxPages', $event)">
+        </div>
+        <div class="col-6 col-md-3">
+            <label class="form-label" for="pg-current">Página atual</label>
+            <input id="pg-current" class="form-control" type="number" [value]="current()" (input)="setNumber('current', $event)">
         </div>
     </div>
-</ng-collapse>
+    <ng-bs-pagination
+        [total]="total()" [current]="current()" [itemPerPage]="perPage()" [maxPagesToShow]="maxPages()"
+        (change)="receive('change', $event)" (first)="receive('first', $event)" (last)="receive('last', $event)" />
+    <ol class="small mt-3 mb-0 ps-3" aria-live="polite">
+        @for (line of events(); track $index) {
+            <li><code>{{ line }}</code></li>
+        } @empty {
+            <li class="list-unstyled ms-n3 text-body-secondary">Nenhum evento ainda.</li>
+        }
+    </ol>
+</demo-card>
 
-<div class="card mb-4">
-    <div class="card-header">Padrão (split, info à esquerda)</div>
-    <div class="card-body">
-        <ng-bs-pagination
-            [total]="124" [current]="current1()" [itemPerPage]="10"
-            (change)="current1.set($event)" (first)="current1.set($event)" (last)="current1.set($event)">
-        </ng-bs-pagination>
+<!-- Pior caso -->
+<demo-card cardId="pg-pior" heading="Pior caso" [code]="snippets['pg-pior']">
+    <p class="small text-body-secondary">Total zero, página única, página fora do intervalo (acima e abaixo), zero itens por página e números enormes. Em cada caso o texto de informação e a janela precisam fazer sentido.</p>
+    <div class="d-flex flex-wrap gap-2 mb-3">
+        @for (item of worstKinds; track item.kind) {
+            <button type="button" class="btn btn-outline-secondary" (click)="setWorst(item.kind)">{{ item.label }}</button>
+        }
     </div>
-</div>
+    <p class="small mb-3" role="status">Entradas: <code>total={{ worst().total }}</code>, <code>itemPerPage={{ worst().perPage }}</code>, <code>current={{ worst().current }}</code></p>
+    <ng-bs-pagination
+        [total]="worst().total" [current]="worst().current" [itemPerPage]="worst().perPage" [layout]="{ type: 'split' }"
+        (change)="setWorstPage($event)" (first)="setWorstPage($event)" (last)="setWorstPage($event)" />
+    @if (worst().total === 0 || worst().total <= worst().perPage) {
+        <p class="small text-body-secondary mb-0">Com uma página só (ou nenhuma), o componente inteiro some, informação junto.</p>
+    }
+</demo-card>
 
-<div class="card mb-4">
-    <div class="card-header">Empilhado (<code>layout: &#123; type: 'stacked', infoPosition: 'end' &#125;</code>)</div>
-    <div class="card-body">
-        <ng-bs-pagination
-            [total]="124" [current]="current4()" [itemPerPage]="10"
-            [layout]="{ type: 'stacked', infoPosition: 'end' }"
-            (change)="current4.set($event)" (first)="current4.set($event)" (last)="current4.set($event)">
-        </ng-bs-pagination>
+<!-- Teclado -->
+<demo-card cardId="pg-teclado" heading="Teclado e toque">
+    <div class="table-responsive overflow-y-hidden">
+        <table class="table table-sm mb-0">
+            <caption class="visually-hidden">Teclas e gestos da paginação</caption>
+            <thead><tr><th scope="col">Onde</th><th scope="col">Ação</th><th scope="col">Efeito</th></tr></thead>
+            <tbody>
+                <tr><td>Botões</td><td><kbd>Tab</kbd></td><td>Passa de botão em botão, na ordem da tela.</td></tr>
+                <tr><td>Botão</td><td><kbd>Enter</kbd> ou <kbd>Espaço</kbd></td><td>Vai para a página; na atual ou desabilitado, não emite nada.</td></tr>
+                <tr><td>Página atual</td><td>Leitor de tela</td><td><code>aria-current="page"</code>.</td></tr>
+                <tr><td>Região</td><td>Leitor de tela</td><td><code>&lt;nav aria-label="Paginação"&gt;</code>.</td></tr>
+            </tbody>
+        </table>
     </div>
-</div>
+</demo-card>
 
-<div class="card mb-4">
-    <div class="card-header">Split, info à direita (<code>layout: &#123; infoPosition: 'end' &#125;</code>)</div>
-    <div class="card-body">
-        <ng-bs-pagination
-            [total]="124" [current]="current2()" [itemPerPage]="10"
-            [layout]="{ type: 'split', infoPosition: 'end' }"
-            (change)="current2.set($event)" (first)="current2.set($event)" (last)="current2.set($event)">
-        </ng-bs-pagination>
+<!-- Entradas e saídas -->
+<demo-card cardId="pg-api" heading="Entradas e saídas">
+    <div class="table-responsive overflow-y-hidden">
+        <table class="table table-sm mb-0">
+            <caption class="visually-hidden">Entradas e saídas do NgBsPaginationComponent</caption>
+            <thead><tr><th scope="col">Nome</th><th scope="col">Padrão</th><th scope="col">Efeito</th></tr></thead>
+            <tbody>
+                <tr><td><code>total</code></td><td>0</td><td>Quantidade de itens.</td></tr>
+                <tr><td><code>current</code></td><td>1</td><td>Página atual (de mão única).</td></tr>
+                <tr><td><code>itemPerPage</code></td><td>10</td><td>Itens por página.</td></tr>
+                <tr><td><code>maxPagesToShow</code></td><td>5</td><td>Quantos números aparecem.</td></tr>
+                <tr><td><code>size</code></td><td><code>md</code></td><td><code>sm</code>, <code>md</code> ou <code>lg</code>.</td></tr>
+                <tr><td><code>layout</code></td><td><code>stacked</code>, <code>start</code>, com informação</td><td><code>&#123; type, infoPosition, showInfo &#125;</code>.</td></tr>
+                <tr><td><code>prevNext</code></td><td>ícones</td><td><code>&#123; mode: 'icon' | 'text', labels: &#123; prev, next &#125; &#125;</code>.</td></tr>
+                <tr><td><code>firstLast</code></td><td>com ícones</td><td><code>&#123; show, mode, labels: &#123; first, last &#125; &#125;</code>.</td></tr>
+                <tr><td><code>(change)</code></td><td>—</td><td>Número da página, anterior ou próxima.</td></tr>
+                <tr><td><code>(first)</code>, <code>(last)</code></td><td>—</td><td>Página 1 e a última página.</td></tr>
+                <tr><td><code>&lt;ng-template&gt;</code></td><td>"Mostrando X–Y de Z"</td><td>Texto de informação próprio, com <code>start</code>, <code>end</code>, <code>total</code>, <code>current</code> e <code>totalPages</code>.</td></tr>
+            </tbody>
+        </table>
     </div>
-</div>
-
-<div class="card mb-4">
-    <div class="card-header">Centralizado (<code>layout: &#123; type: 'center' &#125;</code>)</div>
-    <div class="card-body">
-        <ng-bs-pagination
-            [total]="124" [current]="current3()" [itemPerPage]="10"
-            [layout]="{ type: 'center' }"
-            (change)="current3.set($event)" (first)="current3.set($event)" (last)="current3.set($event)">
-        </ng-bs-pagination>
-    </div>
-</div>
-
-<div class="card mb-4">
-    <div class="card-header">Centralizado, info à direita</div>
-    <div class="card-body">
-        <ng-bs-pagination
-            [total]="124" [current]="current3()" [itemPerPage]="10"
-            [layout]="{ type: 'center', infoPosition: 'end' }"
-            (change)="current3.set($event)" (first)="current3.set($event)" (last)="current3.set($event)">
-        </ng-bs-pagination>
-    </div>
-</div>
-
-<div class="card mb-4">
-    <div class="card-header">Sem primeira/última, navegação em texto, tamanho pequeno</div>
-    <div class="card-body">
-        <p class="text-muted small mb-2"><code>[firstLast]="&#123; show: false &#125;"</code> e <code>[prevNext]="&#123; mode: 'text', labels: &#123; ... &#125; &#125;"</code></p>
-        <ng-bs-pagination
-            [total]="124" [current]="current5()" [itemPerPage]="10" size="sm"
-            [firstLast]="{ show: false }"
-            [prevNext]="{ mode: 'text', labels: { prev: 'Anterior', next: 'Próxima' } }"
-            (change)="current5.set($event)" (first)="current5.set($event)" (last)="current5.set($event)">
-        </ng-bs-pagination>
-    </div>
-</div>
-
-<div class="card mb-4">
-    <div class="card-header">Tamanho grande, primeira/última em texto</div>
-    <div class="card-body">
-        <ng-bs-pagination
-            [total]="124" [current]="current6()" [itemPerPage]="10" size="lg"
-            [firstLast]="{ mode: 'text', labels: { first: 'Início', last: 'Fim' } }"
-            (change)="current6.set($event)" (first)="current6.set($event)" (last)="current6.set($event)">
-        </ng-bs-pagination>
-    </div>
-</div>
-
-<div class="card">
-    <div class="card-header">Info customizada via <code>ng-template</code></div>
-    <div class="card-body">
-        <p class="text-muted small mb-2">Substitui o texto "Mostrando X–Y de Z" projetando seu próprio template com acesso a <code>start</code>, <code>end</code> e <code>total</code>.</p>
-        <ng-bs-pagination
-            [total]="124" [current]="current7()" [itemPerPage]="10"
-            (change)="current7.set($event)" (first)="current7.set($event)" (last)="current7.set($event)">
-            <ng-template let-start="start" let-end="end" let-total="total">
-                Exibindo registros <strong>{{ start }}</strong> a <strong>{{ end }}</strong> de <strong>{{ total }}</strong>
-            </ng-template>
-        </ng-bs-pagination>
-    </div>
-</div>
+</demo-card>
