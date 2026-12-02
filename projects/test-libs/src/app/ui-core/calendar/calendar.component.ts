@@ -271,13 +271,11 @@ export class CalendarExampleComponent {
     }
 
     private dayMark(date: string): Node | null {
-        const label = this.holidays.get(date);
-        if (!label) {
+        if (!this.holidays.has(date)) {
             return null;
         }
         const mark = document.createElement('span');
-        mark.className = 'badge text-bg-warning d-block mt-1';
-        mark.textContent = label.split(' ')[0];
+        mark.className = 'demo-cal-dot';
         return mark;
     }
 

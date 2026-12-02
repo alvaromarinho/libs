@@ -462,3 +462,22 @@ html[data-plain] .content-panel dialog .btn-close::before {
 
 /* Grade do mês em largura de leitura (páginas do calendário). */
 .demo-cal-sm { max-inline-size: 24rem; }
+
+/* Marca de dia na demo do calendário: um ponto na base da célula. */
+.demo-cal-dot {
+    display: block;
+    inline-size: 0.375rem;
+    block-size: 0.375rem;
+    margin-inline: auto;
+    border-radius: 50%;
+    background-color: var(--bs-warning);
+}
+
+.demo-cal-dot-legend {
+    display: inline-block;
+    margin-inline: 0 0.25rem;
+}
+
+html[data-plain] .demo-cal-dot {
+    background-color: var(--am-warning);
+}

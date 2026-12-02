@@ -130,7 +130,7 @@ grid.destroy();
 - Today has `aria-current="date"`, the selected day `aria-selected="true"`, days of the months around it `data-am-outside`, and days outside `min`/`max` `aria-disabled="true"` (they keep the focus but do not select). The month buttons use `aria-disabled` at the bounds too, so the focus never drops.
 - A new month slides in from its side (next from the inline end, previous from the start) with the Web Animations API; nothing moves with `prefers-reduced-motion: reduce`.
 - The first day of the week comes from the locale (`Intl.Locale` week info, else CLDR data for the region); `firstDay` (1 = Monday … 7 = Sunday) overrides it.
-- `renderDay(date)` adds content after the day number (`Node`, or a string as text); `describeDay(date)` adds text to the day's accessible name, which hides that content.
+- `renderDay(date)` adds content after the day number (`Node`, or a string as text). In the plain grid it sits on the bottom edge of the cell, out of the flow, so the number never moves: use small marks (a dot, a letter). In the calendar with events the cell grows for it; `describeDay(date)` adds text to the day's accessible name, which hides that content.
 - Pure helpers for the same strings: `isDate`, `today`, `addDays`, `addMonths` (31/01 + 1 month = last day of February), `weekday`, `firstDayOfWeek`, `monthWeeks`, `moveDate`, `clampDate`, `resolveLocale`, `toUtcDate` (a `Date` at 00:00 UTC, for `Intl.DateTimeFormat` with `timeZone: 'UTC'`) and `isRtl(element)`.
 
 ## Calendar with events

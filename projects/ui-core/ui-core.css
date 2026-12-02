@@ -737,6 +737,20 @@
     font-size: 0.75rem;
 }
 
+/* The plain grid (not inside .am-events): the extra content sits on the bottom edge of the cell, out of the flow,
+   so the day number keeps the same line in every cell. It is meant for small marks (a dot, a letter). */
+.am-calendar:where(:not(.am-events .am-calendar)) :where(td) {
+    position: relative;
+}
+
+.am-calendar:where(:not(.am-events .am-calendar)) :where(.am-calendar-extra) {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: 0.125rem;
+    line-height: 1;
+    pointer-events: none;
+}
+
 @media (hover: hover) {
     .am-calendar :where(td:not([aria-selected="true"], [aria-disabled="true"]):hover, .am-calendar-prev:not([aria-disabled]):hover, .am-calendar-next:not([aria-disabled]):hover) {
         background: var(--am-hover, rgb(0 0 0 / 0.06));

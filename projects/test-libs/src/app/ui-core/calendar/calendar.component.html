@@ -64,10 +64,11 @@
 <!-- Conteúdo do dia -->
 <demo-card cardId="cl-render" heading="Conteúdo e nome acessível do dia" [code]="snippets['cl-render']">
     <p class="small text-body-secondary">
-        <code>renderDay</code> põe um nó depois do número; <code>describeDay</code> acrescenta texto ao nome acessível (o conteúdo desenhado fica fora dele).
-        Aqui três dias têm marca.
+        <code>renderDay</code> põe uma marca pequena na base da célula, sem mexer no número; <code>describeDay</code> acrescenta o texto ao nome acessível,
+        que é o que o leitor de tela lê (a marca desenhada fica fora dele). A cor não é o único sinal: a legenda abaixo diz o que é.
     </p>
     <div class="demo-cal-sm" #renderGrid></div>
+    <p class="small text-body-secondary mt-2 mb-0"><span class="demo-cal-dot demo-cal-dot-legend" aria-hidden="true"></span> Dia com marca: feriado, prazo ou reunião (o nome fica no leitor de tela).</p>
     <p class="small mt-3 mb-0">Dia escolhido: <output aria-live="polite">{{ renderPicked() || 'nenhum' }}</output></p>
 </demo-card>
 
