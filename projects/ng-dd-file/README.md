@@ -191,8 +191,8 @@ export class AppComponent {
 | `labels`         | `{ text: string, btn: string }`   | `{ text: 'Arraste e solte os arquivos', btn: 'SELECIONE O ARQUIVO' }` | Drag area text and button label |
 | `maxFiles`       | `number`                          | -       | Maximum number of files allowed, counting `filesList` |
 | `maxFileSize`    | `number` (KB)                     | -       | Maximum size per file in kilobytes |
-| `maxTotalSize`   | `number` (KB)                     | -       | Maximum total size of all files in kilobytes |
-| `multiple`       | `boolean`                         | `false` | Allow multiple file selection |
+| `maxTotalSize`   | `number` (KB)                     | -       | Maximum total size of the list plus the new batch in kilobytes. Files refused by size, type or count are not summed; going over rejects the whole batch |
+| `multiple`       | `boolean`                         | `false` | Allow multiple file selection in the file picker. Dropping several files always works: use `maxFiles` to limit |
 | `typeFileAccept` | `string`                          | `'*'`   | File type filter (e.g., 'image/*', '.pdf', etc.) |
 
 ### Outputs
@@ -626,7 +626,9 @@ export class AppComponent {
 
 4. **Accept types**: Use standard HTML accept patterns: `'image/*'`, `'.pdf,.doc'`, etc.
 
-5. **Error handling**: The `fileError` event returns a `FileError` object with `type`, `message`, and optionally `file` properties, allowing for detailed error handling and user feedback.
+5. **Drag highlight**: the drop area highlights only for files (not dragged text) and keeps the highlight while the pointer moves over its children.
+
+6. **Error handling**: The `fileError` event returns a `FileError` object with `type`, `message`, and optionally `file` properties, allowing for detailed error handling and user feedback.
 
 ---
 

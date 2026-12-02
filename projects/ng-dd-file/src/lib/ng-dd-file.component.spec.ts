@@ -9,9 +9,10 @@ function makeFile(name: string, sizeKb: number, type: string): File {
     return new File([new Uint8Array(sizeKb * 1024)], name, { type });
 }
 
-function dragEvent(type: string, files: File[] = []): Event {
+function dragEvent(type: string, files: File[] = [], extra: { types?: string[], relatedTarget?: Node } = {}): Event {
     const event = new Event(type, { bubbles: true, cancelable: true });
-    Object.defineProperty(event, 'dataTransfer', { value: { files } });
+    Object.defineProperty(event, 'dataTransfer', { value: { files, types: extra.types ?? ['Files'] } });
+    Object.defineProperty(event, 'relatedTarget', { value: extra.relatedTarget ?? null });
     return event;
 }
 
@@ -180,6 +181,19 @@ describe('NgDdFileComponent', () => {
             expect(host.errors.map(e => [e.type, e.file?.name])).toEqual([['count', 'c.png']]);
         });
 
+        it('does not count a file refused by size or type in maxTotalSize', async () => {
+            await set(() => {
+                host.maxTotalSize.set(300);
+                host.maxFileSize.set(200);
+                host.typeFileAccept.set('.pdf');
+            });
+
+            await choose([makeFile('big.pdf', 250, 'application/pdf'), makeFile('a.txt', 100, 'text/plain'), makeFile('ok.pdf', 100, 'application/pdf')]);
+
+            expect(host.errors.map(e => [e.type, e.file?.name])).toEqual([['size', 'big.pdf'], ['type', 'a.txt']]);
+            expect(host.added[0].map(f => f.name)).toEqual(['ok.pdf']);
+        });
+
         it('counts a pending batch against maxTotalSize', async () => {
             await set(() => host.maxTotalSize.set(15));
 
@@ -301,6 +315,26 @@ describe('NgDdFileDirective', () => {
         zone.dispatchEvent(dragEvent('dragleave'));
         await fixture.whenStable();
         expect(zone.classList).not.toContain('fileover');
+    });
+
+    it('keeps fileover when the pointer moves to a child of the zone', async () => {
+        const child = zone.appendChild(document.createElement('p'));
+        zone.dispatchEvent(dragEvent('dragover'));
+        child.dispatchEvent(dragEvent('dragleave', [], { relatedTarget: zone }));
+        await fixture.whenStable();
+        expect(zone.classList).toContain('fileover');
+
+        child.dispatchEvent(dragEvent('dragleave', [], { relatedTarget: document.body }));
+        await fixture.whenStable();
+        expect(zone.classList).not.toContain('fileover');
+    });
+
+    it('does not highlight when the dragged item is not a file', async () => {
+        const over = dragEvent('dragover', [], { types: ['text/plain'] });
+        zone.dispatchEvent(over);
+        await fixture.whenStable();
+        expect(zone.classList).not.toContain('fileover');
+        expect(over.defaultPrevented).toBe(true);
     });
 
     it('emits droppedFile and clears fileover on drop', async () => {

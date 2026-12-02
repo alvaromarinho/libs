@@ -72,14 +72,6 @@ export class NgDdFileComponent {
         const maxFiles = this.maxFiles();
         const files: FileWithBase64[] = [];
 
-        if (maxTotalSize) {
-            const total = [...current, ...selected].reduce((sum, file) => sum + file.size, 0);
-            if (total > maxTotalSize * 1024) {
-                this.fileError.emit({ type: 'total', message: 'Capacidade máxima dos arquivos atingida!' });
-                return;
-            }
-        }
-
         const available = maxFiles ? Math.max(0, maxFiles - current.length) : Infinity;
 
         for (const file of selected) {
@@ -99,6 +91,15 @@ export class NgDdFileComponent {
             }
 
             files.push(file);
+        }
+
+        // Só os arquivos aceitos entram na soma: o recusado por tamanho, tipo ou quantidade não derruba o lote.
+        if (maxTotalSize && files.length) {
+            const total = [...current, ...files].reduce((sum, file) => sum + file.size, 0);
+            if (total > maxTotalSize * 1024) {
+                this.fileError.emit({ type: 'total', message: 'Capacidade máxima dos arquivos atingida!' });
+                return;
+            }
         }
 
         this.pending = [...this.pending, ...files];

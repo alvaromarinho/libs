@@ -1,81 +1,141 @@
-<page-header [(toggleCode)]="toggleCode">ng-dd-file</page-header>
+<page-header [showCode]="false">ng-dd-file</page-header>
+<ui-page-intro entry="ng-dd-file" names="NgDdFileComponent" />
 
-<p class="text-muted">
-    Componente de upload de arquivos por arrastar-e-soltar (ou seleção manual) para Angular, com
-    validação de tamanho/tipo e preview automático de imagens em base64. O componente não guarda
-    estado próprio — <code>filesList</code> é controlado pelo consumidor via os eventos
-    <code>filesAdd</code>/<code>fileRemove</code>.
+<p class="text-body-secondary">
+    Envio de arquivos por arrastar e soltar ou pelo seletor, com limite de quantidade e de tamanho, filtro por tipo e preview de imagem em base64.
+    O componente não guarda estado: <code>filesList</code> é do consumidor, que atualiza em <code>filesAdd</code> e <code>fileRemove</code>.
+    Esta página mostra cada opção; o índice leva direto à seção.
 </p>
 
-<div class="d-flex flex-wrap gap-2 mb-4">
-    <span class="chip"><i class="bi bi-check2 text-success"></i> Drag &amp; drop + clique</span>
-    <span class="chip"><i class="bi bi-check2 text-success"></i> Preview de imagens</span>
-    <span class="chip"><i class="bi bi-check2 text-success"></i> Limite por arquivo e total</span>
-    <span class="chip"><i class="bi bi-check2 text-success"></i> Filtro por tipo de arquivo</span>
-    <span class="chip"><i class="bi bi-check2 text-success"></i> Múltiplos arquivos</span>
-    <span class="chip"><i class="bi bi-check2 text-success"></i> Labels customizáveis (i18n)</span>
-</div>
+<ui-page-index [sections]="sections" />
 
-<ng-collapse [toggle]="toggleCode()">
-    <div class="card mb-4">
-        <div class="card-header">
-            <i class="bi bi-code-slash me-1"></i> Código
+<!-- Básico e preview -->
+<demo-card cardId="dd-basico" heading="Básico e preview de imagem" [code]="snippets['dd-basico']">
+    <p class="small text-body-secondary">Solte ou escolha vários arquivos. Imagens chegam com <code>base64</code>; o consumidor decide como mostrar.</p>
+    <ng-dd-file
+        [btnClass]="{ file: 'btn btn-primary', remove: 'btn btn-sm btn-danger' }"
+        [filesList]="lists().basic" [multiple]="true"
+        (filesAdd)="add('basic', $event)" (fileRemove)="remove('basic', $event.index)" />
+    @if (lists().basic.length) {
+        <div class="d-flex flex-wrap gap-2 mt-3">
+            @for (file of lists().basic; track file) {
+                <figure class="m-0 text-center small" style="width: 6rem">
+                    @if (file.base64) {
+                        <img [src]="file.base64" [alt]="file.name" class="img-thumbnail" style="width: 6rem; height: 6rem; object-fit: cover">
+                    } @else {
+                        <div class="border rounded d-flex align-items-center justify-content-center text-body-secondary" style="width: 6rem; height: 6rem">sem preview</div>
+                    }
+                    <figcaption class="text-truncate" [title]="file.name">{{ file.name }}</figcaption>
+                    <figcaption class="text-body-secondary">{{ size(file) }}</figcaption>
+                </figure>
+            }
         </div>
-        <div class="card-body style-code">
-Typescript:
-<pre><code class="language-js">files = signal&lt;File[]&gt;([]);
+    }
+</demo-card>
 
-onFilesAdd(newFiles: File[]) &#123;
-    this.files.update(existing => [...existing, ...newFiles]);
-&#125;</code></pre>
-Template:
-<pre><code class="language-html">&lt;ng-dd-file
-    [btnClass]="&#123; file: 'btn btn-primary', remove: 'btn btn-sm btn-danger' &#125;"
-    [filesList]="files()"
-    [maxFiles]="3"
-    [maxFileSize]="200"
-    [maxTotalSize]="300"
-    (fileError)="lastError.set($event.message)"
-    (fileRemove)="files.set([])"
-    (filesAdd)="onFilesAdd($event)"
-/&gt;</code></pre>
-        </div>
+<!-- Limites -->
+<demo-card cardId="dd-limites" heading="Limites" [code]="snippets['dd-limites']">
+    <p class="small text-body-secondary">Máximo de <strong>3 arquivos</strong>, <strong>200 KB</strong> por arquivo e <strong>300 KB</strong> no total. Cada recusa emite <code>fileError</code>.</p>
+    <ng-dd-file
+        [btnClass]="{ file: 'btn btn-primary', remove: 'btn btn-sm btn-danger' }"
+        [filesList]="lists().limits" [multiple]="true"
+        [maxFiles]="3" [maxFileSize]="200" [maxTotalSize]="300"
+        (filesAdd)="add('limits', $event)" (fileRemove)="remove('limits', $event.index)" (fileError)="fail('limits', $event)" />
+    <div class="d-flex align-items-center gap-2 mt-3">
+        <p class="small fw-semibold mb-0">Erros emitidos</p>
+        <button type="button" class="btn btn-sm btn-outline-secondary" (click)="clearErrors('limits')">Limpar</button>
     </div>
-</ng-collapse>
-
-<div class="card">
-    <div class="card-header">Demo</div>
-    <div class="card-body">
-        <p class="text-muted small mb-2">
-            Limite configurado neste exemplo: máximo de <strong>3 arquivos</strong>, <strong>200 KB</strong> por
-            arquivo e <strong>300 KB</strong> no total — exceder qualquer um dispara o evento <code>fileError</code>.
-        </p>
-
-        @if (files().length) {
-            <div class="alert alert-success py-1 mb-2 small">
-                <strong>{{ files().length }} arquivo(s) adicionado(s):</strong>
-                @for (f of files(); track f.name) {
-                    <span class="badge bg-secondary ms-1">{{ f.name }}</span>
-                }
-            </div>
+    <ol class="small mt-2 mb-0 ps-3" aria-live="polite">
+        @for (line of errors().limits; track $index) {
+            <li><code>{{ line }}</code></li>
+        } @empty {
+            <li class="list-unstyled ms-n3 text-body-secondary">Nenhum erro ainda.</li>
         }
-        @if (lastError()) {
-            <div class="alert alert-danger py-1 mb-2 small">
-                <strong>Erro:</strong> {{ lastError() }}
-            </div>
-        }
+    </ol>
+</demo-card>
 
-        <ng-dd-file
-            [btnClass]="{ file: 'btn btn-primary', remove: 'btn btn-sm btn-danger' }"
-            [filesList]="files()"
-            [labels]="{ text: 'Arraste e solte os arquivos', btn: 'SELECIONE O ARQUIVO' }"
-            [maxFiles]="3"
-            [maxFileSize]="200"
-            [maxTotalSize]="300"
-            typeFileAccept="*"
-            (fileError)="lastError.set($event.message)"
-            (fileRemove)="onFilesRemove($event)"
-            (filesAdd)="onFilesAdd($event)">
-        </ng-dd-file>
+<!-- Tipos aceitos -->
+<demo-card cardId="dd-tipos" heading="Tipos aceitos" [code]="snippets['dd-tipos']">
+    <p class="small text-body-secondary">Escolha o filtro e tente enviar outro tipo: o arquivo é recusado com <code>type</code>.</p>
+    <label class="form-label" for="dd-accept">typeFileAccept</label>
+    <select id="dd-accept" class="form-select mb-3" [value]="accept()" (change)="setAccept($event)">
+        @for (item of accepts; track item.value) {
+            <option [value]="item.value">{{ item.label }}</option>
+        }
+    </select>
+    <ng-dd-file
+        [btnClass]="{ file: 'btn btn-primary', remove: 'btn btn-sm btn-danger' }"
+        [filesList]="lists().type" [multiple]="true" [typeFileAccept]="accept()"
+        (filesAdd)="add('type', $event)" (fileRemove)="remove('type', $event.index)" (fileError)="fail('type', $event)" />
+    <ol class="small mt-3 mb-0 ps-3" aria-live="polite">
+        @for (line of errors().type; track $index) {
+            <li><code>{{ line }}</code></li>
+        } @empty {
+            <li class="list-unstyled ms-n3 text-body-secondary">Nenhum erro ainda.</li>
+        }
+    </ol>
+</demo-card>
+
+<!-- Arquivo único -->
+<demo-card cardId="dd-unico" heading="Arquivo único" [code]="snippets['dd-unico']">
+    <p class="small text-body-secondary">Com <code>maxFiles</code> = 1, a área de soltar some depois do primeiro arquivo e volta ao remover.</p>
+    <ng-dd-file
+        [btnClass]="{ file: 'btn btn-primary', remove: 'btn btn-sm btn-danger' }"
+        [filesList]="lists().single" [multiple]="false" [maxFiles]="1"
+        (filesAdd)="add('single', $event)" (fileRemove)="remove('single', $event.index)" (fileError)="fail('single', $event)" />
+    <ol class="small mt-3 mb-0 ps-3" aria-live="polite">
+        @for (line of errors().single; track $index) {
+            <li><code>{{ line }}</code></li>
+        } @empty {
+            <li class="list-unstyled ms-n3 text-body-secondary">Nenhum erro ainda.</li>
+        }
+    </ol>
+</demo-card>
+
+<!-- Textos e classes -->
+<demo-card cardId="dd-visual" heading="Textos e classes" [code]="snippets['dd-visual']">
+    <p class="small text-body-secondary">Os textos da área de soltar e as classes dos botões são do consumidor.</p>
+    <ng-dd-file
+        [labels]="{ text: 'Drop the files here', btn: 'CHOOSE FILES' }"
+        [btnClass]="{ file: 'btn btn-outline-primary', remove: 'btn btn-sm btn-outline-danger' }"
+        [filesList]="lists().labels" [multiple]="true"
+        (filesAdd)="add('labels', $event)" (fileRemove)="remove('labels', $event.index)" />
+</demo-card>
+
+<!-- Teclado -->
+<demo-card cardId="dd-teclado" heading="Teclado e toque">
+    <div class="table-responsive overflow-y-hidden">
+        <table class="table table-sm mb-0">
+            <caption class="visually-hidden">Teclas e gestos do ng-dd-file</caption>
+            <thead><tr><th scope="col">Onde</th><th scope="col">Ação</th><th scope="col">Efeito</th></tr></thead>
+            <tbody>
+                <tr><td>Botão de seleção</td><td><kbd>Enter</kbd> ou <kbd>Espaço</kbd></td><td>Abre o seletor de arquivos do sistema.</td></tr>
+                <tr><td>Botão Remover</td><td><kbd>Enter</kbd> ou <kbd>Espaço</kbd></td><td>Emite <code>fileRemove</code>.</td></tr>
+                <tr><td>Área de soltar</td><td>Arrastar</td><td>Só com mouse ou toque no sistema; sem mouse, o botão de seleção é o caminho.</td></tr>
+            </tbody>
+        </table>
     </div>
-</div>
+</demo-card>
+
+<!-- Entradas e saídas -->
+<demo-card cardId="dd-api" heading="Entradas e saídas">
+    <div class="table-responsive overflow-y-hidden">
+        <table class="table table-sm mb-0">
+            <caption class="visually-hidden">Entradas e saídas do NgDdFileComponent</caption>
+            <thead><tr><th scope="col">Nome</th><th scope="col">Padrão</th><th scope="col">Efeito</th></tr></thead>
+            <tbody>
+                <tr><td><code>filesList</code></td><td>—</td><td>Arquivos mostrados na lista (do consumidor).</td></tr>
+                <tr><td><code>multiple</code></td><td>—</td><td>Só o seletor nativo aceita vários arquivos; soltar vários vale sempre. Para limitar, use <code>maxFiles</code>.</td></tr>
+                <tr><td><code>maxFiles</code></td><td>sem limite</td><td>Máximo na lista; atingido, a área de soltar dá lugar à mensagem.</td></tr>
+                <tr><td><code>maxFileSize</code></td><td>sem limite</td><td>KB por arquivo.</td></tr>
+                <tr><td><code>maxTotalSize</code></td><td>sem limite</td><td>KB somados (lista e lote novo, sem os recusados por tamanho, tipo ou quantidade). Estourar recusa o lote inteiro.</td></tr>
+                <tr><td><code>typeFileAccept</code></td><td><code>*</code></td><td>Extensão, curinga de MIME ou MIME exato, separados por vírgula.</td></tr>
+                <tr><td><code>labels</code></td><td>pt-BR</td><td><code>&#123; text, btn &#125;</code>.</td></tr>
+                <tr><td><code>btnClass</code></td><td>—</td><td><code>&#123; file, remove &#125;</code>.</td></tr>
+                <tr><td><code>(filesAdd)</code></td><td>—</td><td>Arquivos aceitos do lote, imagens já com <code>base64</code>.</td></tr>
+                <tr><td><code>(fileRemove)</code></td><td>—</td><td><code>&#123; file, index &#125;</code>.</td></tr>
+                <tr><td><code>(fileError)</code></td><td>—</td><td><code>&#123; type, message, file? &#125;</code>, com <code>type</code> em <code>size</code>, <code>total</code>, <code>type</code> ou <code>count</code>.</td></tr>
+            </tbody>
+        </table>
+    </div>
+</demo-card>

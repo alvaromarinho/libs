@@ -19,12 +19,19 @@ export class NgDdFileDirective {
     protected onDragOver(event: DragEvent): void {
         event.preventDefault();
         event.stopPropagation();
-        this.fileOver.set(true);
+        // Texto ou link arrastado não são arquivos: sem destaque.
+        const types = event.dataTransfer?.types;
+        this.fileOver.set(!types || Array.from(types).includes('Files'));
     }
 
     protected onDragLeave(event: DragEvent): void {
         event.preventDefault();
         event.stopPropagation();
+        // Passar para um filho da área dispara dragleave: o destaque só sai ao deixar a área.
+        const target = event.currentTarget as Node | null;
+        if (target && event.relatedTarget instanceof Node && target.contains(event.relatedTarget)) {
+            return;
+        }
         this.fileOver.set(false);
     }
 
