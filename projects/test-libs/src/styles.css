@@ -484,3 +484,6 @@ html[data-plain] .demo-cal-dot {
 
 /* Campo de data em largura de leitura (página do seletor de data). */
 .demo-w-field { max-inline-size: 18rem; }
+
+/* Seletor de mês e ano com outra cor de destaque (página do ng-month-year-picker). */
+.mym-purple { --ng-month-year-picker-primary: #6f42c1; }

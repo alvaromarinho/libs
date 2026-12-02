@@ -1,52 +1,148 @@
-<page-header [(toggleCode)]="toggleCode">ng-month-year-picker</page-header>
+<page-header [showCode]="false">ng-month-year-picker</page-header>
+<ui-page-intro entry="ng-month-year-picker" names="NgMonthYearPickerComponent" />
 
-<p class="text-muted">
-    Dropdown seletor de mês/ano para Angular. O valor é
-    sempre uma <code>string</code> no formato <code>YYYY-MM</code>, o componente emite
-    <code>valueChange</code> e o consumidor decide se atualiza (ou não) o valor exibido.
+<p class="text-body-secondary">
+    Seletor de mês e ano para Angular, sem Bootstrap nem ícones externos. O valor é sempre uma <code>string</code> <code>YYYY-MM</code>;
+    o componente só emite <code>valueChange</code> e quem usa decide se atualiza o valor.
+    O índice leva direto à seção.
 </p>
 
-<div class="d-flex flex-wrap gap-2 mb-4">
-    <span class="chip"><i class="bi bi-check2 text-success"></i> Valor em formato <code>YYYY-MM</code></span>
-    <span class="chip"><i class="bi bi-check2 text-success"></i> Navegação entre anos</span>
-    <span class="chip"><i class="bi bi-check2 text-success"></i> Nomes de mês customizáveis</span>
-    <span class="chip"><i class="bi bi-check2 text-success"></i> Fecha ao clicar fora</span>
-    <span class="chip"><i class="bi bi-check2 text-success"></i> Botão "Hoje"</span>
-    <span class="chip"><i class="bi bi-check2 text-success"></i> Suporte a <code>disabled</code></span>
-    <span class="chip"><i class="bi bi-check2 text-success"></i> Sem Bootstrap nem ícones externos</span>
-    <span class="chip"><i class="bi bi-check2 text-success"></i> Tema via CSS custom properties</span>
-</div>
+<ui-page-index [sections]="sections" />
 
-<ng-collapse [toggle]="toggleCode()">
-    <div class="card mb-4">
-        <div class="card-header">
-            <i class="bi bi-code-slash me-1"></i> Código
-        </div>
-        <div class="card-body style-code">
-<pre><code class="language-html">&lt;ng-month-year-picker [value]="month()" [disabled]="disabled()" (valueChange)="month.set($event)"&gt;&lt;/ng-month-year-picker&gt;</code></pre>
+<!-- Valor e evento -->
+<demo-card cardId="mym-basico" heading="Valor e evento" [code]="snippets['mym-basico']">
+    <p class="small text-body-secondary">
+        Abre no ano do valor. As setas mudam só o ano exibido, sem alterar o valor; o botão "Hoje" escolhe o mês atual.
+    </p>
+    <div class="row">
+        <div class="col-12 col-sm-6 col-md-4">
+            <ng-month-year-picker [value]="month()" (valueChange)="receive($event)" />
         </div>
     </div>
-</ng-collapse>
+    <ol class="small mt-3 mb-0 ps-3" aria-live="polite">
+        @for (line of events(); track $index) {
+            <li><code>{{ line }}</code></li>
+        } @empty {
+            <li class="list-unstyled ms-n3 text-body-secondary">Nenhum evento ainda. Valor: <code>{{ month() }}</code></li>
+        }
+    </ol>
+</demo-card>
 
-<div class="card">
-    <div class="card-header">Demo</div>
-    <div class="card-body">
-        <div class="row mb-3">
-            <div class="col-12 col-sm-4 col-md-3">
-                <ng-month-year-picker [value]="month()" [disabled]="disabled()" (valueChange)="month.set($event)"></ng-month-year-picker>
-            </div>
+<!-- Textos -->
+<demo-card cardId="mym-textos" heading="Textos" [code]="snippets['mym-textos']">
+    <p class="small text-body-secondary">
+        <code>monthNames</code> troca os 12 nomes (no botão e na grade), <code>todayLabel</code> troca "Hoje" e <code>label</code> fixa o texto do botão.
+    </p>
+    <div class="row g-3">
+        <div class="col-12 col-sm-6 col-md-4">
+            <p class="small fw-semibold mb-1">Nomes em inglês, "Today"</p>
+            <ng-month-year-picker [value]="textMonth()" [monthNames]="englishMonths" todayLabel="Today" (valueChange)="textMonth.set($event)" />
         </div>
-
-        <div class="form-check form-switch mb-3">
-            <input class="form-check-input" type="checkbox" role="switch" id="disabledSwitch"
-                [checked]="disabled()" (change)="disabled.set(!disabled())">
-            <label class="form-check-label" for="disabledSwitch">Desabilitado</label>
+        <div class="col-12 col-sm-6 col-md-4">
+            <p class="small fw-semibold mb-1">Nomes por extenso</p>
+            <ng-month-year-picker [value]="textMonth()" [monthNames]="fullMonths" (valueChange)="textMonth.set($event)" />
         </div>
-
-        <div class="alert alert-info py-1 mb-0 small">
-            Valor selecionado: <strong>{{ month() }}</strong> — use os botões <i class="bi bi-chevron-left"></i> /
-            <i class="bi bi-chevron-right"></i> no cabeçalho do dropdown para navegar entre anos sem alterar o valor,
-            ou o botão "Hoje" para ir direto ao mês/ano atual.
+        <div class="col-12 col-sm-6 col-md-4">
+            <p class="small fw-semibold mb-1">Texto fixo</p>
+            <ng-month-year-picker [value]="labelMonth()" label="Competência" (valueChange)="labelMonth.set($event)" />
         </div>
     </div>
-</div>
+</demo-card>
+
+<!-- Desabilitado e vazio -->
+<demo-card cardId="mym-estados" heading="Desabilitado e vazio" [code]="snippets['mym-estados']">
+    <p class="small text-body-secondary">Desabilitado, o botão não abre. Sem valor e sem <code>label</code>, o botão fica sem texto.</p>
+    <div class="form-check form-switch mb-3">
+        <input class="form-check-input" type="checkbox" role="switch" id="mym-disabled" [checked]="disabled()" (change)="disabled.set(!disabled())">
+        <label class="form-check-label" for="mym-disabled">Desabilitado</label>
+    </div>
+    <div class="row g-3">
+        <div class="col-12 col-sm-6 col-md-4">
+            <ng-month-year-picker value="2025-03" [disabled]="disabled()" />
+        </div>
+        <div class="col-12 col-sm-6 col-md-4">
+            <ng-month-year-picker value="" [disabled]="disabled()" />
+        </div>
+    </div>
+</demo-card>
+
+<!-- Vários seletores -->
+<demo-card cardId="mym-varios" heading="Vários seletores" [code]="snippets['mym-varios']">
+    <p class="small text-body-secondary">Dois seletores lado a lado, como num filtro de período. Abrir um precisa fechar o outro.</p>
+    <div class="row g-3">
+        <div class="col-6 col-md-4">
+            <p class="small fw-semibold mb-1">De</p>
+            <ng-month-year-picker [value]="first()" (valueChange)="first.set($event)" />
+        </div>
+        <div class="col-6 col-md-4">
+            <p class="small fw-semibold mb-1">Até</p>
+            <ng-month-year-picker [value]="second()" (valueChange)="second.set($event)" />
+        </div>
+    </div>
+    <p class="small mt-3 mb-0" role="status">Período: <code>{{ first() }}</code> a <code>{{ second() }}</code></p>
+</demo-card>
+
+<!-- Tema -->
+<demo-card cardId="mym-tema" heading="Tema" [code]="snippets['mym-tema']" language="js">
+    <p class="small text-body-secondary">As cores e o raio saem de propriedades CSS do componente; o seletor da direita troca só a cor de destaque.</p>
+    <div class="row g-3">
+        <div class="col-12 col-sm-6 col-md-4">
+            <ng-month-year-picker [value]="themeMonth()" (valueChange)="themeMonth.set($event)" />
+        </div>
+        <div class="col-12 col-sm-6 col-md-4">
+            <ng-month-year-picker class="mym-purple" [value]="themeMonth()" (valueChange)="themeMonth.set($event)" />
+        </div>
+    </div>
+</demo-card>
+
+<!-- Pior caso -->
+<demo-card cardId="mym-pior" heading="Pior caso" [code]="snippets['mym-pior']">
+    <p class="small text-body-secondary">Valores que não são <code>YYYY-MM</code> válido. Em cada caso o botão e a grade precisam fazer sentido.</p>
+    <div class="d-flex flex-wrap gap-2 mb-3">
+        @for (item of worstValues; track item.value) {
+            <button type="button" class="btn btn-outline-secondary btn-sm" [class.active]="worst() === item.value" [attr.aria-pressed]="worst() === item.value" (click)="worst.set(item.value)">{{ item.label }}</button>
+        }
+    </div>
+    <p class="small mb-3" role="status">Entrada: <code>value="{{ worst() }}"</code></p>
+    <div class="row">
+        <div class="col-12 col-sm-6 col-md-4">
+            <ng-month-year-picker [value]="worst()" (valueChange)="worst.set($event)" />
+        </div>
+    </div>
+</demo-card>
+
+<!-- Teclado -->
+<demo-card cardId="mym-teclado" heading="Teclado e toque">
+    <div class="table-responsive overflow-y-hidden">
+        <table class="table table-sm mb-0">
+            <caption class="visually-hidden">Teclas e gestos do seletor de mês e ano</caption>
+            <thead><tr><th scope="col">Onde</th><th scope="col">Ação</th><th scope="col">Efeito</th></tr></thead>
+            <tbody>
+                <tr><td>Botão</td><td><kbd>Enter</kbd> ou <kbd>Espaço</kbd></td><td>Abre e fecha o seletor.</td></tr>
+                <tr><td>Seletor aberto</td><td><kbd>Tab</kbd></td><td>Passa por ano anterior, ano seguinte, os 12 meses e "Hoje".</td></tr>
+                <tr><td>Mês, "Hoje"</td><td><kbd>Enter</kbd> ou <kbd>Espaço</kbd></td><td>Emite <code>valueChange</code> e fecha.</td></tr>
+                <tr><td>Fora do seletor</td><td>Clique ou toque</td><td>Fecha sem emitir.</td></tr>
+                <tr><td>Setas de ano</td><td>Leitor de tela</td><td><code>aria-label</code> "Ano anterior" e "Próximo ano".</td></tr>
+            </tbody>
+        </table>
+    </div>
+</demo-card>
+
+<!-- Entradas e saídas -->
+<demo-card cardId="mym-api" heading="Entradas e saídas">
+    <div class="table-responsive overflow-y-hidden">
+        <table class="table table-sm mb-0">
+            <caption class="visually-hidden">Entradas e saídas do NgMonthYearPickerComponent</caption>
+            <thead><tr><th scope="col">Nome</th><th scope="col">Padrão</th><th scope="col">Efeito</th></tr></thead>
+            <tbody>
+                <tr><td><code>value</code></td><td><code>''</code></td><td>Mês selecionado, <code>YYYY-MM</code> (de mão única).</td></tr>
+                <tr><td><code>(valueChange)</code></td><td>—</td><td><code>YYYY-MM</code> do mês escolhido.</td></tr>
+                <tr><td><code>label</code></td><td>—</td><td>Texto fixo do botão; vence o texto derivado de <code>value</code>.</td></tr>
+                <tr><td><code>monthNames</code></td><td>Jan a Dez</td><td>12 nomes de mês.</td></tr>
+                <tr><td><code>todayLabel</code></td><td><code>Hoje</code></td><td>Texto do botão que escolhe o mês atual.</td></tr>
+                <tr><td><code>disabled</code></td><td><code>false</code></td><td>Impede abrir.</td></tr>
+                <tr><td>Propriedades CSS</td><td>—</td><td><code>--ng-month-year-picker-</code> + <code>primary</code>, <code>primary-color</code>, <code>bg</code>, <code>hover-bg</code>, <code>border-color</code>, <code>color</code>, <code>radius</code>.</td></tr>
+            </tbody>
+        </table>
+    </div>
+</demo-card>
