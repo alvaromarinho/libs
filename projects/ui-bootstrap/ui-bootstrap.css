@@ -21,6 +21,7 @@
     --am-muted: var(--bs-secondary-color);
     --am-hover: var(--bs-tertiary-bg);
     --am-active: var(--bs-secondary-bg);
+    --am-disabled-bg: var(--bs-secondary-bg);
     --am-focus: rgba(var(--bs-primary-rgb), 0.5);
     --am-bg-raised: var(--bs-body-bg);
 }

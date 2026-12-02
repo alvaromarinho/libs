@@ -721,10 +721,14 @@
     color: var(--am-primary-fg, HighlightText);
 }
 
+/* A disabled day (outside min/max) is gray text on a gray fill, no strikethrough. A selected one keeps its selected fill. */
 .am-calendar :where(td[aria-disabled="true"]) {
     color: var(--am-muted, GrayText);
-    text-decoration: line-through;
     cursor: not-allowed;
+}
+
+.am-calendar :where(td[aria-disabled="true"]:not([aria-selected="true"])) {
+    background: var(--am-disabled-bg, rgb(0 0 0 / 0.06));
 }
 
 .am-calendar :where(td:focus-visible, .am-calendar-prev:focus-visible, .am-calendar-next:focus-visible) {
