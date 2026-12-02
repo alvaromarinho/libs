@@ -1,62 +1,173 @@
-<page-header [(toggleCode)]="toggleCode">ng-collapse</page-header>
+<page-header [showCode]="false">ng-collapse</page-header>
+<ui-page-intro entry="ng-collapse" names="NgCollapseComponent" />
 
-<p class="text-muted">
-    Wrapper de collapse/expand suave para Angular, animado via transições CSS de <code>max-height</code> —
-    sem dependência do Bootstrap ou de qualquer outra biblioteca. Basta envolver o conteúdo com
-    <code>&lt;ng-collapse [toggle]="..."&gt;</code> e controlar o estado com um <code>boolean</code>.
+<p class="text-body-secondary">
+    Envoltório que abre e fecha o conteúdo com uma transição de <code>max-height</code>, sem Bootstrap nem outra dependência.
+    Um só estado de entrada: o <code>boolean</code> <code>toggle</code>, que quem usa controla.
+    O componente não põe <code>aria-expanded</code> nem <code>aria-controls</code> no botão: isso fica com quem usa (veja a seção de teclado).
+    O índice leva direto à seção.
 </p>
 
-<div class="d-flex flex-wrap gap-2 mb-4">
-    <span class="chip"><i class="bi bi-check2 text-success"></i> API com um único input</span>
-    <span class="chip"><i class="bi bi-check2 text-success"></i> Animação suave via CSS</span>
-    <span class="chip"><i class="bi bi-check2 text-success"></i> Duração configurável</span>
-    <span class="chip"><i class="bi bi-check2 text-success"></i> Sem dependências externas</span>
-</div>
+<ui-page-index [sections]="sections" />
 
-<ng-collapse [toggle]="toggleCode()">
-    <div class="card mb-4">
-        <div class="card-header">
-            <i class="bi bi-code-slash me-1"></i> Código
-        </div>
-        <div class="card-body style-code">
-<pre><code class="language-html">&lt;button (click)="toggle.set(!toggle())"&gt;Collapse&lt;/button&gt;
+<!-- Abrir e fechar -->
+<demo-card cardId="col-basico" heading="Abrir e fechar" [code]="snippets['col-basico']">
+    <button type="button" class="btn mb-3" [class]="open() ? 'btn-danger' : 'btn-primary'" [attr.aria-expanded]="open()" aria-controls="col-basico-body" (click)="flip('open')">
+        {{ open() ? 'Esconder' : 'Mostrar' }}
+    </button>
+    <ng-collapse [toggle]="open()">
+        <div id="col-basico-body" class="card card-body bg-body-tertiary">{{ lorem }}</div>
+    </ng-collapse>
+</demo-card>
 
-&lt;ng-collapse [toggle]="toggle()" [transitionDuration]="500"&gt;
-    &lt;div class="card card-body"&gt;...&lt;/div&gt;
-&lt;/ng-collapse&gt;</code></pre>
-        </div>
+<!-- Duração -->
+<demo-card cardId="col-duracao" heading="Duração" [code]="snippets['col-duracao']">
+    <p class="small text-body-secondary"><code>transitionDuration</code>, em milissegundos, define o tempo da animação de abrir e fechar.</p>
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+        <button type="button" class="btn btn-primary" [attr.aria-expanded]="durationOpen()" aria-controls="col-duracao-body" (click)="flip('durationOpen')">
+            {{ durationOpen() ? 'Esconder' : 'Mostrar' }}
+        </button>
+        <label class="small" for="col-duration">Duração</label>
+        <select id="col-duration" class="form-select form-select-sm w-auto" (change)="setDuration($event)">
+            @for (ms of durations; track ms) {
+                <option [value]="ms" [selected]="ms === duration()">{{ ms }} ms</option>
+            }
+        </select>
     </div>
-</ng-collapse>
+    <ng-collapse [toggle]="durationOpen()" [transitionDuration]="duration()">
+        <div id="col-duracao-body" class="card card-body bg-body-tertiary">{{ lorem }}</div>
+    </ng-collapse>
+</demo-card>
 
-<div class="card">
-    <div class="card-header">Toggle e duração</div>
-    <div class="card-body">
-        <p class="text-muted small mb-2">
-            <code>transitionDuration</code> (em ms) controla o tempo da animação de expansão — experimente
-            mudar o valor e clicar no botão novamente.
-        </p>
-        <div class="d-flex flex-column flex-md-row align-items-md-center mb-3">
-            <button class="btn px-5" [class]="toggle() ? 'btn-danger' : 'btn-primary'"
-                (click)="toggle.set(!toggle())">
-                {{ toggle() ? 'Esconder' : 'Mostrar' }}
+<!-- Acordeão -->
+<demo-card cardId="col-acordeao" heading="Acordeão" [code]="snippets['col-acordeao']">
+    <p class="small text-body-secondary">Um <code>ng-collapse</code> por item; quem usa guarda qual item está aberto e fecha os outros.</p>
+    <div class="border rounded">
+        @for (faq of faqs; track faq.id; let last = $last) {
+            <h3 class="fs-6 m-0">
+                <button type="button" class="btn btn-link text-decoration-none w-100 text-start d-flex justify-content-between" [attr.aria-expanded]="openFaq() === faq.id" [attr.aria-controls]="faq.id" (click)="pickFaq(faq.id)">
+                    {{ faq.question }}
+                    <span aria-hidden="true">{{ openFaq() === faq.id ? '−' : '+' }}</span>
+                </button>
+            </h3>
+            <ng-collapse [toggle]="openFaq() === faq.id">
+                <div [id]="faq.id" class="px-3 pb-3 small">{{ faq.answer }}</div>
+            </ng-collapse>
+            @if (!last) {
+                <hr class="m-0">
+            }
+        }
+    </div>
+</demo-card>
+
+<!-- Conteúdo que muda -->
+<demo-card cardId="col-conteudo" heading="Conteúdo que muda de altura" [code]="snippets['col-conteudo']">
+    <p class="small text-body-secondary">Com o collapse aberto, a altura acompanha o conteúdo: itens novos, itens removidos e um collapse dentro de outro.</p>
+    <div class="d-flex flex-wrap gap-2 mb-3">
+        <button type="button" class="btn btn-sm btn-primary" [attr.aria-expanded]="growOpen()" aria-controls="col-conteudo-body" (click)="flip('growOpen')">{{ growOpen() ? 'Esconder' : 'Mostrar' }}</button>
+        <button type="button" class="btn btn-sm btn-outline-secondary" (click)="addItem()">Adicionar item</button>
+        <button type="button" class="btn btn-sm btn-outline-secondary" (click)="removeItem()">Remover item</button>
+    </div>
+    <ng-collapse [toggle]="growOpen()">
+        <div id="col-conteudo-body" class="card card-body bg-body-tertiary">
+            <ul class="mb-3">
+                @for (item of items(); track item) {
+                    <li>{{ item }}</li>
+                }
+            </ul>
+            <button type="button" class="btn btn-sm btn-outline-primary align-self-start mb-2" [attr.aria-expanded]="innerOpen()" aria-controls="col-conteudo-inner" (click)="flip('innerOpen')">
+                {{ innerOpen() ? 'Esconder detalhe' : 'Mostrar detalhe' }}
             </button>
-
-            <label class="small ms-md-3 mt-3 mt-md-0 mb-0">Duração:</label>
-            <select class="form-select form-select-sm w-auto"
-                (change)="duration.set(+$any($event.target).value)">
-                <option value="200">200ms</option>
-                <option value="500" selected>500ms (padrão)</option>
-                <option value="1000">1000ms</option>
-                <option value="2000">2000ms</option>
-            </select>
+            <ng-collapse [toggle]="innerOpen()">
+                <div id="col-conteudo-inner" class="border rounded p-3 small">Collapse dentro de collapse: o de fora cresce junto com o de dentro. {{ lorem }}</div>
+            </ng-collapse>
         </div>
+    </ng-collapse>
+</demo-card>
 
-        <ng-collapse [toggle]="toggle()" [transitionDuration]="duration()">
-            <div class="card card-body bg-body-tertiary">
-                Lorem ipsum dolor sit amet consectetur adipisicing elit.
-                Quasi expedita quisquam necessitatibus vitae maxime temporibus minima ex officia
-                nostrum aspernatur deserunt dolorum quaerat sunt aliquam, repudiandae non in fugit! Tempore.
+<!-- Conteúdo que sai da caixa -->
+<demo-card cardId="col-sobreposto" heading="Conteúdo que sai da caixa" [code]="snippets['col-sobreposto']">
+    <p class="small text-body-secondary">Com o collapse aberto, o conteúdo deixa de ser cortado: um seletor de mês aberto aparece inteiro, mesmo passando da altura do collapse.</p>
+    <button type="button" class="btn btn-sm btn-primary mb-3" [attr.aria-expanded]="overflowOpen()" aria-controls="col-sobreposto-body" (click)="flip('overflowOpen')">{{ overflowOpen() ? 'Esconder' : 'Mostrar' }}</button>
+    <ng-collapse [toggle]="overflowOpen()">
+        <div id="col-sobreposto-body" class="card card-body bg-body-tertiary">
+            <div class="row">
+                <div class="col-12 col-sm-6 col-md-4">
+                    <ng-month-year-picker [value]="month()" (valueChange)="month.set($event)" />
+                </div>
             </div>
-        </ng-collapse>
+        </div>
+    </ng-collapse>
+    <p class="small text-body-secondary mt-3 mb-0">Texto depois do collapse: o seletor aberto passa por cima dele.</p>
+</demo-card>
+
+<!-- Aberto desde o início -->
+<demo-card cardId="col-inicial" heading="Aberto desde o início" [code]="snippets['col-inicial']">
+    <p class="small text-body-secondary">Com <code>toggle</code> verdadeiro na criação, o conteúdo já aparece aberto, sem animar. Recarregue a página para conferir.</p>
+    <button type="button" class="btn btn-sm btn-primary mb-3" [attr.aria-expanded]="initialOpen()" aria-controls="col-inicial-body" (click)="flip('initialOpen')">{{ initialOpen() ? 'Esconder' : 'Mostrar' }}</button>
+    <ng-collapse [toggle]="initialOpen()">
+        <div id="col-inicial-body" class="card card-body bg-body-tertiary">{{ lorem }}</div>
+    </ng-collapse>
+</demo-card>
+
+<!-- Pior caso -->
+<demo-card cardId="col-pior" heading="Pior caso" [code]="snippets['col-pior']">
+    <p class="small text-body-secondary">Conteúdo vazio, 200 linhas, campo com foco dentro do collapse fechado e alternância mais rápida que a animação.</p>
+    <div class="d-flex flex-wrap gap-2 mb-3">
+        <button type="button" class="btn btn-sm btn-primary" [attr.aria-expanded]="worstOpen()" aria-controls="col-pior-body" (click)="flip('worstOpen')">{{ worstOpen() ? 'Esconder' : 'Mostrar' }}</button>
+        <button type="button" class="btn btn-sm btn-outline-secondary" (click)="setWorst('text', 'Texto curto')">Texto curto</button>
+        <button type="button" class="btn btn-sm btn-outline-secondary" (click)="setWorst('empty', 'Vazio')">Vazio</button>
+        <button type="button" class="btn btn-sm btn-outline-secondary" (click)="setWorst('huge', '200 linhas')">200 linhas</button>
+        <button type="button" class="btn btn-sm btn-outline-secondary" (click)="setWorst('focus', 'Com campo')">Com campo</button>
+        <button type="button" class="btn btn-sm btn-outline-secondary" (click)="flipFast()">Alternar rápido</button>
     </div>
-</div>
+    <p class="small mb-3" role="status">Caso: {{ worstLabel() }}</p>
+    <ng-collapse [toggle]="worstOpen()">
+        <div id="col-pior-body" class="card card-body bg-body-tertiary">
+            @switch (worstKind()) {
+                @case ('text') { <span>{{ lorem }}</span> }
+                @case ('huge') {
+                    <div class="overflow-auto" style="max-height: none">
+                        @for (line of huge; track line) {
+                            <div>{{ line }}</div>
+                        }
+                    </div>
+                }
+                @case ('focus') {
+                    <label class="form-label" for="col-pior-input">Campo dentro do collapse</label>
+                    <input id="col-pior-input" class="form-control" type="text">
+                }
+            }
+        </div>
+    </ng-collapse>
+</demo-card>
+
+<!-- Teclado -->
+<demo-card cardId="col-teclado" heading="Teclado e leitor de tela">
+    <div class="table-responsive overflow-y-hidden">
+        <table class="table table-sm mb-0">
+            <caption class="visually-hidden">Teclado e leitor de tela no ng-collapse</caption>
+            <thead><tr><th scope="col">Onde</th><th scope="col">Ação</th><th scope="col">Efeito</th></tr></thead>
+            <tbody>
+                <tr><td>Botão de quem usa</td><td><kbd>Enter</kbd> ou <kbd>Espaço</kbd></td><td>Alterna o <code>toggle</code>; o botão precisa ser um <code>&lt;button&gt;</code>.</td></tr>
+                <tr><td>Botão de quem usa</td><td>Leitor de tela</td><td><code>aria-expanded</code> com o estado e <code>aria-controls</code> com o <code>id</code> do conteúdo.</td></tr>
+                <tr><td>Conteúdo fechado</td><td><kbd>Tab</kbd></td><td>Veja o pior caso: o componente não tira o conteúdo fechado da ordem de foco.</td></tr>
+            </tbody>
+        </table>
+    </div>
+</demo-card>
+
+<!-- Entradas e saídas -->
+<demo-card cardId="col-api" heading="Entradas e saídas">
+    <div class="table-responsive overflow-y-hidden">
+        <table class="table table-sm mb-0">
+            <caption class="visually-hidden">Entradas do NgCollapseComponent</caption>
+            <thead><tr><th scope="col">Nome</th><th scope="col">Padrão</th><th scope="col">Efeito</th></tr></thead>
+            <tbody>
+                <tr><td><code>toggle</code></td><td><code>false</code></td><td>Aberto ou fechado; verdadeiro na criação abre sem animar.</td></tr>
+                <tr><td><code>transitionDuration</code></td><td>500</td><td>Duração da animação, em milissegundos.</td></tr>
+                <tr><td>Conteúdo</td><td>—</td><td>Projetado dentro do componente.</td></tr>
+            </tbody>
+        </table>
+    </div>
+</demo-card>
