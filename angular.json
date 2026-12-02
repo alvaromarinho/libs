@@ -78,7 +78,11 @@
             ],
             "styles": [
               "projects/ui-core/ui-core.css",
-              "projects/ui-bootstrap/ui-bootstrap.css",
+              {
+                "input": "projects/ui-bootstrap/ui-bootstrap.css",
+                "bundleName": "ui-bootstrap",
+                "inject": false
+              },
               "projects/test-libs/src/styles.css"
             ],
             "scripts": [],

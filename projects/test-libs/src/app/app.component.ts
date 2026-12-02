@@ -31,6 +31,7 @@ export class AppComponent {
     readonly sections = SECTIONS;
     toggleNav = signal(false);
     darkMode = signal(false);
+    skin = signal(localStorage.getItem('ui-skin') !== 'off');
     lastPath = signal<Record<SectionId, string>>({
         angular: firstPath('angular'),
         native: firstPath('native'),
@@ -58,6 +59,12 @@ export class AppComponent {
                 this.lastPath.update(paths => ({ ...paths, [id]: event.urlAfterRedirects.split(/[?#]/)[0] }));
             }
         });
+    }
+
+    toggleSkin() {
+        this.skin.update(value => !value);
+        localStorage.setItem('ui-skin', this.skin() ? 'on' : 'off');
+        document.getElementById('ui-skin')?.toggleAttribute('disabled', !this.skin());
     }
 
     toggleDarkMode() {
