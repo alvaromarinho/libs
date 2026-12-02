@@ -37,9 +37,11 @@
             <button type="button" class="btn btn-sm btn-outline-secondary" (click)="toggleDarkMode()" [attr.aria-pressed]="darkMode()" aria-label="Modo escuro">
                 <i class="bi" [class]="darkMode() ? 'bi-sun-fill' : 'bi-moon-stars-fill'" aria-hidden="true"></i>
             </button>
-            <button type="button" class="btn btn-sm btn-outline-secondary" (click)="toggleSkin()" [attr.aria-pressed]="skin()" aria-label="Pele Bootstrap do ui-core">
-                <i class="bi bi-palette" [class.bi-palette-fill]="skin()" aria-hidden="true"></i>
-            </button>
+            @if (section() === 'native') {
+                <button type="button" class="btn btn-sm btn-outline-secondary" (click)="toggleBootstrapCss()" [attr.aria-pressed]="bootstrapCss()" aria-label="CSS do Bootstrap">
+                    <i class="bi bi-palette" [class.bi-palette-fill]="bootstrapCss()" aria-hidden="true"></i>
+                </button>
+            }
         </div>
     </div>
     <ng-container *ngTemplateOutlet="switcher" />
@@ -77,10 +79,12 @@
                 <input class="form-check-input" type="checkbox" role="switch" id="darkModeSwitch" [checked]="darkMode()" (change)="toggleDarkMode()">
                 <label class="form-check-label" for="darkModeSwitch">Modo escuro do Bootstrap</label>
             </div>
-            <div class="form-check form-switch mt-2 mb-0">
-                <input class="form-check-input" type="checkbox" role="switch" id="skinSwitch" [checked]="skin()" (change)="toggleSkin()">
-                <label class="form-check-label" for="skinSwitch">Pele Bootstrap do ui-core</label>
-            </div>
+            @if (section() === 'native') {
+                <div class="form-check form-switch mt-2 mb-0">
+                    <input class="form-check-input" type="checkbox" role="switch" id="bootstrapCssSwitch" [checked]="bootstrapCss()" (change)="toggleBootstrapCss()">
+                    <label class="form-check-label" for="bootstrapCssSwitch">CSS do Bootstrap</label>
+                </div>
+            }
         </div>
     </aside>
 

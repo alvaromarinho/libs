@@ -83,6 +83,11 @@
                 "bundleName": "ui-bootstrap",
                 "inject": false
               },
+              {
+                "input": "node_modules/bootstrap/dist/css/bootstrap.min.css",
+                "bundleName": "bootstrap",
+                "inject": false
+              },
               "projects/test-libs/src/styles.css"
             ],
             "scripts": [],

@@ -25,7 +25,7 @@
 
 <!-- Corpo longo -->
 <demo-card cardId="dl-long" heading="Corpo longo" [code]="snippets['dl-long']">
-    <p class="small text-body-secondary">Com mais texto que a tela, o dialog inteiro rola (cabeçalho e rodapé vão junto) e nunca passa da altura útil.</p>
+    <p class="small text-body-secondary">Com mais texto que a tela, só o corpo rola: cabeçalho e rodapé ficam à vista e o dialog nunca passa da altura útil.</p>
     <button type="button" class="btn btn-outline-secondary" (click)="open(long)">Abrir com 25 parágrafos</button>
 </demo-card>
 
@@ -37,12 +37,13 @@
 </demo-card>
 
 <!-- Gaveta e folha -->
-<demo-card cardId="dl-drawer" heading="Gaveta lateral e folha inferior" [code]="snippets['dl-drawer']">
-    <p class="small text-body-secondary">O mesmo <code>&lt;dialog&gt;</code> com outra classe: <code>.am-drawer</code> (<code>data-am-side="start|end"</code>) e <code>.am-sheet</code>. Em celular a folha sobe da base e respeita a área segura.</p>
+<demo-card cardId="dl-drawer" heading="Gaveta lateral e folha" [code]="snippets['dl-drawer']">
+    <p class="small text-body-secondary">O mesmo <code>&lt;dialog&gt;</code> com outra classe: <code>.am-drawer</code> (<code>data-am-side="start|end"</code>) e <code>.am-sheet</code> (<code>data-am-side="top"</code> prende no topo). Em celular a folha respeita a área segura.</p>
     <div class="d-flex flex-wrap gap-2">
         <button type="button" class="btn btn-outline-secondary" (click)="open(drawer)">Gaveta à esquerda</button>
         <button type="button" class="btn btn-outline-secondary" (click)="open(drawerEnd)">Gaveta à direita</button>
-        <button type="button" class="btn btn-outline-secondary" (click)="open(sheet)">Folha</button>
+        <button type="button" class="btn btn-outline-secondary" (click)="open(sheet)">Folha inferior</button>
+        <button type="button" class="btn btn-outline-secondary" (click)="open(sheetTop)">Folha superior</button>
     </div>
 </demo-card>
 
@@ -140,7 +141,7 @@
             <tbody>
                 <tr><td><code>.am-dialog</code> (<code>-header</code>, <code>-title</code>, <code>-body</code>, <code>-footer</code>)</td><td>Modal centralizado, com no máximo a altura útil; passando disso, rola por inteiro.</td></tr>
                 <tr><td><code>.am-drawer</code> + <code>data-am-side</code></td><td>Gaveta lateral em altura total (<code>start</code> ou <code>end</code>).</td></tr>
-                <tr><td><code>.am-sheet</code></td><td>Folha inferior.</td></tr>
+                <tr><td><code>.am-sheet</code> + <code>data-am-side="top"</code></td><td>Folha inferior; com <code>top</code>, presa no topo.</td></tr>
                 <tr><td><code>.am-menu</code>, <code>.am-tip</code></td><td>Menu e dica em <code>popover</code>, ancorados ao botão.</td></tr>
                 <tr><td><code>details.am-details</code></td><td>Seta que gira e altura animada onde o navegador permite.</td></tr>
                 <tr><td><code>lightDismiss(dialog)</code></td><td>Fecha ao tocar fora. Devolve a função que remove os ouvintes.</td></tr>
@@ -198,31 +199,31 @@
         <button type="button" class="btn-close" aria-label="Fechar" (click)="long.close()"></button>
     </div>
     <div class="am-dialog-body">
-        <p>Parágrafo 1. O dialog rola por dentro e a página de trás não se mexe enquanto ele está aberto.</p>
-        <p>Parágrafo 2. O dialog rola por dentro e a página de trás não se mexe enquanto ele está aberto.</p>
-        <p>Parágrafo 3. O dialog rola por dentro e a página de trás não se mexe enquanto ele está aberto.</p>
-        <p>Parágrafo 4. O dialog rola por dentro e a página de trás não se mexe enquanto ele está aberto.</p>
-        <p>Parágrafo 5. O dialog rola por dentro e a página de trás não se mexe enquanto ele está aberto.</p>
-        <p>Parágrafo 6. O dialog rola por dentro e a página de trás não se mexe enquanto ele está aberto.</p>
-        <p>Parágrafo 7. O dialog rola por dentro e a página de trás não se mexe enquanto ele está aberto.</p>
-        <p>Parágrafo 8. O dialog rola por dentro e a página de trás não se mexe enquanto ele está aberto.</p>
-        <p>Parágrafo 9. O dialog rola por dentro e a página de trás não se mexe enquanto ele está aberto.</p>
-        <p>Parágrafo 10. O dialog rola por dentro e a página de trás não se mexe enquanto ele está aberto.</p>
-        <p>Parágrafo 11. O dialog rola por dentro e a página de trás não se mexe enquanto ele está aberto.</p>
-        <p>Parágrafo 12. O dialog rola por dentro e a página de trás não se mexe enquanto ele está aberto.</p>
-        <p>Parágrafo 13. O dialog rola por dentro e a página de trás não se mexe enquanto ele está aberto.</p>
-        <p>Parágrafo 14. O dialog rola por dentro e a página de trás não se mexe enquanto ele está aberto.</p>
-        <p>Parágrafo 15. O dialog rola por dentro e a página de trás não se mexe enquanto ele está aberto.</p>
-        <p>Parágrafo 16. O dialog rola por dentro e a página de trás não se mexe enquanto ele está aberto.</p>
-        <p>Parágrafo 17. O dialog rola por dentro e a página de trás não se mexe enquanto ele está aberto.</p>
-        <p>Parágrafo 18. O dialog rola por dentro e a página de trás não se mexe enquanto ele está aberto.</p>
-        <p>Parágrafo 19. O dialog rola por dentro e a página de trás não se mexe enquanto ele está aberto.</p>
-        <p>Parágrafo 20. O dialog rola por dentro e a página de trás não se mexe enquanto ele está aberto.</p>
-        <p>Parágrafo 21. O dialog rola por dentro e a página de trás não se mexe enquanto ele está aberto.</p>
-        <p>Parágrafo 22. O dialog rola por dentro e a página de trás não se mexe enquanto ele está aberto.</p>
-        <p>Parágrafo 23. O dialog rola por dentro e a página de trás não se mexe enquanto ele está aberto.</p>
-        <p>Parágrafo 24. O dialog rola por dentro e a página de trás não se mexe enquanto ele está aberto.</p>
-        <p>Parágrafo 25. O dialog rola por dentro e a página de trás não se mexe enquanto ele está aberto.</p>
+        <p>Parágrafo 1. O corpo rola por dentro, o cabeçalho e o rodapé ficam parados e a página de trás não se mexe.</p>
+        <p>Parágrafo 2. O corpo rola por dentro, o cabeçalho e o rodapé ficam parados e a página de trás não se mexe.</p>
+        <p>Parágrafo 3. O corpo rola por dentro, o cabeçalho e o rodapé ficam parados e a página de trás não se mexe.</p>
+        <p>Parágrafo 4. O corpo rola por dentro, o cabeçalho e o rodapé ficam parados e a página de trás não se mexe.</p>
+        <p>Parágrafo 5. O corpo rola por dentro, o cabeçalho e o rodapé ficam parados e a página de trás não se mexe.</p>
+        <p>Parágrafo 6. O corpo rola por dentro, o cabeçalho e o rodapé ficam parados e a página de trás não se mexe.</p>
+        <p>Parágrafo 7. O corpo rola por dentro, o cabeçalho e o rodapé ficam parados e a página de trás não se mexe.</p>
+        <p>Parágrafo 8. O corpo rola por dentro, o cabeçalho e o rodapé ficam parados e a página de trás não se mexe.</p>
+        <p>Parágrafo 9. O corpo rola por dentro, o cabeçalho e o rodapé ficam parados e a página de trás não se mexe.</p>
+        <p>Parágrafo 10. O corpo rola por dentro, o cabeçalho e o rodapé ficam parados e a página de trás não se mexe.</p>
+        <p>Parágrafo 11. O corpo rola por dentro, o cabeçalho e o rodapé ficam parados e a página de trás não se mexe.</p>
+        <p>Parágrafo 12. O corpo rola por dentro, o cabeçalho e o rodapé ficam parados e a página de trás não se mexe.</p>
+        <p>Parágrafo 13. O corpo rola por dentro, o cabeçalho e o rodapé ficam parados e a página de trás não se mexe.</p>
+        <p>Parágrafo 14. O corpo rola por dentro, o cabeçalho e o rodapé ficam parados e a página de trás não se mexe.</p>
+        <p>Parágrafo 15. O corpo rola por dentro, o cabeçalho e o rodapé ficam parados e a página de trás não se mexe.</p>
+        <p>Parágrafo 16. O corpo rola por dentro, o cabeçalho e o rodapé ficam parados e a página de trás não se mexe.</p>
+        <p>Parágrafo 17. O corpo rola por dentro, o cabeçalho e o rodapé ficam parados e a página de trás não se mexe.</p>
+        <p>Parágrafo 18. O corpo rola por dentro, o cabeçalho e o rodapé ficam parados e a página de trás não se mexe.</p>
+        <p>Parágrafo 19. O corpo rola por dentro, o cabeçalho e o rodapé ficam parados e a página de trás não se mexe.</p>
+        <p>Parágrafo 20. O corpo rola por dentro, o cabeçalho e o rodapé ficam parados e a página de trás não se mexe.</p>
+        <p>Parágrafo 21. O corpo rola por dentro, o cabeçalho e o rodapé ficam parados e a página de trás não se mexe.</p>
+        <p>Parágrafo 22. O corpo rola por dentro, o cabeçalho e o rodapé ficam parados e a página de trás não se mexe.</p>
+        <p>Parágrafo 23. O corpo rola por dentro, o cabeçalho e o rodapé ficam parados e a página de trás não se mexe.</p>
+        <p>Parágrafo 24. O corpo rola por dentro, o cabeçalho e o rodapé ficam parados e a página de trás não se mexe.</p>
+        <p>Parágrafo 25. O corpo rola por dentro, o cabeçalho e o rodapé ficam parados e a página de trás não se mexe.</p>
     </div>
     <div class="am-dialog-footer">
         <button type="button" class="btn btn-secondary" (click)="long.close()">Fechar</button>
@@ -307,5 +308,15 @@
     <div class="am-dialog-body d-grid gap-2">
         <button type="button" class="btn btn-primary" (click)="save(sheet)">Marcar como feita</button>
         <button type="button" class="btn btn-outline-secondary" (click)="sheet.close()">Adiar para amanhã</button>
+    </div>
+</dialog>
+
+<dialog #sheetTop class="am-sheet" data-am-side="top" aria-labelledby="sheet-top-title">
+    <div class="am-dialog-header">
+        <h2 id="sheet-top-title" class="am-dialog-title">Aviso do sistema</h2>
+        <button type="button" class="btn-close" aria-label="Fechar" (click)="sheetTop.close()"></button>
+    </div>
+    <div class="am-dialog-body">
+        <p class="mb-0">Cai do topo, igual à folha inferior espelhada.</p>
     </div>
 </dialog>

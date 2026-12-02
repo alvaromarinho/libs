@@ -35,7 +35,7 @@ export const SECTIONS: NavSection[] = [
         id: 'native',
         label: 'Libs nativas',
         packages: ['ui-core', 'ui-bootstrap'],
-        description: 'TypeScript sem framework sobre HTML nativo. O ui-core dá a estrutura; a pele ui-bootstrap veste com as variáveis do Bootstrap 5.',
+        description: 'TypeScript sem framework sobre HTML nativo. O ui-core dá a estrutura e funciona sozinho; o base.css e o ui-bootstrap (opcionais) cuidam do visual.',
         items: [
             { path: '/ui-core/dialog', label: 'Dialog, gaveta e menu', icon: 'bi-window-stack' },
             { path: '/ui-core/toast', label: 'Toast', icon: 'bi-bell' },

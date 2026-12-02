@@ -59,7 +59,8 @@ resetGuard(note: HTMLTextAreaElement): void {
 
     'dl-drawer': `<dialog #drawer class="am-drawer" data-am-side="start" aria-labelledby="drawer-title">...</dialog>
 <dialog class="am-drawer" data-am-side="end" aria-labelledby="drawer-end-title">...</dialog>
-<dialog #sheet class="am-sheet" aria-labelledby="sheet-title">...</dialog>`,
+<dialog #sheet class="am-sheet" aria-labelledby="sheet-title">...</dialog>
+<dialog #sheetTop class="am-sheet" data-am-side="top" aria-labelledby="sheet-top-title">...</dialog>`,
 
     'dl-lock': `const release = lockScroll(dialog);
 

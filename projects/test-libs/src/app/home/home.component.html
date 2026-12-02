@@ -12,7 +12,30 @@
                     <h2 class="fs-5 mb-1" [id]="'home-' + section.id">{{ section.label }}</h2>
                     <p class="small text-body-secondary mb-2"><code>{{ section.packages.join(' + ') }}</code></p>
                     <p>{{ section.description }}</p>
-                    <pre class="home-install"><code>{{ install[section.id] }}</code></pre>
+                    @if (section.id === 'native') {
+                        <h3 class="fs-6 mt-3 mb-1">1. Instalar o ui-core</h3>
+                        <p class="small text-body-secondary mb-1">Sem dependências. Cada peça tem a sua entrada: o projeto só leva o que importa.</p>
+                        <pre class="home-install"><code>{{ core.npm }}</code></pre>
+                        <pre class="home-install"><code>{{ core.ts }}</code></pre>
+                        <p class="small text-body-secondary mb-1">O CSS de estrutura (dialog, menu, toast, tabela, combobox) entra uma vez, no CSS do projeto:</p>
+                        <pre class="home-install"><code>{{ core.css }}</code></pre>
+
+                        <h3 class="fs-6 mt-3 mb-1">2. Visual: escolha um caminho</h3>
+                        <ul class="small ps-3 mb-2">
+                            <li><strong>Nada:</strong> as peças usam as cores do sistema e funcionam do mesmo jeito.</li>
+                            <li><strong>Sem Bootstrap:</strong> o <code>base.css</code> dá um reset mínimo e um visual neutro (botões, campos, erros, tabela, toast). Não use junto do Bootstrap.
+                                <pre class="home-install mt-1 mb-0"><code>{{ core.base }}</code></pre>
+                            </li>
+                            <li><strong>Com Bootstrap:</strong> o <code>ui-bootstrap</code>, abaixo.</li>
+                        </ul>
+
+                        <h3 class="fs-6 mt-3 mb-1">ui-bootstrap <span class="badge text-bg-secondary fw-normal">opcional</span></h3>
+                        <p class="small text-body-secondary mb-1">Só CSS: liga os tokens do ui-core às variáveis do Bootstrap 5.3, inclusive o modo escuro. Entra depois do Bootstrap e do ui-core.</p>
+                        <pre class="home-install"><code>{{ skin.npm }}</code></pre>
+                        <pre class="home-install"><code>{{ skin.css }}</code></pre>
+                    } @else {
+                        <pre class="home-install"><code>{{ install[section.id] }}</code></pre>
+                    }
                     <ul class="home-list">
                         @for (item of section.items; track item.path) {
                             <li>

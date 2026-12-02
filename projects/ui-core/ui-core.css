@@ -29,6 +29,28 @@
     overscroll-behavior: contain;
 }
 
+/* Header and footer stay put; only the body scrolls. Without .am-dialog-body the whole dialog still scrolls (overflow above).
+   A <form method="dialog"> around the three parts does not break the column. */
+:is(.am-dialog, .am-drawer, .am-sheet):where([open]) {
+    display: flex;
+    flex-direction: column;
+}
+
+:is(.am-dialog, .am-drawer, .am-sheet) > :where(form) {
+    display: contents;
+}
+
+:is(.am-dialog, .am-drawer, .am-sheet) :where(.am-dialog-header, .am-dialog-footer) {
+    flex: none;
+}
+
+:is(.am-dialog, .am-drawer, .am-sheet) :where(.am-dialog-body) {
+    flex: 1 1 auto;
+    min-block-size: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
 /* Literal color: before Safari 17.4, ::backdrop does not inherit custom properties. */
 :is(.am-dialog, .am-drawer, .am-sheet)::backdrop {
     background: rgb(0 0 0 / 0.5);
@@ -111,6 +133,15 @@
     padding-block-end: env(safe-area-inset-bottom);
 }
 
+/* Top sheet (data-am-side="top"): pinned to the top, rounded bottom corners, below the notch. */
+.am-sheet:where([data-am-side="top"]) {
+    margin: 0 0 auto;
+    border-block-start: 0;
+    border-block-end: var(--am-border-width, 1px) solid var(--am-border-color, rgb(0 0 0 / 0.175));
+    border-radius: 0 0 var(--am-radius-lg, 0.5rem) var(--am-radius-lg, 0.5rem);
+    padding-block: env(safe-area-inset-top) 0;
+}
+
 /* Entry and exit (progressive: without @starting-style and allow-discrete it opens and closes without
    animation). The exit is shorter than the entry. No permanent transform: it would become the containing
    block of the fixed toast region moved into the dialog. */
@@ -139,6 +170,10 @@
     translate: 0 100%;
 }
 
+.am-sheet:where([data-am-side="top"]:not([open])) {
+    translate: 0 -100%;
+}
+
 @starting-style {
     .am-dialog:where([open]) {
         opacity: 0;
@@ -155,6 +190,10 @@
 
     .am-sheet:where([open]) {
         translate: 0 100%;
+    }
+
+    .am-sheet:where([data-am-side="top"][open]) {
+        translate: 0 -100%;
     }
 }
 
@@ -942,8 +981,9 @@
 }
 
 .am-combobox:where(:focus-within) {
-    outline: 2px solid var(--am-focus, Highlight);
-    outline-offset: 1px;
+    border-color: var(--am-focus-border, var(--am-field-border-color, var(--am-border-color, rgb(0 0 0 / 0.175))));
+    outline: var(--am-focus-width, 2px) solid var(--am-focus-color, var(--am-focus, Highlight));
+    outline-offset: var(--am-focus-offset, 1px);
 }
 
 .am-combobox:where(:has(> input:disabled)) {

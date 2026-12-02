@@ -1,0 +1,18 @@
+/* Ordem das camadas: o base.css do ui-core fica abaixo do Bootstrap. */
+@layer ui-core-base, bootstrap;
+@import url('/bootstrap.css') layer(bootstrap);
+
+/* Libs nativas com o CSS desligado: nos .card-body e nos dialogs da página, só os elementos do ui-core (botões, campos, dialogs e as classes am-*) perdem o Bootstrap.
+   O texto auxiliar dos cards não muda, nem os controles da própria demo (.form-check, os switches). */
+@layer bootstrap {
+    html[data-plain] .content-panel .card-body :is(button, input, select, textarea, dialog, details, summary, [class*="am-"]):not(.form-check-input, #_),
+    html[data-plain] .content-panel .card-body :is(button, input, select, textarea, dialog, details, summary, [class*="am-"]):not(.form-check-input, #_) *,
+    html[data-plain] .content-panel .card-body :is(button, input, select, textarea, dialog, details, summary, [class*="am-"]):not(.form-check-input, #_) *::before,
+    html[data-plain] .content-panel .card-body :is(button, input, select, textarea, dialog, details, summary, [class*="am-"]):not(.form-check-input, #_) *::after,
+    html[data-plain] .content-panel dialog:not(#_),
+    html[data-plain] .content-panel dialog:not(#_) *,
+    html[data-plain] .content-panel dialog:not(#_) *::before,
+    html[data-plain] .content-panel dialog:not(#_) *::after {
+        all: revert-layer;
+    }
+}

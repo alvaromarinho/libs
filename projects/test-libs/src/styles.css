@@ -395,3 +395,63 @@ parágrafo de descrição, chips de features, callout com o código-fonte
     background-color: #ced4da;
     border-radius: 3px;
 }
+
+/* O toast fica no body, fora do .card-body: sem o CSS do Bootstrap ele segue o visual do base.css do ui-core (mesmos valores). */
+html[data-plain] {
+    --am-success: light-dark(#16a34a, #4ade80);
+    --am-danger: light-dark(#e11d48, #ff8a80);
+    --am-warning: light-dark(#d97706, #fbbf24);
+    --am-info: light-dark(#0891b2, #38bdf8);
+    --am-primary: light-dark(#2563eb, #6ea0ff);
+}
+
+html[data-plain] .am-toast {
+    --am-toast-bg: light-dark(
+        color-mix(in srgb, var(--am-toast-tone, var(--am-toast-accent)) 26%, #fff),
+        color-mix(in srgb, var(--am-toast-tone, var(--am-toast-accent)) 10%, #1f2228)
+    );
+    --am-toast-fg: light-dark(#1f2328, #e6e8eb);
+    --am-toast-border: color-mix(in srgb, var(--am-toast-tone, var(--am-toast-accent)) 70%, transparent);
+    --am-toast-icon-color: var(--am-toast-tone, var(--am-toast-accent));
+    --am-toast-progress: var(--am-toast-tone, var(--am-toast-accent));
+}
+
+html[data-plain] .am-toast[data-am-style="secondary"] {
+    --am-toast-tone: light-dark(#64748b, #94a3b8);
+}
+
+html[data-plain] .am-toast[data-am-style="light"] {
+    --am-toast-bg: light-dark(#fff, #e6e8eb);
+    --am-toast-fg: #1f2328;
+    --am-toast-border: light-dark(#cbd5e1, #fff);
+    --am-toast-icon-color: #475569;
+    --am-toast-progress: #475569;
+}
+
+html[data-plain] .am-toast[data-am-style="dark"] {
+    --am-toast-bg: light-dark(#1f2328, #000);
+    --am-toast-fg: #f1f3f5;
+    --am-toast-border: light-dark(#1f2328, #6b7280);
+    --am-toast-icon-color: #f1f3f5;
+    --am-toast-progress: #f1f3f5;
+}
+
+/* Sem o Bootstrap o .btn-close perde o X (era uma imagem dele): desenha um × no lugar. */
+html[data-plain] .content-panel dialog .btn-close {
+    border: 0;
+    background: transparent;
+    padding: 0;
+    min-inline-size: 2.25rem;
+}
+
+@media (hover: hover) {
+    html[data-plain] .content-panel dialog .btn-close:hover {
+        background: var(--am-hover);
+    }
+}
+
+html[data-plain] .content-panel dialog .btn-close::before {
+    content: "\00d7";
+    font-size: 1.5rem;
+    line-height: 1;
+}

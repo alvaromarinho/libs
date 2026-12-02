@@ -70,11 +70,13 @@
       "types": "./dist/combobox.d.ts",
       "default": "./dist/combobox.js"
     },
-    "./ui-core.css": "./ui-core.css"
+    "./ui-core.css": "./ui-core.css",
+    "./base.css": "./base.css"
   },
   "files": [
     "dist",
     "ui-core.css",
+    "base.css",
     "README.md"
   ],
   "sideEffects": [

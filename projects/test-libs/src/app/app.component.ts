@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NgTemplateOutlet } from '@angular/common';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
@@ -31,7 +31,7 @@ export class AppComponent {
     readonly sections = SECTIONS;
     toggleNav = signal(false);
     darkMode = signal(false);
-    skin = signal(localStorage.getItem('ui-skin') !== 'off');
+    bootstrapCss = signal(localStorage.getItem('bs-css') !== 'off');
     lastPath = signal<Record<SectionId, string>>({
         angular: firstPath('angular'),
         native: firstPath('native'),
@@ -48,9 +48,16 @@ export class AppComponent {
 
     section = computed(() => sectionOf(this.url()));
     current = computed(() => SECTIONS.find(section => section.id === this.section()) ?? null);
+    isPlain = computed(() => this.section() === 'native' && !this.bootstrapCss());
     currentItem = computed(() => this.current()?.items.find(item => this.url().startsWith(item.path)) ?? null);
 
     constructor() {
+        effect(() => {
+            const plain = this.isPlain();
+            document.documentElement.toggleAttribute('data-plain', plain);
+            document.getElementById('ui-base')?.setAttribute('media', plain ? 'all' : 'not all');
+            document.getElementById('ui-skin')?.setAttribute('media', plain ? 'not all' : 'all');
+        });
         configureToast({ regionLabel: 'Notificações', closeLabel: 'Fechar' });
         this.router.events.pipe(filter(event => event instanceof NavigationEnd)).subscribe(event => {
             const id = sectionOf(event.urlAfterRedirects);
@@ -61,10 +68,9 @@ export class AppComponent {
         });
     }
 
-    toggleSkin() {
-        this.skin.update(value => !value);
-        localStorage.setItem('ui-skin', this.skin() ? 'on' : 'off');
-        document.getElementById('ui-skin')?.toggleAttribute('disabled', !this.skin());
+    toggleBootstrapCss() {
+        this.bootstrapCss.update(value => !value);
+        localStorage.setItem('bs-css', this.bootstrapCss() ? 'on' : 'off');
     }
 
     toggleDarkMode() {

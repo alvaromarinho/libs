@@ -1,0 +1,342 @@
+/* =====================================================================
+   ui-core base (optional): a small reset and a neutral look for plain HTML.
+   Load it before or after ui-core.css. Everything sits in the layer
+   `ui-core-base`, so any CSS of yours outside a layer wins.
+   Do not load it next to Bootstrap or another reset.
+   ===================================================================== */
+
+@layer ui-core-base {
+
+    /* ---------- tokens (all optional; light and dark follow color-scheme) ---------- */
+
+    :root {
+        color-scheme: light dark;
+        --am-font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        --am-line-height: 1.5;
+        --am-fg: light-dark(#1f2328, #e6e8eb);
+        --am-muted: light-dark(#59636e, #9aa3ad);
+        --am-bg: light-dark(#fff, #16181c);
+        --am-bg-raised: light-dark(#fff, #1f2228);
+        --am-hover: light-dark(#f1f3f5, #2a2e35);
+        --am-active: light-dark(#e4e7eb, #343941);
+        --am-disabled-bg: light-dark(#f1f3f5, #23272d);
+        --am-border-color: light-dark(#d0d7de, #3a4048);
+        --am-field-border-color: light-dark(#8c959f, #6b7480);
+        --am-radius: 0.375rem;
+        --am-primary: light-dark(#2563eb, #6ea0ff);
+        --am-primary-fg: light-dark(#fff, #0b1220);
+        --am-focus: light-dark(#2563eb, #8ab4ff);
+        --am-focus-color: light-dark(color-mix(in srgb, var(--am-focus) 28%, transparent), color-mix(in srgb, var(--am-focus) 45%, transparent));
+        --am-focus-border: color-mix(in srgb, var(--am-focus) 60%, var(--am-bg));
+        --am-focus-width: 0.25rem;
+        --am-focus-offset: 0px;
+        --am-success: light-dark(#16a34a, #4ade80);
+        --am-danger: light-dark(#e11d48, #ff8a80);
+        --am-warning: light-dark(#d97706, #fbbf24);
+        --am-info: light-dark(#0891b2, #38bdf8);
+    }
+
+    /* ---------- reset ---------- */
+
+    *, ::before, ::after {
+        box-sizing: border-box;
+    }
+
+    html {
+        -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+        margin: 0;
+        font-family: var(--am-font-family);
+        line-height: var(--am-line-height);
+        color: var(--am-fg);
+        background: var(--am-bg);
+    }
+
+    :where(img, video, canvas, picture) {
+        max-inline-size: 100%;
+        block-size: auto;
+    }
+
+    :where(button, input, select, textarea) {
+        margin: 0;
+        font: inherit;
+        color: inherit;
+    }
+
+    /* ---------- text ---------- */
+
+    :where(h1, h2, h3, h4, h5, h6) {
+        margin-block: 0 0.5em;
+        line-height: 1.25;
+        text-wrap: balance;
+    }
+
+    :where(h1) { font-size: 1.75rem; }
+    :where(h2) { font-size: 1.375rem; }
+    :where(h3) { font-size: 1.125rem; }
+    :where(h4, h5, h6) { font-size: 1rem; }
+
+    :where(p, ul, ol, dl, pre, table, figure, fieldset) {
+        margin-block: 0 1em;
+    }
+
+    :where(a) {
+        color: var(--am-primary);
+        text-underline-offset: 0.2em;
+    }
+
+    :where(small) {
+        color: var(--am-muted);
+    }
+
+    :where(hr) {
+        margin-block: 1.5rem;
+        border: 0;
+        border-block-start: 1px solid var(--am-border-color);
+    }
+
+    :where(code, kbd, samp, pre) {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 0.875em;
+    }
+
+    :where(code) {
+        padding: 0.1em 0.35em;
+        border-radius: 0.25rem;
+        background: var(--am-hover);
+    }
+
+    :where(pre) {
+        padding: 0.75rem;
+        overflow: auto;
+        border-radius: var(--am-radius);
+        background: var(--am-hover);
+    }
+
+    :where(pre code) {
+        padding: 0;
+        background: none;
+    }
+
+    :where(kbd) {
+        padding: 0.1em 0.4em;
+        border: 1px solid var(--am-border-color);
+        border-block-end-width: 2px;
+        border-radius: 0.25rem;
+    }
+
+    ::selection {
+        background: color-mix(in srgb, var(--am-primary) 25%, transparent);
+    }
+
+    /* ---------- controls ---------- */
+
+    /* A soft translucent ring around the control; fields also tint the border. Never color alone: the ring is 4px wide. */
+    :where(:focus-visible) {
+        outline: var(--am-focus-width) solid var(--am-focus-color);
+        outline-offset: var(--am-focus-offset);
+    }
+
+    :where(input, select, textarea):where(:focus):not(:user-invalid, [aria-invalid="true"]) {
+        border-color: var(--am-focus-border);
+    }
+
+    :where(button, [type="button"], [type="submit"], [type="reset"]) {
+        min-block-size: 2.25rem;
+        padding: 0.375rem 0.875rem;
+        border: 1px solid var(--am-field-border-color);
+        border-radius: var(--am-radius);
+        background: var(--am-bg);
+        cursor: pointer;
+    }
+
+    /* The submit button is the primary action of a form. */
+    :where([type="submit"]) {
+        border-color: var(--am-primary);
+        background: var(--am-primary);
+        color: var(--am-primary-fg);
+    }
+
+    @media (hover: hover) {
+        :where(button:not(:disabled), [type="button"]:not(:disabled)):hover {
+            background: var(--am-hover);
+        }
+
+        :where([type="submit"]:not(:disabled)):hover {
+            background: color-mix(in srgb, var(--am-primary) 88%, var(--am-fg));
+        }
+    }
+
+    :where(button:not(:disabled), [type="button"]:not(:disabled)):active {
+        background: var(--am-active);
+    }
+
+    :where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="button"], [type="submit"], [type="reset"]), select, textarea) {
+        min-block-size: 2.25rem;
+        padding: 0.375rem 0.75rem;
+        border: 1px solid var(--am-field-border-color);
+        border-radius: var(--am-radius);
+        background: var(--am-bg);
+    }
+
+    :where(textarea) {
+        min-block-size: 5rem;
+        resize: vertical;
+    }
+
+    :where(::placeholder) {
+        color: var(--am-muted);
+    }
+
+    :where(:disabled) {
+        border-color: var(--am-border-color);
+        background: var(--am-disabled-bg);
+        color: var(--am-muted);
+        cursor: not-allowed;
+    }
+
+    /* Touch: bigger targets; 1rem fields keep iOS from zooming on focus. */
+    @media (pointer: coarse) {
+        :where(button, [type="button"], [type="submit"], [type="reset"], input:not([type="checkbox"], [type="radio"]), select) {
+            min-block-size: 2.75rem;
+        }
+    }
+
+    /* ---------- errors: shown after the user touched the field, never by color alone ---------- */
+
+    :where(input, select, textarea):where(:user-invalid, [aria-invalid="true"]) {
+        border-color: var(--am-danger);
+        box-shadow: 0 0 0 1px var(--am-danger);
+    }
+
+    /* Error message under a field: <p class="am-error" id="x-error">...</p>, linked by aria-describedby. */
+    :where(.am-error) {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.375rem;
+        margin-block: 0.25rem 0;
+        font-size: 0.875rem;
+        color: var(--am-danger);
+    }
+
+    :where(.am-error)::before {
+        content: "";
+        flex: none;
+        inline-size: 1em;
+        block-size: 1.5em;
+        background: currentColor;
+        mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0M8 4a.905.905 0 0 0-.9.995l.35 3.507a.552.552 0 0 0 1.1 0l.35-3.507A.905.905 0 0 0 8 4m.002 6a1 1 0 1 0 0 2 1 1 0 0 0 0-2'/%3E%3C/svg%3E") center / 1em no-repeat;
+    }
+
+    /* ---------- table ---------- */
+
+    :where(table) {
+        inline-size: 100%;
+        border-collapse: collapse;
+    }
+
+    :where(th, td) {
+        padding: 0.5rem 0.75rem;
+        border-block-end: 1px solid var(--am-border-color);
+        text-align: start;
+    }
+
+    :where(th) {
+        font-weight: 600;
+    }
+
+    :where(caption) {
+        padding-block: 0.5rem;
+        color: var(--am-muted);
+        text-align: start;
+    }
+
+    /* ---------- menu: items of .am-menu (popover), read as a list of actions ---------- */
+
+    :where(.am-menu) :where(a, button, [role="menuitem"]) {
+        display: block;
+        inline-size: 100%;
+        min-block-size: 2rem;
+        padding: 0.375rem 1rem;
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+        color: inherit;
+        font: inherit;
+        text-align: start;
+        text-decoration: none;
+        cursor: pointer;
+    }
+
+    :where(.am-menu) :where(a, button, [role="menuitem"]):where(:disabled, [aria-disabled="true"]) {
+        background: transparent;
+        color: var(--am-muted);
+        cursor: not-allowed;
+    }
+
+    :where(.am-menu) :where(hr) {
+        margin-block: 0.25rem;
+        border: 0;
+        border-block-start: 1px solid var(--am-border-color);
+    }
+
+    :where(.am-tip) {
+        font-size: 0.875rem;
+    }
+
+    /* ---------- combobox: the wrapper is the field, so the inner input must not add its own height ---------- */
+
+    :where(.am-combobox) > :where(input) {
+        min-block-size: 0;
+    }
+
+    :where(.am-combobox) {
+        min-block-size: 2.25rem;
+    }
+
+    @media (pointer: coarse) {
+        :where(.am-combobox) {
+            min-block-size: 2.75rem;
+        }
+
+        :where(.am-combobox) > :where(input) {
+            min-block-size: 0;
+        }
+    }
+
+    /* ---------- toast: tinted by style, so the kind reads before the text ---------- */
+
+    .am-toast {
+        --am-toast-bg: light-dark(
+            color-mix(in srgb, var(--am-toast-tone, var(--am-toast-accent)) 26%, var(--am-bg-raised)),
+            color-mix(in srgb, var(--am-toast-tone, var(--am-toast-accent)) 10%, var(--am-bg-raised))
+        );
+        --am-toast-border: color-mix(in srgb, var(--am-toast-tone, var(--am-toast-accent)) 70%, transparent);
+        --am-toast-progress: var(--am-toast-tone, var(--am-toast-accent));
+    }
+
+    /* The three styles without a token get their own tone: secondary is a gray tint, light and dark are inverted solids. */
+    .am-toast:where([data-am-style="secondary"]) {
+        --am-toast-tone: light-dark(#64748b, #94a3b8);
+        --am-toast-icon-color: var(--am-toast-tone);
+    }
+
+    .am-toast:where([data-am-style="light"]) {
+        --am-toast-bg: light-dark(#fff, #e6e8eb);
+        --am-toast-fg: #1f2328;
+        --am-toast-border: light-dark(#cbd5e1, #fff);
+        --am-toast-icon-color: #475569;
+        --am-toast-progress: #475569;
+    }
+
+    .am-toast:where([data-am-style="dark"]) {
+        --am-toast-bg: light-dark(#1f2328, #000);
+        --am-toast-fg: #f1f3f5;
+        --am-toast-border: light-dark(#1f2328, #6b7280);
+        --am-toast-icon-color: #f1f3f5;
+        --am-toast-progress: #f1f3f5;
+    }
+
+}

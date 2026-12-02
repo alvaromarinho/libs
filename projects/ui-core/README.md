@@ -14,6 +14,7 @@ Framework-free helpers on top of native HTML (`<dialog>`, popover, `<details>`),
 | `@alvaromarinho/ui-core/input-mask` | `createMask`, `createNumberInput`, `formatMask`, `unmask`, `isMaskComplete`, `formatNumber` |
 | `@alvaromarinho/ui-core/combobox` | `createCombobox`, `includesText` |
 | `@alvaromarinho/ui-core/ui-core.css` | Structure for dialog, drawer, sheet, menu, toggletip, `<details>`, toast, table, pagination, calendar grid, calendar with events, date picker and combobox |
+| `@alvaromarinho/ui-core/base.css` | Optional: a small reset and a neutral look for plain HTML (text, buttons, fields, field errors, table, toast tints), in the layer `ui-core-base`. Not for use next to Bootstrap |
 
 Skin: `@alvaromarinho/ui-bootstrap` maps the `--am-*` tokens to Bootstrap variables. Without a skin, the pieces use neutral system colors.
 
@@ -279,9 +280,9 @@ const users = createCombobox(document.querySelector('#users'), {
 
 | Class | Use |
 |---|---|
-| `.am-dialog` (`-header`, `-title`, `-body`, `-footer`) | Centered modal |
+| `.am-dialog` (`-header`, `-title`, `-body`, `-footer`) | Centered modal; with a long body only `-body` scrolls |
 | `.am-drawer` (`data-am-side="start\|end"`) | Side drawer, full height, safe areas |
-| `.am-sheet` | Bottom sheet |
+| `.am-sheet` (`data-am-side="top"`) | Bottom sheet; `data-am-side="top"` pins it to the top |
 | `.am-menu`, `.am-tip` | Popover menu and toggletip anchored to the invoker (`popovertarget`); centered without anchor positioning. Fade in from `scale(.97)` where `@starting-style` exists |
 | `details.am-details` | Rotating arrow on the `summary`; the height animates where `::details-content` and `interpolate-size` exist, elsewhere it opens at once |
 | `.am-table-wrap` (`.am-table-cards`) | Container for `createTable`, horizontal scroll, optional card mode. |
