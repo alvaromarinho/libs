@@ -65,6 +65,32 @@ phone.update(&#123; value: '6133334444' &#125;);</code></pre>
     </div>
 </section>
 
+<section class="card mb-4" aria-labelledby="demo-errors">
+    <h2 class="card-header fs-6 fw-normal" id="demo-errors">Erro de campo</h2>
+    <div class="card-body">
+        <p class="small text-body-secondary">
+            O erro aparece ao sair do campo ou no envio e some assim que o valor fica completo. O campo ganha <code>aria-invalid</code> e
+            <code>aria-describedby</code> só enquanto está inválido; a mensagem fica logo abaixo (<code>.am-error</code>). O envio inválido foca o primeiro campo com erro.
+        </p>
+        <form class="row g-3" novalidate (submit)="submitErrors($event)">
+            @for (field of errorFields; track field.id) {
+                <div class="col-12 col-md-6">
+                    <label class="form-label" [for]="'err-' + field.id">{{ field.label }}</label>
+                    <input class="form-control" [class.is-invalid]="errors()[field.id]" [id]="'err-' + field.id" inputmode="numeric" autocomplete="off" required
+                        [attr.aria-invalid]="errors()[field.id] ? 'true' : null" [attr.aria-describedby]="errors()[field.id] ? 'err-' + field.id + '-error' : null" (blur)="validate(field)">
+                    @if (errors()[field.id]; as message) {
+                        <p class="am-error invalid-feedback d-block" [id]="'err-' + field.id + '-error'">{{ message }}</p>
+                    }
+                </div>
+            }
+            <div class="col-12 d-flex align-items-center gap-3">
+                <button type="submit" class="btn btn-primary">Enviar</button>
+                <output class="small" aria-live="polite">{{ sent() }}</output>
+            </div>
+        </form>
+    </div>
+</section>
+
 <section class="card" aria-labelledby="demo-format">
     <h2 class="card-header fs-6 fw-normal" id="demo-format">Formatar texto fora do campo</h2>
     <div class="card-body">

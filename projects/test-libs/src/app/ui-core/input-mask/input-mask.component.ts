@@ -27,6 +27,12 @@ export class InputMaskExampleComponent {
         { id: 'cep', label: 'CEP', autocomplete: 'postal-code', options: { pattern: '00000-000' } },
         { id: 'plate', label: 'Placa (antiga ou Mercosul)', autocomplete: 'off', options: { pattern: 'AAA-AAAA', uppercase: true } },
     ];
+    readonly errorFields: MaskField[] = [
+        { id: 'cpf', label: 'CPF', autocomplete: 'off', options: { pattern: '000.000.000-00' } },
+        { id: 'cep', label: 'CEP', autocomplete: 'postal-code', options: { pattern: '00000-000' } },
+    ];
+    errors = signal<Record<string, string>>({});
+    sent = signal('');
     values = signal<Record<string, { value: string; complete: boolean; }>>({});
     price = signal<number | null>(1234.5);
     area = signal<number | null>(null);
@@ -39,6 +45,7 @@ export class InputMaskExampleComponent {
     private priceInput = viewChild.required<ElementRef<HTMLInputElement>>('priceInput');
     private areaInput = viewChild.required<ElementRef<HTMLInputElement>>('areaInput');
     private handles: (MaskHandle | NumberInputHandle)[] = [];
+    private errorState: Record<string, { value: string; complete: boolean; }> = {};
 
     constructor() {
         afterNextRender(() => {
@@ -49,6 +56,20 @@ export class InputMaskExampleComponent {
                         ...field.options,
                         onChange: (value, { complete }) => {
                             this.values.update(values => ({ ...values, [field.id]: { value, complete } }));
+                        },
+                    }));
+                }
+            });
+            this.errorFields.forEach(field => {
+                const input = this.host.nativeElement.querySelector<HTMLInputElement>(`#err-${field.id}`);
+                if (input) {
+                    this.handles.push(createMask(input, {
+                        ...field.options,
+                        onChange: (value, { complete }) => {
+                            this.errorState[field.id] = { value, complete };
+                            if (complete && this.errors()[field.id]) {
+                                this.setError(field.id, '');
+                            }
                         },
                     }));
                 }
@@ -75,6 +96,33 @@ export class InputMaskExampleComponent {
                 handle.destroy();
             });
         });
+    }
+
+    validate(field: MaskField): boolean {
+        const state = this.errorState[field.id];
+        let message = '';
+        if (!state || state.value === '') {
+            message = `Informe o ${field.label}.`;
+        } else if (!state.complete) {
+            message = `${field.label} incompleto: confira os dígitos.`;
+        }
+        this.setError(field.id, message);
+        return message === '';
+    }
+
+    submitErrors(event: Event): void {
+        event.preventDefault();
+        const invalid = this.errorFields.filter(field => !this.validate(field));
+        if (invalid.length > 0) {
+            this.sent.set('');
+            this.host.nativeElement.querySelector<HTMLInputElement>(`#err-${invalid[0].id}`)?.focus();
+        } else {
+            this.sent.set('Enviado.');
+        }
+    }
+
+    private setError(id: string, message: string): void {
+        this.errors.update(errors => ({ ...errors, [id]: message }));
     }
 
 }

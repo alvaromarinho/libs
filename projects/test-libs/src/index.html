@@ -19,13 +19,9 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
     <link href="/assets/layers.css" rel="stylesheet">
     <link href="/assets/prism.css" rel="stylesheet" />
-    <link id="ui-skin" href="/ui-bootstrap.css" rel="stylesheet">
-    <link id="ui-base" href="/assets/ui-base-scoped.css" rel="stylesheet" media="not all">
     <script>
         if (localStorage.getItem('bs-css') === 'off' && location.pathname.startsWith('/ui-core/')) {
             document.documentElement.setAttribute('data-plain', '');
-            document.getElementById('ui-base').media = 'all';
-            document.getElementById('ui-skin').media = 'not all';
         }
     </script>
     <script src="/assets/prism.js"></script>
@@ -33,6 +29,15 @@
 </head>
 
 <body>
+    <!-- No body, depois dos estilos do Angular (que trazem o ui-core.css): o ui-bootstrap tem que vir depois do ui-core para vencer os empates de especificidade. -->
+    <link id="ui-skin" href="/ui-bootstrap.css" rel="stylesheet">
+    <link id="ui-base" href="/assets/ui-base-scoped.css" rel="stylesheet" media="not all">
+    <script>
+        if (document.documentElement.hasAttribute('data-plain')) {
+            document.getElementById('ui-base').media = 'all';
+            document.getElementById('ui-skin').media = 'not all';
+        }
+    </script>
     <app-root></app-root>
 </body>
 

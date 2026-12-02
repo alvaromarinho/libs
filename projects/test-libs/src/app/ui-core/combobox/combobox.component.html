@@ -132,7 +132,7 @@
                 <input id="cb-required" [attr.aria-invalid]="requiredTouched() && required().length === 0 ? 'true' : null" [attr.aria-describedby]="requiredTouched() && required().length === 0 ? 'cb-required-error' : null">
             </div>
             @if (requiredTouched() && required().length === 0) {
-                <div class="invalid-feedback d-block" id="cb-required-error">Escolha uma cidade para continuar.</div>
+                <p class="am-error invalid-feedback d-block" id="cb-required-error">Escolha uma cidade para continuar.</p>
             } @else {
                 <div class="form-text">Abra a lista e saia sem escolher: o erro aparece e some ao escolher.</div>
             }

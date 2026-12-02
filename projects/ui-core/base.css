@@ -211,6 +211,13 @@
         box-shadow: 0 0 0 1px var(--am-danger);
     }
 
+    /* The combobox wrapper is the field: the variables carry the color because ui-core.css sets its border. */
+    :where(.am-combobox):where(:has(> input[aria-invalid="true"], > input:user-invalid)) {
+        --am-field-border-color: var(--am-danger);
+        --am-focus-border: var(--am-danger);
+        box-shadow: 0 0 0 1px var(--am-danger);
+    }
+
     /* Error message under a field: <p class="am-error" id="x-error">...</p>, linked by aria-describedby. */
     :where(.am-error) {
         display: flex;
@@ -237,7 +244,8 @@
         border-collapse: collapse;
     }
 
-    :where(th, td) {
+    /* The calendar grid is a table of buttons: its cells keep their own look. */
+    :where(table:not(.am-calendar-grid)) :where(th, td) {
         padding: 0.5rem 0.75rem;
         border-block-end: 1px solid var(--am-border-color);
         text-align: start;
