@@ -55,6 +55,8 @@ const release = lockScroll(dialog); // on every open
 ```
 
 - `lightDismiss(dialog)`: closes when a press starts and ends outside the box (the backdrop). Fallback for `closedby="any"`. Fires `cancel` first (`requestClose()` where available), so `preventDefault()` there keeps it open. Returns the function that removes the listeners.
+- A dialog taller than the viewport scrolls as a whole (header and footer go with it); a fixed header or footer is a layout choice for the project, because a `<form method="dialog">` around the three parts would break a flex layout done here.
+- Chrome's close watcher closes a dialog on a second Esc with no interaction in between, without firing `cancel`: a guard against unsaved changes must also offer an explicit discard button.
 - `lockScroll(dialog)`: locks the page scroll until the dialog closes, keeping the scrollbar width. Nested dialogs share the lock. Calling it again for the same dialog returns the same release function; a `close` that arrives after a reopen in the same task is ignored. A dialog removed from the page while open fires no `close`: call the returned function on destroy.
 
 ## Table
