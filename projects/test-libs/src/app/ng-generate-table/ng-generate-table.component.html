@@ -1,55 +1,187 @@
-<page-header [(toggleCode)]="toggleCode">ng-generate-table</page-header>
+<page-header [showCode]="false">ng-generate-table</page-header>
+<ui-page-intro entry="ng-generate-table" names="NgGenerateTableComponent" />
 
-<p class="text-muted">
-    Gerador de tabelas dinâmicas para Angular a partir de uma configuração de colunas: aplique pipes do
-    Angular, renderize HTML customizado por célula, ative ordenação, visão em cards para mobile e linhas
-    expansíveis — sem escrever <code>&lt;table&gt;</code> manualmente. As abas abaixo cobrem cada um
-    desses recursos com um exemplo independente.
+<p class="text-body-secondary">
+    Tabela gerada a partir de uma lista de colunas: pipes do Angular, HTML por célula, ordenação, cards no celular e linhas expansíveis, sem escrever <code>&lt;table&gt;</code>.
+    O componente não ordena, não pagina e não guarda estado de linha: quem usa passa os dados já prontos e atualiza o estado a partir dos eventos.
+    O índice leva direto à seção.
 </p>
 
-<div class="d-flex flex-wrap gap-2 mb-4">
-    <span class="chip"><i class="bi bi-check2 text-success"></i> Configuração via <code>columns</code></span>
-    <span class="chip"><i class="bi bi-check2 text-success"></i> Pipes e templates customizados</span>
-    <span class="chip"><i class="bi bi-check2 text-success"></i> Ordenação por coluna</span>
-    <span class="chip"><i class="bi bi-check2 text-success"></i> Linhas e células clicáveis</span>
-    <span class="chip"><i class="bi bi-check2 text-success"></i> Visão em cards (mobile)</span>
-    <span class="chip"><i class="bi bi-check2 text-success"></i> Linhas expansíveis</span>
-    <span class="chip"><i class="bi bi-check2 text-success"></i> Estados de loading/vazio</span>
-    <span class="chip"><i class="bi bi-check2 text-success"></i> thead/tbody/tfoot customizados</span>
-</div>
+<ui-page-index [sections]="sections" />
 
-<ng-collapse [toggle]="toggleCode()">
-    <div class="card mb-4">
-        <div class="card-header">
-            <i class="bi bi-code-slash me-1"></i> Código
-        </div>
-        <div class="card-body style-code">
-<pre><code class="language-js">columns: NgGenerateTableColumns[] = [
-    &#123; label: 'Name',  field: 'name',  sortable: true &#125;,
-    &#123; label: 'Email', field: 'email' &#125;,
-    &#123; label: 'Data',  field: 'date' &#125;,
-];</code></pre>
-<pre><code class="language-html">&lt;ng-generate-table [columns]="columns" [data]="data" tableClass="table table-sm table-bordered"&gt;&lt;/ng-generate-table&gt;</code></pre>
-        </div>
+<!-- Colunas e ordenação -->
+<demo-card cardId="gt-basico" heading="Colunas e ordenação" [code]="snippets['gt-basico']">
+    <p class="small text-body-secondary">
+        <code>sortable</code> alterna ASC, DESC e sem ordem a cada clique; o componente só emite <code>sortChange</code> e o chamador ordena os dados.
+        Coluna <code>isAction</code> com <code>template</code> e <code>click</code> vira botão de linha.
+    </p>
+    <div class="table-responsive overflow-y-hidden">
+        <ng-generate-table [columns]="basicColumns" [data]="sortedPeople()" tableClass="table table-sm table-bordered mb-0" (sortChange)="onSort($event)" />
     </div>
-</ng-collapse>
+    <p class="small mt-3 mb-0" role="status">Ordem: <code>{{ sort() ? sort()!.field + ' ' + sort()!.direction : 'nenhuma' }}</code> · Último: <code>{{ last() || 'nenhum' }}</code></p>
+</demo-card>
 
-<div class="tab-toggle mb-3">
-    <button class="tab-option" [class.active]="activeTab() === 'simple'" (click)="activeTab.set('simple')">Simple</button>
-    <button class="tab-option" [class.active]="activeTab() === 'manual'" (click)="activeTab.set('manual')">Manual Tags</button>
-    <button class="tab-option" [class.active]="activeTab() === 'rowClick'" (click)="activeTab.set('rowClick')">Row Click</button>
-    <button class="tab-option" [class.active]="activeTab() === 'classPipe'" (click)="activeTab.set('classPipe')">Class/Pipes</button>
-    <button class="tab-option" [class.active]="activeTab() === 'loadingEmpty'" (click)="activeTab.set('loadingEmpty')">Loading/Empty</button>
-    <button class="tab-option" [class.active]="activeTab() === 'mobileCard'" (click)="activeTab.set('mobileCard')">Mobile Card</button>
-    <button class="tab-option" [class.active]="activeTab() === 'expandableRows'" (click)="activeTab.set('expandableRows')">Expandable Rows</button>
-</div>
+<!-- Pipes, classes e alinhamento -->
+<demo-card cardId="gt-pipes" heading="Pipes, classes e alinhamento" [code]="snippets['gt-pipes']">
+    <p class="small text-body-secondary">
+        <code>pipe</code> e <code>pipeArgs</code> aplicam um pipe do Angular; <code>thClass</code> e <code>tdClass</code> aceitam texto, lista ou objeto; <code>width</code> e <code>align</code> ajustam a coluna.
+    </p>
+    <div class="table-responsive overflow-y-hidden">
+        <ng-generate-table [columns]="pipeColumns" [data]="people" tableClass="table table-sm table-bordered mb-0" />
+    </div>
+</demo-card>
 
-@switch (activeTab()) {
-    @case ('simple') { <gt-simple-example /> }
-    @case ('manual') { <gt-manual-tags /> }
-    @case ('rowClick') { <gt-row-click-example /> }
-    @case ('classPipe') { <gt-class-pipe-example /> }
-    @case ('loadingEmpty') { <gt-loading-empty-example /> }
-    @case ('mobileCard') { <gt-mobile-card-example /> }
-    @case ('expandableRows') { <gt-expandable-rows-example /> }
-}
+<!-- Cliques -->
+<demo-card cardId="gt-cliques" heading="Cliques em linha e célula" [code]="snippets['gt-cliques']">
+    <p class="small text-body-secondary">
+        Sem <code>rowClickable</code>, cada célula emite <code>cellClick</code>. Com ele, a linha vira botão e emite <code>rowClick</code> (também por <kbd>Enter</kbd> e <kbd>Espaço</kbd>); a célula deixa de emitir.
+    </p>
+    <p class="small fw-semibold mb-1">Célula</p>
+    <div class="table-responsive overflow-y-hidden">
+        <ng-generate-table [columns]="plainColumns" [data]="people" tableClass="table table-sm table-bordered mb-0"
+            (cellClick)="record('cellClick ' + $event.column.field + ' de ' + $event.row.name)" />
+    </div>
+    <p class="small fw-semibold mb-1 mt-4">Linha</p>
+    <div class="table-responsive overflow-y-hidden">
+        <ng-generate-table [columns]="plainColumns" [data]="people" [rowClickable]="true" tableClass="table table-sm table-bordered table-hover mb-0"
+            (rowClick)="record('rowClick ' + $event.row.name)" />
+    </div>
+    <ol class="small mt-3 mb-0 ps-3" aria-live="polite">
+        @for (line of clicks(); track $index) {
+            <li><code>{{ line }}</code></li>
+        } @empty {
+            <li class="list-unstyled ms-n3 text-body-secondary">Nenhum clique ainda.</li>
+        }
+    </ol>
+</demo-card>
+
+<!-- Carregando e vazio -->
+<demo-card cardId="gt-estados" heading="Carregando e vazio" [code]="snippets['gt-estados']">
+    <p class="small text-body-secondary">
+        Sem linhas, a tabela mostra "Nenhum dado encontrado"; com <code>loading</code>, mostra "Carregando..." e o indicador. As mensagens saem de <code>config</code> ou das entradas <code>emptyMessage</code> e <code>loadingMessage</code> (a entrada vence).
+    </p>
+    <div class="d-flex flex-wrap gap-2 mb-3">
+        <button type="button" class="btn btn-sm btn-outline-primary" [class.active]="loading()" [attr.aria-pressed]="loading()" (click)="loading.set(!loading())">Carregando</button>
+        <button type="button" class="btn btn-sm btn-outline-primary" [class.active]="hasRows()" [attr.aria-pressed]="hasRows()" (click)="hasRows.set(!hasRows())">Com linhas</button>
+        <button type="button" class="btn btn-sm btn-outline-primary" [class.active]="customMessages()" [attr.aria-pressed]="customMessages()" (click)="customMessages.set(!customMessages())">Mensagens próprias</button>
+    </div>
+    <div class="table-responsive overflow-y-hidden">
+        <ng-generate-table [columns]="plainColumns" [data]="hasRows() ? people : []" [loading]="loading()"
+            [emptyMessage]="customMessages() ? 'Nada por aqui ainda.' : undefined" [loadingMessage]="customMessages() ? 'Buscando pessoas...' : undefined"
+            tableClass="table table-sm table-bordered mb-0" />
+    </div>
+</demo-card>
+
+<!-- Cabeçalho, rodapé e linhas extras -->
+<demo-card cardId="gt-slots" heading="Cabeçalho, rodapé e linhas extras" [code]="snippets['gt-slots']">
+    <p class="small text-body-secondary">
+        <code>&lt;thead position="top|bottom"&gt;</code>, <code>&lt;tbody position="top|bottom"&gt;</code> e <code>&lt;tfoot&gt;</code> projetados entram nas posições da tabela gerada: cabeçalhos extras, totais, observações.
+    </p>
+    <div class="table-responsive overflow-y-hidden">
+        <ng-generate-table [columns]="plainColumns" [data]="people" tableClass="table table-sm table-bordered mb-0">
+            <thead position="top"><tr><th colspan="3" class="fw-normal fst-italic">thead acima do cabeçalho</th></tr></thead>
+            <thead position="bottom"><tr><th colspan="3" class="fw-normal fst-italic">thead abaixo do cabeçalho</th></tr></thead>
+            <tbody position="top"><tr><td colspan="3" class="fst-italic">tbody antes das linhas</td></tr></tbody>
+            <tbody position="bottom"><tr><td colspan="3" class="fst-italic">tbody depois das linhas</td></tr></tbody>
+            <tfoot><tr><td colspan="3" class="fst-italic">tfoot: {{ people.length }} pessoas</td></tr></tfoot>
+        </ng-generate-table>
+    </div>
+</demo-card>
+
+<!-- Linhas expansíveis -->
+<demo-card cardId="gt-expandir" heading="Linhas expansíveis" [code]="snippets['gt-expandir']">
+    <p class="small text-body-secondary">
+        Com <code>#rowDetail</code> projetado, a primeira coluna ganha o botão de expandir. O estado fica em <code>expandedRows</code> (chaves <code>row.id</code> ou o índice), controlado por quem usa.
+        <code>expandableRow</code> escolhe as linhas que expandem: aqui, só Álvaro e Marinho.
+    </p>
+    <div class="table-responsive overflow-y-hidden">
+        <ng-generate-table [columns]="orderColumns" [data]="orders" [expandedRows]="expanded()" (expandedRowsChange)="setExpanded($event)"
+            [expandableRow]="expandableRow" tableClass="table table-sm table-bordered mb-0">
+            <ng-template #rowDetail let-order>
+                <p class="mb-1"><strong>Endereço:</strong> {{ order.address }}</p>
+                <p class="mb-0"><strong>Itens:</strong> {{ order.items.join(', ') }}</p>
+            </ng-template>
+        </ng-generate-table>
+    </div>
+</demo-card>
+
+<!-- Cards no celular -->
+<demo-card cardId="gt-mobile" heading="Cards no celular" [code]="snippets['gt-mobile']">
+    <p class="small text-body-secondary">
+        <code>mobileView</code> troca a tabela por uma lista de cards (aqui forçado nos dois exemplos); quem usa decide quando, por exemplo pela largura da tela. <code>#cardMobile</code> troca o card.
+    </p>
+    <p class="small fw-semibold mb-1">Card padrão</p>
+    <ng-generate-table [columns]="cardColumns" [data]="people" [mobileView]="true" />
+    <p class="small fw-semibold mb-1 mt-4">Card próprio</p>
+    <ng-generate-table [columns]="cardColumns" [data]="people" [mobileView]="true">
+        <ng-template #cardMobile let-row>
+            <div class="card mb-2 border-start border-4" [class]="'border-' + $any(row).badge" role="listitem">
+                <div class="card-body py-2">
+                    <div class="fw-bold">{{ $any(row).name }}</div>
+                    <div class="text-body-secondary small">{{ $any(row).email }}</div>
+                    <span class="badge mt-1" [class]="'text-bg-' + $any(row).badge">{{ $any(row).role }}</span>
+                </div>
+            </div>
+        </ng-template>
+    </ng-generate-table>
+</demo-card>
+
+<!-- Pior caso -->
+<demo-card cardId="gt-pior" heading="Pior caso" [code]="snippets['gt-pior']">
+    <p class="small text-body-secondary">
+        Sem linhas, valores nulos, texto sem ponto de quebra, 300 linhas, linhas sem <code>id</code> ou com <code>id</code> repetido (o Angular avisa NG0955 no console) e HTML nos dados.
+        A coluna de campo escapa o texto; a coluna <code>template</code> usa o retorno como HTML confiável, então a função precisa escapar o que vem dos dados.
+    </p>
+    <div class="d-flex flex-wrap gap-2 mb-3">
+        @for (item of worstKinds; track item.kind) {
+            <button type="button" class="btn btn-outline-secondary btn-sm" (click)="setWorst(item.kind)">{{ item.label }}</button>
+        }
+    </div>
+    <p class="small mb-3" role="status">Caso: {{ worstLabel() }}</p>
+    <div class="table-responsive overflow-y-hidden">
+        <ng-generate-table [columns]="worstColumns" [data]="worstRows()" tableClass="table table-sm table-bordered mb-0" />
+    </div>
+</demo-card>
+
+<!-- Teclado -->
+<demo-card cardId="gt-teclado" heading="Teclado e toque">
+    <div class="table-responsive overflow-y-hidden">
+        <table class="table table-sm mb-0">
+            <caption class="visually-hidden">Teclas e gestos da tabela</caption>
+            <thead><tr><th scope="col">Onde</th><th scope="col">Ação</th><th scope="col">Efeito</th></tr></thead>
+            <tbody>
+                <tr><td>Cabeçalho ordenável</td><td><kbd>Tab</kbd></td><td>Foca a coluna.</td></tr>
+                <tr><td>Cabeçalho ordenável</td><td><kbd>Enter</kbd> ou <kbd>Espaço</kbd></td><td>Alterna ASC, DESC e sem ordem; emite <code>sortChange</code>.</td></tr>
+                <tr><td>Linha clicável</td><td><kbd>Enter</kbd> ou <kbd>Espaço</kbd></td><td>Emite <code>rowClick</code> (<code>role="button"</code>).</td></tr>
+                <tr><td>Célula com <code>click</code></td><td><kbd>Enter</kbd> ou <kbd>Espaço</kbd></td><td>Chama o <code>click</code> da coluna.</td></tr>
+                <tr><td>Botão de expandir</td><td><kbd>Enter</kbd> ou <kbd>Espaço</kbd></td><td>Emite <code>expandedRowsChange</code>; <code>aria-expanded</code> acompanha o estado.</td></tr>
+            </tbody>
+        </table>
+    </div>
+</demo-card>
+
+<!-- Entradas e saídas -->
+<demo-card cardId="gt-api" heading="Entradas e saídas">
+    <div class="table-responsive overflow-y-hidden">
+        <table class="table table-sm mb-0">
+            <caption class="visually-hidden">Entradas, saídas e colunas do NgGenerateTableComponent</caption>
+            <thead><tr><th scope="col">Nome</th><th scope="col">Padrão</th><th scope="col">Efeito</th></tr></thead>
+            <tbody>
+                <tr><td><code>data</code></td><td><code>[]</code></td><td>Linhas; a chave de cada uma é <code>id</code> ou o índice.</td></tr>
+                <tr><td><code>columns</code></td><td><code>[]</code></td><td>Colunas (abaixo).</td></tr>
+                <tr><td><code>tableClass</code></td><td>—</td><td>Classes da <code>&lt;table&gt;</code>.</td></tr>
+                <tr><td><code>loading</code></td><td><code>false</code></td><td>Indicador e mensagem de carregamento.</td></tr>
+                <tr><td><code>mobileView</code></td><td><code>false</code></td><td>Cards no lugar da tabela.</td></tr>
+                <tr><td><code>rowClickable</code></td><td><code>false</code></td><td>Linha vira botão e emite <code>rowClick</code>.</td></tr>
+                <tr><td><code>expandedRows</code>, <code>expandableRow</code></td><td>vazio, todas</td><td>Linhas abertas (<code>Set</code>) e função que libera a expansão.</td></tr>
+                <tr><td><code>config</code>, <code>emptyMessage</code>, <code>loadingMessage</code></td><td>"Nenhum dado encontrado", "Carregando..."</td><td>Mensagens; a entrada vence o <code>config</code>.</td></tr>
+                <tr><td><code>(rowClick)</code>, <code>(cellClick)</code></td><td>—</td><td><code>&#123; row, event &#125;</code> e <code>&#123; row, column, event &#125;</code>.</td></tr>
+                <tr><td><code>(sortChange)</code></td><td>—</td><td><code>&#123; field, direction: 'ASC' | 'DESC' | null &#125;</code>.</td></tr>
+                <tr><td><code>(expandedRowsChange)</code></td><td>—</td><td>Novo <code>Set</code> de chaves.</td></tr>
+                <tr><td><code>#rowDetail</code>, <code>#cardMobile</code></td><td>—</td><td>Templates projetados: detalhe da linha e card do celular.</td></tr>
+                <tr><td><code>refresh()</code></td><td>—</td><td>Redesenha depois de mudar <code>data</code> no lugar.</td></tr>
+                <tr><td>Coluna</td><td>—</td><td><code>label</code>, <code>field</code>, <code>thClass</code>, <code>tdClass</code>, <code>pipe</code>, <code>pipeArgs</code>, <code>width</code>, <code>align</code>, <code>sortable</code>, <code>isAction</code>, <code>template(row)</code> (HTML), <code>click(row, event)</code>.</td></tr>
+            </tbody>
+        </table>
+    </div>
+</demo-card>
