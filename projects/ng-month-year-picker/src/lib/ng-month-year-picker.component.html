@@ -1,9 +1,9 @@
-<button type="button" class="trigger" [disabled]="disabled()" (click)="toggle($event)">
+<button type="button" class="trigger" [disabled]="disabled()" (click)="toggle()">
     {{ displayLabel() }}
 </button>
 
 @if (showPicker()) {
-    <div class="dropdown" (click)="$event.stopPropagation()">
+    <div class="dropdown">
         <div class="nav">
             <button type="button" class="nav-btn" (click)="changeYear(-1)" aria-label="Ano anterior">
                 <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="8 2 4 6 8 10"></polyline></svg>

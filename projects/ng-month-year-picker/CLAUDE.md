@@ -23,7 +23,7 @@ Month/year picker dropdown component for Angular. Self-contained — no Bootstra
 - The dropdown shows a year header (prev/next via chevron buttons, changing only `pickerYear`), a 4-column grid of `monthNames` buttons, and a "Hoje" button below the grid.
 - Selecting a month emits `valueChange` with `${pickerYear}-MM` and closes the dropdown. `value` itself is never mutated internally — the parent owns it via `valueChange`.
 - The "Hoje" button (`selectToday()`) sets `pickerYear` to the current year and calls `select()` with the current month, jumping straight to today regardless of what year is currently browsed.
-- The `host` binding `(document:click)` closes the dropdown on any outside click; the dropdown's own click handler calls `stopPropagation()` so clicks inside it don't trigger this.
+- The `host` binding `(document:click)` closes the dropdown on any click whose target is outside the host element, so clicks inside it don't close it and opening another picker closes this one. A month outside 1 to 12 in `value` counts as no month.
 - `pickerYear` is only shown while the picker is open, so `toggle()` resyncs it from `value` on open and nothing reacts to `value` while open (browsing years isn't reset by an external `value` update). There is no `ngOnChanges`/`effect` for it.
 
 ## Gotchas

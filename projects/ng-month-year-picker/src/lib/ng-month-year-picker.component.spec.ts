@@ -41,6 +41,16 @@ class TwoWayHostComponent {
 
 }
 
+@Component({
+    standalone: true,
+    imports: [NgMonthYearPickerComponent],
+    template: `
+        <ng-month-year-picker id="a" value="2024-01"></ng-month-year-picker>
+        <ng-month-year-picker id="b" value="2024-06"></ng-month-year-picker>
+    `
+})
+class PairHostComponent { }
+
 describe('NgMonthYearPickerComponent', () => {
     let fixture: ComponentFixture<HostComponent>;
     let host: HostComponent;
@@ -89,6 +99,15 @@ describe('NgMonthYearPickerComponent', () => {
         it('is empty when value is empty or invalid', async () => {
             expect(trigger().textContent!.trim()).toBe('');
             host.value.set('not-a-date');
+            await fixture.whenStable();
+            expect(trigger().textContent!.trim()).toBe('');
+        });
+
+        it('is empty when the month is outside 1 to 12', async () => {
+            host.value.set('2024-13');
+            await fixture.whenStable();
+            expect(trigger().textContent!.trim()).toBe('');
+            host.value.set('2024-00');
             await fixture.whenStable();
             expect(trigger().textContent!.trim()).toBe('');
         });
@@ -240,6 +259,36 @@ describe('NgMonthYearPickerComponent', () => {
             el().querySelector<HTMLElement>('.year')!.click();
             await fixture.whenStable();
             expect(dropdown()).toBeTruthy();
+        });
+    });
+
+    describe('two pickers', () => {
+        it('closes the open one when the other opens', async () => {
+            const pair = TestBed.createComponent(PairHostComponent);
+            await pair.whenStable();
+            const triggers = Array.from<HTMLButtonElement>(pair.nativeElement.querySelectorAll('.trigger'));
+            const dropdowns = (): number => pair.nativeElement.querySelectorAll('.dropdown').length;
+
+            triggers[0].click();
+            await pair.whenStable();
+            expect(dropdowns()).toBe(1);
+
+            triggers[1].click();
+            await pair.whenStable();
+            expect(dropdowns()).toBe(1);
+            expect(pair.nativeElement.querySelector('#b .dropdown')).toBeTruthy();
+        });
+    });
+
+    describe('theming', () => {
+        it('lets a consumer rule on the host element override the colors', async () => {
+            const style = document.createElement('style');
+            style.textContent = 'ng-month-year-picker { --ng-month-year-picker-primary: rgb(1, 2, 3); }';
+            document.head.appendChild(style);
+            await open();
+            const color = getComputedStyle(el().querySelector('ng-month-year-picker') ?? el()).getPropertyValue('--ng-month-year-picker-primary').trim();
+            style.remove();
+            expect(color).toBe('rgb(1, 2, 3)');
         });
     });
 

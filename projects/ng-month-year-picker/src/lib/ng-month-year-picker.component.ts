@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, input, output, signal } from '@angular/core';
 
 @Component({
     selector: 'ng-month-year-picker',
@@ -6,7 +6,7 @@ import { ChangeDetectionStrategy, Component, computed, input, output, signal } f
     templateUrl: './ng-month-year-picker.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrl: './ng-month-year-picker.component.css',
-    host: { '(document:click)': 'close()' },
+    host: { '(document:click)': 'closeOnOutsideClick($event)' },
 })
 export class NgMonthYearPickerComponent {
 
@@ -22,8 +22,12 @@ export class NgMonthYearPickerComponent {
     protected readonly showPicker = signal(false);
     protected readonly pickerYear = signal(new Date().getFullYear());
 
+    private readonly element = inject<ElementRef<HTMLElement>>(ElementRef);
     private readonly selectedYear = computed(() => parseInt(this.value()?.split('-')[0]) || 0);
-    private readonly selectedMonth = computed(() => parseInt(this.value()?.split('-')[1]) || 0);
+    private readonly selectedMonth = computed(() => {
+        const month = parseInt(this.value()?.split('-')[1]) || 0;
+        return month >= 1 && month <= 12 ? month : 0;
+    });
 
     protected readonly displayLabel = computed(() => {
         const label = this.label();
@@ -34,12 +38,14 @@ export class NgMonthYearPickerComponent {
         return `${this.monthNames()[month - 1]} ${year}`;
     });
 
-    protected close(): void {
-        this.showPicker.set(false);
+    // O clique dentro do próprio componente não fecha; o de fora fecha, inclusive quando outro seletor abre.
+    protected closeOnOutsideClick(event: Event): void {
+        if (!this.element.nativeElement.contains(event.target as Node)) {
+            this.showPicker.set(false);
+        }
     }
 
-    protected toggle(event: Event): void {
-        event.stopPropagation();
+    protected toggle(): void {
         if (this.disabled()) return;
         // pickerYear só aparece com o picker aberto: sincroniza ao abrir, sem reagir a value enquanto aberto.
         if (!this.showPicker()) this.pickerYear.set(this.selectedYear() || new Date().getFullYear());
