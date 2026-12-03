@@ -25,7 +25,7 @@ week.update({ view: 'day' });                            // em celular`,
     { start: '2026-12-02T09:00', end: '2026-12-02T12:00', title: 'A' },
     { start: '2026-12-02T10:00', end: '2026-12-02T11:00', title: 'B' },      // lado a lado com A
     { start: '2026-12-01', end: '2026-12-03', title: 'Feriado' },            // só a data: linha de dia inteiro
-    { start: '2026-12-01T19:00', end: '2026-12-03T10:00', title: 'Viagem' }, // 19:00 até 24:00, dia inteiro, 00:00 até 10:00
+    { start: '2026-12-01T11:00', end: '2026-12-03T09:00', title: 'Congresso' }, // 11:00 até 24:00, dia inteiro, 00:00 até 09:00
     { start: '2026-12-02T14:00', title: 'Sem fim' },                         // uma linha
 ];
 

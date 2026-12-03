@@ -53,8 +53,9 @@
 <!-- Eventos -->
 <demo-card cardId="sg-eventos" heading="Eventos sobrepostos, longos e de dia inteiro" [code]="snippets['sg-eventos']">
     <p class="small text-body-secondary">
-        Eventos que se cruzam ficam lado a lado, nas mesmas colunas a cada desenho. O evento de vários dias ocupa o resto do primeiro dia, a linha de dia inteiro nos dias do meio
-        e o começo do último. O que começa antes de 07:00 ou termina depois de 13:00 é cortado na tela. Título e descrição são texto.
+        Eventos que se cruzam ficam lado a lado, nas mesmas colunas a cada desenho. Um evento de vários dias ocupa o resto do primeiro dia, a linha de dia inteiro nos dias do meio
+        e o começo do último: o <strong>Congresso</strong> começa ontem às 11:00 e termina amanhã às 09:00 (hoje fica só na linha de dia inteiro). A <strong>Viagem</strong> começa às 19:00, fora da faixa visível, e por isso
+        só aparece a parte que cai em 07:00–13:00. O que começa antes de 07:00 ou termina depois de 13:00 é cortado na tela. Título e descrição são texto.
     </p>
     <div #eventsGrid></div>
 </demo-card>

@@ -332,6 +332,7 @@ export function createWeekGrid<T extends CalendarEvent>(container: HTMLElement, 
     const numberFormat = new Intl.DateTimeFormat(locale, { day: 'numeric', calendar: 'gregory', timeZone: 'UTC' });
     const rangeFormat = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', year: 'numeric', calendar: 'gregory', timeZone: 'UTC' });
     const timeFormat = new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit', calendar: 'gregory', timeZone: 'UTC' });
+    const shortFormat = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', calendar: 'gregory', timeZone: 'UTC' });
 
     let events: readonly T[] = options.events ?? [];
     let view: WeekGridView = options.view === 'day' ? 'day' : 'week';
@@ -561,6 +562,13 @@ export function createWeekGrid<T extends CalendarEvent>(container: HTMLElement, 
         }
         const from = timeText(Number(start[1]) * 60 + Number(start[2]));
         const end = EVENT_TIME.exec(event.end ?? '');
+        const startDay = event.start.slice(0, 10);
+        const endDay = event.end?.slice(0, 10);
+        // Across days, the times alone read backwards (11:00 – 09:00): each one gets its date.
+        if (isDate(endDay) && endDay > startDay) {
+            const to = end ? `${shortFormat.format(toUtcDate(endDay))}, ${timeText(Number(end[1]) * 60 + Number(end[2]))}` : shortFormat.format(toUtcDate(endDay));
+            return `${shortFormat.format(toUtcDate(startDay))}, ${from} – ${to}`;
+        }
         return end ? `${from} – ${timeText(Number(end[1]) * 60 + Number(end[2]))}` : from;
     }
 

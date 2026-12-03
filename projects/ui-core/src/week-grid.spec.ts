@@ -293,6 +293,13 @@ describe('createWeekGrid', () => {
         expect(button.textContent).toContain('Reunião');
     });
 
+    it('names a multi-day event with the date of each end, not the times alone', () => {
+        create({ events: [{ start: '2026-12-01T11:00', end: '2026-12-03T09:00', title: 'Congresso' }] });
+        const label = host.querySelector('.am-week-event')!.getAttribute('aria-label')!;
+        expect(label).toBe('Congresso, 1 de dez., 11:00 – 3 de dez., 09:00');
+        expect(host.querySelector('.am-week-event .am-event-time')?.textContent).toBe('1 de dez., 11:00 – 3 de dez., 09:00');
+    });
+
     it('puts an event that starts before the first row in the first row', () => {
         create({ events: [{ start: `${DAY}T06:00`, end: `${DAY}T09:00`, title: 'Plantão' }] });
         const button = cell(DAY, 480).querySelector<HTMLButtonElement>('.am-week-event')!;

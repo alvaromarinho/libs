@@ -72,6 +72,7 @@ export class WeekGridExampleComponent {
         this.event(1, '08:30', '09:30', 'Dentista', '#d63384'),
         this.event(2, '10:00', '12:00', 'Treino', '#20c997'),
         this.event(-1, '15:00', '17:00', 'Entrega', '#6f42c1'),
+        this.span(-1, '11:00', 1, '09:00', 'Congresso (3 dias)', '#198754'),
     ];
     private readonly overlaps: CalendarEvent[] = [
         this.event(0, '09:00', '12:00', 'A', '#0d6efd'),
@@ -80,7 +81,8 @@ export class WeekGridExampleComponent {
         this.event(0, '11:00', '11:30', 'D', '#d63384'),
         this.event(0, '14:00', '15:00', 'E', '#6f42c1'),
         this.event(0, '14:00', '15:00', 'F', '#20c997'),
-        { start: `${addDays(this.now, 1)}T19:00`, end: `${addDays(this.now, 3)}T10:00`, title: 'Viagem de três dias', color: '#6f42c1' },
+        this.span(-1, '11:00', 1, '09:00', 'Congresso (3 dias)', '#198754'),
+        { start: `${addDays(this.now, 1)}T19:00`, end: `${addDays(this.now, 3)}T10:00`, title: 'Viagem (começa às 19:00, fora da faixa)', color: '#6f42c1' },
         { start: addDays(this.now, -1), end: addDays(this.now, 0), title: 'Feriado municipal', color: '#dc3545' },
         { start: `${addDays(this.now, 2)}T06:00`, end: `${addDays(this.now, 2)}T09:00`, title: 'Plantão que começa antes das 07:00', color: '#0dcaf0' },
         { start: `${addDays(this.now, 2)}T12:30`, end: `${addDays(this.now, 2)}T13:30`, title: 'Fim depois das 13:00', color: '#ffc107' },
@@ -206,6 +208,10 @@ export class WeekGridExampleComponent {
     private rangeText(handle: WeekGridHandle<CalendarEvent>): string {
         const range = handle.range();
         return `${range.start} a ${range.end}`;
+    }
+
+    private span(fromOffset: number, from: string, toOffset: number, to: string, title: string, color: string): CalendarEvent {
+        return { start: `${addDays(this.now, fromOffset)}T${from}`, end: `${addDays(this.now, toOffset)}T${to}`, title, color };
     }
 
     private event(offset: number, from: string, to: string, title: string, color: string): CalendarEvent {
