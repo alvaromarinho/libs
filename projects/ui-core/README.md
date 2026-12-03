@@ -10,6 +10,7 @@ Framework-free helpers on top of native HTML (`<dialog>`, popover, `<details>`),
 | `@alvaromarinho/ui-core/pagination` | `pages`, `pageCount`, `pageRange` |
 | `@alvaromarinho/ui-core/calendar-grid` | `createCalendarGrid` and date-string helpers |
 | `@alvaromarinho/ui-core/calendar` | `createCalendar`: month grid with events |
+| `@alvaromarinho/ui-core/week-grid` | `createWeekGrid`: week or day grid with events by hour |
 | `@alvaromarinho/ui-core/date-picker` | `createDatePicker`, `parseValue`, `formatValue`, `isValue` |
 | `@alvaromarinho/ui-core/input-mask` | `createMask`, `createNumberInput`, `formatMask`, `unmask`, `isMaskComplete`, `formatNumber` |
 | `@alvaromarinho/ui-core/combobox` | `createCombobox`, `includesText` |
@@ -160,6 +161,45 @@ function load(first: string, last: string): void {
 - The selected day (`value`, default today) is listed below the grid as buttons with time, title and description; `onEventClick` gets the event. No tooltip: the list works on touch and with a screen reader.
 - `onMonthChange({ month, first, last })` gives the days on screen, with those of the months around it, to fetch the events; `range()` gives them for the first fetch. `update({ events, value, month, today })` redraws and keeps the focus.
 - The color goes in `--am-event-color`; titles are text.
+
+## Week or day grid
+
+```html
+<div id="agenda"></div>
+```
+
+```ts
+import { createWeekGrid } from '@alvaromarinho/ui-core/week-grid';
+
+const legend = document.createElement('div');   // optional: anything you want in the toolbar
+const week = createWeekGrid<Visit>(document.querySelector('#agenda'), {
+    locale: 'pt-BR',
+    view: 'week',                               // 'day' for a single column
+    startHour: '07:00', endHour: '13:00', slotMinutes: 30,
+    breakHours: [{ start: '12:00', end: '13:00' }],
+    header: legend,
+    labels: { previous: 'Semana anterior', next: 'Próxima semana', today: 'Hoje', allDay: 'Dia todo', loading: 'Carregando…' },
+    onRangeChange: ({ start, end }) => load(start, end),
+    onEventClick: visit => openVisit(visit),    // the object given in events
+    onSlotClick: ({ day, time }) => create(day, time),   // '2026-12-02', '09:30'
+});
+load(week.range().start, week.range().end);
+
+function load(start: string, end: string): void {
+    week.update({ loading: true });
+    api.visits(start, end).subscribe(events => week.update({ events, loading: false }));
+}
+```
+
+- Same event as the month grid (`{ start, end?, title, color?, description? }`): `YYYY-MM-DDTHH:mm` for a timed event, a date alone for an all-day one, read as written with no time zone. There is no `id` and no color required.
+- Rows go from `startHour` to `endHour` (`24:00` is allowed) in `slotMinutes` steps (it divides 1440). An hour that is not on a slot, a start after the end, a `slotMinutes` that does not divide the day or a break that is not on a slot falls back to the default (a bad break is ignored, the others stay) and goes to `console.warn`, once.
+- A timed event sits in the row it starts, with its height by duration; with no `end` (or an end not after the start) it takes one row. Events that overlap go side by side, in the same columns on every render whatever the order of `events`. An event cut by the visible hours is cut on screen. A multi-day event takes the rest of its first day, the last day up to its end time, and the days between go to the all-day row; a date alone as `end` takes that whole last day.
+- `breakHours` ranges are grey (hatched), `aria-disabled`, and `onSlotClick` is not called there; they still take the focus. An event inside a break still shows.
+- One tab stop for the grid: arrows move over the slots, Home/End go to the first and last day, PageUp/PageDown change the range, Enter or Space picks a free slot. Each event is a button of its own (an event's Enter is not a slot click). The names of the day columns and the all-day row stay on top while the rows scroll; the height comes from `--am-week-max-height` (default 36rem).
+- `onRangeChange({ start, end })` runs on the buttons, PageUp/PageDown and when `update({ start })` or `update({ view })` change the days on screen; not on creation (use `range()`) and not when the range stays the same. A change of `view` keeps today if it was on screen, else the first day. `update({ start })` accepts any day of the range, so a host that keeps `start` in a signal needs no ref.
+- `loading` puts a `role="status"` line in place of the grid (`aria-busy` on the container), in the flow of the page.
+- The week starts on the locale's first day (`firstDay`, 1 = Monday … 7 = Sunday, overrides it). The Angular `ng-bs-calendar` always starts on Sunday: that is on purpose here. On a phone the caller picks `view: 'day'`; a week narrower than its seven columns need (about 46rem) scrolls sideways inside the grid, never the page.
+- `header` is a node placed before the title (a legend, a view switch). The color goes in `--am-event-color`; titles are text.
 
 ## Date picker
 

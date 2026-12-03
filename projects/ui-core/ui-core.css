@@ -1010,6 +1010,259 @@
 }
 
 /* =====================================================================
+   Week or day grid (createWeekGrid): .am-week on the container
+   ===================================================================== */
+
+.am-week {
+    --am-slot-height: 2rem;
+    --am-week-gutter: 4rem;
+    container-type: inline-size;
+    display: grid;
+    gap: var(--am-space, 0.75rem);
+}
+
+.am-week :where([hidden]) {
+    display: none;
+}
+
+.am-week :where(.am-week-toolbar) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.am-week :where(.am-week-title) {
+    flex: 1;
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+    text-wrap: balance;
+}
+
+.am-week :where(.am-week-nav) {
+    display: flex;
+    gap: 0.25rem;
+    margin-inline-start: auto;
+}
+
+.am-week :where(.am-week-prev, .am-week-today, .am-week-next) {
+    min-block-size: 2.25rem;
+    min-inline-size: 2.25rem;
+    padding: 0 0.75rem;
+    border: var(--am-border-width, 1px) solid var(--am-border-color, rgb(0 0 0 / 0.175));
+    border-radius: var(--am-radius, 0.375rem);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+
+@media (hover: hover) {
+    .am-week :where(.am-week-prev, .am-week-today, .am-week-next):hover {
+        background: var(--am-hover, rgb(127 127 127 / 0.12));
+    }
+}
+
+.am-week :where(.am-week-prev, .am-week-today, .am-week-next):active {
+    background: var(--am-active, rgb(127 127 127 / 0.2));
+}
+
+.am-week :where(.am-week-prev, .am-week-today, .am-week-next, .am-week-cell, .am-week-event):focus-visible {
+    outline: 2px solid var(--am-focus, Highlight);
+    outline-offset: 1px;
+}
+
+.am-week :where(.am-week-loading) {
+    display: grid;
+    place-items: center;
+    min-block-size: 12rem;
+    margin: 0;
+    color: var(--am-muted, GrayText);
+}
+
+.am-week :where(.am-week-scroll) {
+    overflow: auto;
+    max-block-size: var(--am-week-max-height, 36rem);
+    border: var(--am-border-width, 1px) solid var(--am-border-color, rgb(0 0 0 / 0.175));
+    border-radius: var(--am-radius, 0.375rem);
+}
+
+.am-week :where(.am-week-grid) {
+    min-inline-size: calc(var(--am-week-gutter) + var(--am-week-days, 7) * 6rem);
+}
+
+.am-week :where(.am-week-row) {
+    display: grid;
+    grid-template-columns: var(--am-week-gutter) repeat(var(--am-week-days, 7), minmax(0, 1fr));
+}
+
+/* The day names and the all-day row stay on top while the slots scroll. */
+.am-week :where(.am-week-head, .am-week-allday) {
+    position: sticky;
+    z-index: 3;
+    background: var(--am-bg, Canvas);
+}
+
+.am-week :where(.am-week-head) {
+    inset-block-start: 0;
+    min-block-size: 3rem;
+}
+
+.am-week :where(.am-week-allday) {
+    inset-block-start: 3rem;
+    border-block-end: var(--am-border-width, 1px) solid var(--am-border-color, rgb(0 0 0 / 0.175));
+}
+
+.am-week :where(.am-week-gutter) {
+    position: sticky;
+    inset-inline-start: 0;
+    z-index: 4;
+    padding: 0.25rem;
+    background: var(--am-bg, Canvas);
+    color: var(--am-muted, GrayText);
+    font-size: 0.75rem;
+    line-height: 1.2;
+}
+
+.am-week :where(.am-week-corner) {
+    position: sticky;
+    inset-inline-start: 0;
+    z-index: 4;
+    background: var(--am-bg, Canvas);
+}
+
+.am-week :where(.am-week-day) {
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    padding: 0.25rem;
+    border-inline-start: var(--am-border-width, 1px) solid var(--am-border-color, rgb(0 0 0 / 0.175));
+}
+
+.am-week :where(.am-week-weekday) {
+    color: var(--am-muted, GrayText);
+    font-size: 0.75rem;
+    text-transform: capitalize;
+}
+
+.am-week :where(.am-week-date) {
+    font-size: 1.125rem;
+    font-weight: 600;
+    line-height: 1.2;
+}
+
+.am-week :where(.am-week-day.am-today .am-week-date) {
+    color: var(--am-primary, Highlight);
+}
+
+.am-week :where(.am-week-allday-cell) {
+    display: grid;
+    align-content: start;
+    gap: 2px;
+    min-inline-size: 0;
+    padding: 2px;
+    border-inline-start: var(--am-border-width, 1px) solid var(--am-border-color, rgb(0 0 0 / 0.175));
+}
+
+.am-week :where(.am-week-cell) {
+    position: relative;
+    block-size: var(--am-slot-height);
+    min-inline-size: 0;
+    border-block-start: var(--am-border-width, 1px) solid color-mix(in oklch, var(--am-border-color, rgb(0 0 0 / 0.175)) 60%, transparent);
+    border-inline-start: var(--am-border-width, 1px) solid var(--am-border-color, rgb(0 0 0 / 0.175));
+    cursor: pointer;
+}
+
+.am-week :where(.am-week-cell.am-today) {
+    background: color-mix(in oklch, var(--am-primary, Highlight) 5%, transparent);
+}
+
+.am-week :where(.am-week-cell:focus-visible) {
+    outline-offset: -2px;
+}
+
+@media (hover: hover) {
+    .am-week :where(.am-week-cell:not(.am-week-break):hover) {
+        background: var(--am-hover, rgb(127 127 127 / 0.12));
+    }
+}
+
+.am-week :where(.am-week-break) {
+    cursor: not-allowed;
+    background-image: repeating-linear-gradient(45deg, rgb(127 127 127 / 0.12) 0, rgb(127 127 127 / 0.12) 6px, transparent 6px, transparent 12px);
+}
+
+.am-week :where(.am-event) {
+    display: block;
+    overflow: hidden;
+    padding: 0.125rem 0.25rem;
+    border: 0;
+    border-inline-start: 3px solid var(--am-event-color, var(--am-primary, Highlight));
+    border-radius: calc(var(--am-radius, 0.375rem) / 2);
+    background: color-mix(in oklch, var(--am-event-color, var(--am-primary, Highlight)) 20%, var(--am-bg, Canvas));
+    color: inherit;
+    font: inherit;
+    font-size: 0.75rem;
+    line-height: 1.3;
+    text-align: start;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.am-week :where(.am-event-title, .am-event-time) {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.am-week :where(.am-event-time) {
+    color: var(--am-muted, GrayText);
+    font-size: 0.7rem;
+}
+
+.am-week :where(.am-week-event) {
+    position: absolute;
+    inset-block-start: calc(var(--am-top, 0) * 100%);
+    inset-inline-start: calc(var(--am-col, 0) / var(--am-cols, 1) * 100%);
+    z-index: 1;
+    box-sizing: border-box;
+    inline-size: calc(100% / var(--am-cols, 1));
+    block-size: calc(var(--am-span, 1) * var(--am-slot-height));
+    box-shadow: 0 0 0 1px var(--am-bg, Canvas);
+    cursor: pointer;
+}
+
+.am-week :where(.am-event:active) {
+    background: color-mix(in oklch, var(--am-event-color, var(--am-primary, Highlight)) 35%, var(--am-bg, Canvas));
+}
+
+@media (hover: hover) {
+    .am-week :where(.am-event:hover) {
+        background: color-mix(in oklch, var(--am-event-color, var(--am-primary, Highlight)) 30%, var(--am-bg, Canvas));
+    }
+}
+
+@container (max-width: 40rem) {
+    .am-week {
+        --am-week-gutter: 3rem;
+    }
+}
+
+/* Touch: targets of 44px, in the buttons and in each row. */
+@media (pointer: coarse) {
+    .am-week {
+        --am-slot-height: 2.75rem;
+    }
+
+    .am-week :where(.am-week-prev, .am-week-today, .am-week-next) {
+        min-block-size: 2.75rem;
+        min-inline-size: 2.75rem;
+    }
+}
+
+/* =====================================================================
    Combobox (createCombobox): .am-combobox around the input, list in a popover
    ===================================================================== */
 

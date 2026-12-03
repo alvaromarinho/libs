@@ -27,6 +27,7 @@ export const routes: Routes = [
     { path: 'ui-core/toast', loadComponent: () => import('./ui-core/toast/toast.component').then(m => m.ToastExampleComponent), title: 'ui-core: toast' },
     { path: 'ui-core/table', loadComponent: () => import('./ui-core/table/table.component').then(m => m.TableExampleComponent), title: 'ui-core: tabela' },
     { path: 'ui-core/calendar', loadComponent: () => import('./ui-core/calendar/calendar.component').then(m => m.CalendarExampleComponent), title: 'ui-core: calendário' },
+    { path: 'ui-core/week-grid', loadComponent: () => import('./ui-core/week-grid/week-grid.component').then(m => m.WeekGridExampleComponent), title: 'ui-core: semana e dia' },
     { path: 'ui-core/date-picker', loadComponent: () => import('./ui-core/date-picker/date-picker.component').then(m => m.DatePickerExampleComponent), title: 'ui-core: seletor de data' },
     { path: 'ui-core/input-mask', loadComponent: () => import('./ui-core/input-mask/input-mask.component').then(m => m.InputMaskExampleComponent), title: 'ui-core: máscara' },
     { path: 'ui-core/combobox', loadComponent: () => import('./ui-core/combobox/combobox.component').then(m => m.ComboboxExampleComponent), title: 'ui-core: combobox' },

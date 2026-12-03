@@ -41,6 +41,7 @@ export const SECTIONS: NavSection[] = [
             { path: '/ui-core/toast', label: 'Toast', icon: 'bi-bell' },
             { path: '/ui-core/table', label: 'Tabela e paginação', icon: 'bi-table' },
             { path: '/ui-core/calendar', label: 'Calendário', icon: 'bi-calendar3' },
+            { path: '/ui-core/week-grid', label: 'Semana e dia', icon: 'bi-calendar-week' },
             { path: '/ui-core/date-picker', label: 'Seletor de data', icon: 'bi-calendar-event' },
             { path: '/ui-core/input-mask', label: 'Máscara de campo', icon: 'bi-input-cursor-text' },
             { path: '/ui-core/combobox', label: 'Combobox', icon: 'bi-ui-checks' },

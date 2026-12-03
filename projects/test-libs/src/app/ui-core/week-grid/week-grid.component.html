@@ -1,0 +1,142 @@
+<page-header [showCode]="false">Semana e dia</page-header>
+<ui-page-intro entry="@alvaromarinho/ui-core/week-grid" names="createWeekGrid" />
+
+<p class="text-body-secondary">
+    Grade de horários de uma semana ou de um dia, com os eventos posicionados pela hora. A grade é uma parada só no Tab:
+    setas andam pelos horários, PageUp e PageDown trocam o intervalo, Enter escolhe um horário livre. Cada evento é um botão.
+    A semana começa no primeiro dia do idioma (o <code>ng-bs-calendar</code> começa sempre no domingo). Esta página mostra cada opção e cada estado.
+</p>
+
+<ui-page-index [sections]="sections" />
+
+<!-- Semana e dia -->
+<demo-card cardId="sg-semana" heading="Semana e dia" [code]="snippets['sg-semana']">
+    <p class="small text-body-secondary">A legenda é um nó passado em <code>header</code>. Trocar <code>view</code> mantém o dia de hoje na tela e avisa o novo intervalo. Em celular, quem usa escolhe <code>day</code>.</p>
+    <div class="btn-group btn-group-sm mb-3" role="group" aria-label="Visão">
+        <button type="button" class="btn btn-outline-primary" [class.active]="view() === 'week'" [attr.aria-pressed]="view() === 'week'" (click)="setView('week')">Semana</button>
+        <button type="button" class="btn btn-outline-primary" [class.active]="view() === 'day'" [attr.aria-pressed]="view() === 'day'" (click)="setView('day')">Dia</button>
+    </div>
+    <div #legend class="d-flex flex-wrap gap-2 small">
+        <span class="chip"><i class="bi bi-circle-fill" style="color: #0d6efd" aria-hidden="true"></i> Reunião</span>
+        <span class="chip"><i class="bi bi-circle-fill" style="color: #fd7e14" aria-hidden="true"></i> Revisão</span>
+        <span class="chip"><i class="bi bi-circle-fill" style="color: #6f42c1" aria-hidden="true"></i> Entrega</span>
+    </div>
+    <div #week></div>
+    <ol class="small mt-3 mb-0 ps-3" aria-live="polite">
+        @for (line of log(); track $index) {
+            <li><code>{{ line }}</code></li>
+        } @empty {
+            <li class="list-unstyled ms-n3 text-body-secondary">Clique num horário livre ou num evento.</li>
+        }
+    </ol>
+</demo-card>
+
+<!-- Faixa, passo e pausa -->
+<demo-card cardId="sg-horario" heading="Faixa, passo e pausa" [code]="snippets['sg-horario']">
+    <p class="small text-body-secondary">
+        <code>startHour</code> e <code>endHour</code> cortam as linhas; <code>slotMinutes</code> precisa dividir 1440;
+        <code>breakHours</code> bloqueia faixas (hachurado, sem clique, com o foco) e não esconde evento já marcado nelas.
+    </p>
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+        <button type="button" class="btn btn-sm btn-outline-primary" [class.active]="businessHours()" [attr.aria-pressed]="businessHours()" (click)="toggleHours()">Horário 07:00–17:00</button>
+        <button type="button" class="btn btn-sm btn-outline-primary" [class.active]="lunch()" [attr.aria-pressed]="lunch()" (click)="toggleLunch()">Pausa 12:00–13:00</button>
+        <label class="small" for="sg-slot">Passo</label>
+        <select id="sg-slot" class="form-select form-select-sm w-auto" (change)="setSlot($event)">
+            @for (minutes of slotOptions; track minutes) {
+                <option [value]="minutes" [selected]="minutes === slotMinutes()">{{ minutes }} min</option>
+            }
+        </select>
+    </div>
+    <div #hours></div>
+</demo-card>
+
+<!-- Eventos -->
+<demo-card cardId="sg-eventos" heading="Eventos sobrepostos, longos e de dia inteiro" [code]="snippets['sg-eventos']">
+    <p class="small text-body-secondary">
+        Eventos que se cruzam ficam lado a lado, nas mesmas colunas a cada desenho. O evento de vários dias ocupa o resto do primeiro dia, a linha de dia inteiro nos dias do meio
+        e o começo do último. O que começa antes de 07:00 ou termina depois de 13:00 é cortado na tela. Título e descrição são texto.
+    </p>
+    <div #eventsGrid></div>
+</demo-card>
+
+<!-- Controle por código -->
+<demo-card cardId="sg-codigo" heading="Controle por código" [code]="snippets['sg-codigo']">
+    <p class="small text-body-secondary">
+        Com <code>showButtons: false</code>, quem usa muda o intervalo por <code>update({{ '{' }} start {{ '}' }})</code> e <code>update({{ '{' }} view {{ '}' }})</code>.
+        <code>onRangeChange</code> avisa o novo intervalo, para buscar os eventos; não avisa na criação nem quando o intervalo continua o mesmo.
+    </p>
+    <div class="d-flex flex-wrap gap-2 mb-3">
+        <div class="btn-group btn-group-sm" role="group" aria-label="Visão por código">
+            <button type="button" class="btn btn-outline-primary" [class.active]="codeView() === 'week'" [attr.aria-pressed]="codeView() === 'week'" (click)="setCodeView('week')">Semana</button>
+            <button type="button" class="btn btn-outline-primary" [class.active]="codeView() === 'day'" [attr.aria-pressed]="codeView() === 'day'" (click)="setCodeView('day')">Dia</button>
+        </div>
+        <div class="btn-group btn-group-sm" role="group" aria-label="Início por código">
+            <button type="button" class="btn btn-outline-secondary" (click)="codeJump(-14)">start: −14 dias</button>
+            <button type="button" class="btn btn-outline-secondary" (click)="codeToday()">start: hoje</button>
+            <button type="button" class="btn btn-outline-secondary" (click)="codeJump(14)">start: +14 dias</button>
+        </div>
+    </div>
+    <p class="small mb-3" role="status">Último <code>onRangeChange</code>: <code>{{ codeRange() || 'nenhum' }}</code></p>
+    <div #code></div>
+</demo-card>
+
+<!-- Pior caso -->
+<demo-card cardId="sg-pior" heading="Pior caso" [code]="snippets['sg-pior']">
+    <p class="small text-body-secondary">
+        Sem eventos, carregamento, valores inválidos (o componente avisa no console e usa o padrão) e eventos em excesso.
+    </p>
+    <div class="d-flex flex-wrap gap-2 mb-3">
+        @for (item of worstKinds; track item.kind) {
+            <button type="button" class="btn btn-outline-secondary btn-sm" (click)="setWorst(item.kind)">{{ item.label }}</button>
+        }
+    </div>
+    <p class="small mb-3" role="status">Caso: {{ worstLabel() }}@if (worstNote()) { <span class="text-body-secondary"> — {{ worstNote() }}</span> }</p>
+    <div #worst></div>
+</demo-card>
+
+<!-- Teclado -->
+<demo-card cardId="sg-teclado" heading="Teclado e toque">
+    <div class="table-responsive overflow-y-hidden">
+        <table class="table table-sm mb-0">
+            <caption class="visually-hidden">Teclas e gestos da grade de semana</caption>
+            <thead><tr><th scope="col">Onde</th><th scope="col">Ação</th><th scope="col">Efeito</th></tr></thead>
+            <tbody>
+                <tr><td>Grade</td><td><kbd>Tab</kbd></td><td>Entra no horário ativo; os eventos são botões e entram na ordem da tela.</td></tr>
+                <tr><td>Horário</td><td><kbd>↑</kbd> <kbd>↓</kbd></td><td>Anda uma linha.</td></tr>
+                <tr><td>Horário</td><td><kbd>←</kbd> <kbd>→</kbd></td><td>Anda um dia (invertido em idioma da direita para a esquerda).</td></tr>
+                <tr><td>Horário</td><td><kbd>Home</kbd> <kbd>End</kbd></td><td>Primeiro e último dia da linha.</td></tr>
+                <tr><td>Horário</td><td><kbd>PageUp</kbd> <kbd>PageDown</kbd></td><td>Intervalo anterior e próximo, com o foco mantido.</td></tr>
+                <tr><td>Horário livre</td><td><kbd>Enter</kbd> ou <kbd>Espaço</kbd></td><td>Emite <code>onSlotClick</code>; na pausa não emite nada.</td></tr>
+                <tr><td>Evento</td><td><kbd>Enter</kbd> ou <kbd>Espaço</kbd></td><td>Emite <code>onEventClick</code>, nunca <code>onSlotClick</code>.</td></tr>
+                <tr><td>Grade estreita</td><td>Rolar</td><td>A grade rola de lado dentro de si; a página não ganha rolagem horizontal.</td></tr>
+            </tbody>
+        </table>
+    </div>
+</demo-card>
+
+<!-- Opções e funções -->
+<demo-card cardId="sg-api" heading="Opções e funções">
+    <div class="table-responsive overflow-y-hidden">
+        <table class="table table-sm mb-0">
+            <caption class="visually-hidden">Opções e funções da grade de semana</caption>
+            <thead><tr><th scope="col">Nome</th><th scope="col">Padrão</th><th scope="col">Efeito</th></tr></thead>
+            <tbody>
+                <tr><td><code>createWeekGrid(container, options)</code></td><td>—</td><td>Devolve <code>update</code>, <code>range</code>, <code>focus</code> e <code>destroy</code>.</td></tr>
+                <tr><td><code>events</code></td><td><code>[]</code></td><td><code>&#123; start, end?, title, color?, description? &#125;</code>: <code>AAAA-MM-DDTHH:mm</code> com hora, só a data para dia inteiro; sem fuso, sem <code>id</code>.</td></tr>
+                <tr><td><code>view</code></td><td><code>week</code></td><td><code>week</code> ou <code>day</code>.</td></tr>
+                <tr><td><code>start</code></td><td>hoje</td><td>Qualquer dia do intervalo. Mudar depois reposiciona e avisa <code>onRangeChange</code>.</td></tr>
+                <tr><td><code>startHour</code>, <code>endHour</code></td><td><code>00:00</code>, <code>24:00</code></td><td>Primeira linha e fim da última; precisam estar num horário do passo.</td></tr>
+                <tr><td><code>slotMinutes</code></td><td>30</td><td>Inteiro que divide 1440.</td></tr>
+                <tr><td><code>breakHours</code></td><td><code>[]</code></td><td><code>&#123; start, end &#125;[]</code>: faixas sem clique; evento marcado nelas continua visível.</td></tr>
+                <tr><td><code>loading</code></td><td><code>false</code></td><td>Aviso <code>role="status"</code> no lugar da grade.</td></tr>
+                <tr><td><code>showButtons</code></td><td><code>true</code></td><td>Anterior, hoje e próximo.</td></tr>
+                <tr><td><code>header</code></td><td>—</td><td>Nó posto antes do título (legenda, troca de visão).</td></tr>
+                <tr><td><code>locale</code>, <code>firstDay</code></td><td>idioma do aparelho</td><td>Nomes e primeiro dia da semana (1 segunda … 7 domingo).</td></tr>
+                <tr><td><code>labels</code></td><td>inglês</td><td><code>previous</code>, <code>next</code>, <code>today</code>, <code>allDay</code>, <code>loading</code>.</td></tr>
+                <tr><td><code>onRangeChange</code></td><td>—</td><td><code>&#123; start, end &#125;</code> ao mudar os dias na tela.</td></tr>
+                <tr><td><code>onEventClick</code>, <code>onSlotClick</code></td><td>—</td><td>O evento dado em <code>events</code>; <code>&#123; day, time &#125;</code> do horário livre.</td></tr>
+                <tr><td><code>update(state)</code></td><td>—</td><td>Aceita <code>events</code>, <code>view</code>, <code>start</code>, <code>loading</code>, <code>today</code> e as opções de horário.</td></tr>
+            </tbody>
+        </table>
+    </div>
+</demo-card>

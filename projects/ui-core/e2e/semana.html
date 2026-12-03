@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <title>Prova da grade de semana</title>
+    <link rel="stylesheet" href="/node_modules/bootstrap/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="/projects/ui-core/ui-core.css">
+    <link rel="stylesheet" href="/projects/ui-bootstrap/ui-bootstrap.css">
+</head>
+<body class="p-3">
+    <main class="container-lg">
+        <h1 class="h3">Grade de semana</h1>
+
+        <div id="agenda"></div>
+        <p class="mt-3">Evento: <output id="evento"></output> · Horário livre: <output id="livre"></output> · Intervalo: <output id="intervalo"></output></p>
+        <button id="carregar" type="button" class="btn btn-outline-secondary btn-sm">Carregar</button>
+        <button id="dia" type="button" class="btn btn-outline-secondary btn-sm">Dia</button>
+    </main>
+
+    <script type="module">
+        import { createWeekGrid } from '/projects/ui-core/dist/week-grid.js';
+
+        const eventos = [
+            { start: '2026-12-02T09:00', end: '2026-12-02T10:30', title: 'Consulta', color: '#198754' },
+            { start: '2026-12-02T09:30', end: '2026-12-02T10:30', title: 'Retorno', color: '#0d6efd' },
+            { start: '2026-12-02T09:45', end: '2026-12-02T11:00', title: 'Exame', color: '#fd7e14' },
+            { start: '2026-12-03T12:00', end: '2026-12-03T12:30', title: 'Almoço de trabalho' },
+            { start: '2026-12-01', end: '2026-12-03', title: 'Feriado municipal', color: '#dc3545' },
+        ];
+        const grade = createWeekGrid(document.querySelector('#agenda'), {
+            events: eventos,
+            today: '2026-12-02',
+            locale: 'pt-BR',
+            firstDay: 7,
+            startHour: '07:00',
+            endHour: '13:00',
+            breakHours: [{ start: '12:00', end: '13:00' }],
+            labels: { previous: 'Semana anterior', next: 'Próxima semana', today: 'Hoje', allDay: 'Dia todo', loading: 'Carregando…' },
+            onEventClick: evento => {
+                document.querySelector('#evento').value = evento.title;
+            },
+            onSlotClick: ({ day, time }) => {
+                document.querySelector('#livre').value = `${day} ${time}`;
+            },
+            onRangeChange: ({ start, end }) => {
+                document.querySelector('#intervalo').value = `${start} a ${end}`;
+            },
+        });
+        document.querySelector('#carregar').addEventListener('click', () => {
+            grade.update({ loading: true });
+            setTimeout(() => grade.update({ loading: false }), 300);
+        });
+        document.querySelector('#dia').addEventListener('click', () => grade.update({ view: 'day' }));
+    </script>
+</body>
+</html>

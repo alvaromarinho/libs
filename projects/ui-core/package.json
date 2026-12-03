@@ -58,6 +58,10 @@
       "types": "./dist/calendar.d.ts",
       "default": "./dist/calendar.js"
     },
+    "./week-grid": {
+      "types": "./dist/week-grid.d.ts",
+      "default": "./dist/week-grid.js"
+    },
     "./date-picker": {
       "types": "./dist/date-picker.d.ts",
       "default": "./dist/date-picker.js"
