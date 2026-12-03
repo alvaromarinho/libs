@@ -37,3 +37,12 @@ Implementações e correções decididas para depois. O Claude relembra esta lis
 - **Risco:** se o `FileReader` falhar num arquivo (ex.: `NotReadableError`, arquivo removido entre a escolha e a leitura), a promise rejeita e o lote inteiro some, inclusive os arquivos válidos, sem `filesAdd` nem `fileError`. O erro só chega ao `ErrorHandler`. O `pending` é limpo no `finally`, então o limite não trava.
 - **Correção proposta:** `try/catch` em cada leitura; o arquivo que falhar sai do lote e emite `fileError` com tipo novo `'read'` (minor, 2.1.0). Teste com `readAsDataURL` disparando `onerror`, seguido de um drop que precisa ser aceito.
 - **Primeiro passo:** escrever o teste que falha hoje.
+
+## Contraste do foco e do dia de hoje na pele do ui-bootstrap
+
+- **Registrado:** 03/dez/2026
+- **Onde:** ui-bootstrap (`ui-bootstrap.css`, tokens `--am-focus` e `--am-primary`), medido na grade do `createWeekGrid`
+- **Tipo:** correção
+- **Risco:** o anel de foco (`rgba(var(--bs-primary-rgb), 0.5)`) fica em 1,77:1 no escuro e 2,07:1 no claro, abaixo de 3:1; o token vale para todos os componentes da pele. No escuro, o número do dia de hoje (`--bs-primary`, 18px semibold) fica em 3,43:1, abaixo de 4,5:1. Sem a pele (só `base.css`), os dois passam. A barra lateral do evento depende da cor que o chamador passa (na demo, roxo no escuro e amarelo no claro ficam abaixo de 3:1); o título do evento passa.
+- **Correção proposta:** `--am-focus` opaco na pele; no escuro, número de hoje com `--bs-primary-text-emphasis` ou `--bs-link-color`. Medir de novo nos quatro temas e nos outros componentes que usam os tokens.
+- **Primeiro passo:** decidir o visual do anel de foco.
