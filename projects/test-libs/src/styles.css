@@ -485,5 +485,17 @@ html[data-plain] .demo-cal-dot {
 /* Campo de data em largura de leitura (página do seletor de data). */
 .demo-w-field { max-inline-size: 18rem; }
 
+/* Troca de tema sem animar cada elemento (toggleDarkMode, 2 quadros). */
+html.no-transition *, html.no-transition *::before, html.no-transition *::after { transition: none !important; }
+
+/* Alvo de toque: btn-sm cresce para o tamanho normal em ponteiro grosso. */
+@media (pointer: coarse) {
+    .btn-sm {
+        --bs-btn-padding-y: 0.375rem;
+        --bs-btn-padding-x: 0.75rem;
+        --bs-btn-font-size: 1rem;
+    }
+}
+
 /* Seletor de mês e ano com outra cor de destaque (página do ng-month-year-picker). */
 .mym-purple { --ng-month-year-picker-primary: #6f42c1; }

@@ -75,7 +75,10 @@ export class AppComponent {
 
     toggleDarkMode() {
         this.darkMode.update(value => !value);
-        document.documentElement.setAttribute('data-bs-theme', this.darkMode() ? 'dark' : 'light');
+        const root = document.documentElement;
+        root.classList.add('no-transition');
+        root.setAttribute('data-bs-theme', this.darkMode() ? 'dark' : 'light');
+        requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('no-transition')));
     }
 
 }

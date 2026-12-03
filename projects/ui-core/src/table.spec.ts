@@ -70,9 +70,11 @@ describe('createTable', () => {
         const td = table.querySelector<HTMLTableCellElement>('.am-table-empty')!;
         expect(td.colSpan).toBe(2);
         expect(td.textContent).toBe('Carregando');
+        expect(td.hasAttribute('data-am-loading')).toBe(true);
         expect(table.getAttribute('aria-busy')).toBe('true');
         handle.update({ loading: false });
         expect(table.querySelector('.am-table-empty')!.textContent).toBe('Nada');
+        expect(table.querySelector('.am-table-empty')!.hasAttribute('data-am-loading')).toBe(false);
         expect(table.hasAttribute('aria-busy')).toBe(false);
     });
 

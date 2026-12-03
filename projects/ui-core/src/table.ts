@@ -174,6 +174,7 @@ export function createTable<T>(table: HTMLTableElement, options: TableOptions<T>
             td.className = 'am-table-empty';
             td.colSpan = columns.length;
             if (loading) {
+                td.setAttribute('data-am-loading', '');
                 td.textContent = labels.loading;
             } else if (typeof labels.empty === 'string') {
                 td.textContent = labels.empty;
