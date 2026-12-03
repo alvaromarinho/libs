@@ -43,6 +43,15 @@ Implementações e correções decididas para depois. O Claude relembra esta lis
 - **Registrado:** 03/dez/2026
 - **Onde:** ui-bootstrap (`ui-bootstrap.css`, tokens `--am-focus` e `--am-primary`), medido na grade do `createWeekGrid`
 - **Tipo:** correção
-- **Risco:** o anel de foco (`rgba(var(--bs-primary-rgb), 0.5)`) fica em 1,77:1 no escuro e 2,07:1 no claro, abaixo de 3:1; o token vale para todos os componentes da pele. No escuro, o número do dia de hoje (`--bs-primary`, 18px semibold) fica em 3,43:1, abaixo de 4,5:1. Sem a pele (só `base.css`), os dois passam. A barra lateral do evento depende da cor que o chamador passa (na demo, roxo no escuro e amarelo no claro ficam abaixo de 3:1); o título do evento passa.
+- **Risco:** o anel de foco (`rgba(var(--bs-primary-rgb), 0.5)`) fica em 1,77:1 no escuro e 2,07:1 no claro, abaixo de 3:1; o token vale para todos os componentes da pele. No escuro, o número do dia de hoje (`--bs-primary`, 18px semibold) fica em 3,43:1, abaixo de 4,5:1. Sem a pele (só `base.css`), foco e número de hoje passam. A barra lateral do evento depende da cor que o chamador passa (na demo, roxo no escuro e amarelo no claro ficam abaixo de 3:1); o título do evento passa.
 - **Correção proposta:** `--am-focus` opaco na pele; no escuro, número de hoje com `--bs-primary-text-emphasis` ou `--bs-link-color`. Medir de novo nos quatro temas e nos outros componentes que usam os tokens.
 - **Primeiro passo:** decidir o visual do anel de foco.
+
+## Contraste da hora do evento no hover e no toque na grade semanal
+
+- **Registrado:** 03/dez/2026
+- **Onde:** ui-core (`ui-core.css`, `.am-event-time`, `.am-week .am-event:hover` e `:active`)
+- **Tipo:** correção
+- **Risco:** a hora usa `--am-muted` sobre o fundo tingido. No hover (30%) cai para 4,42:1 na pele escura, 3,88:1 no `base.css` escuro e 3,82:1 no claro; com o fundo de toque (35%), 4,03:1, 3,41:1 e 3,51:1 (mínimo 4,5:1). A regra de `:hover` vem depois da de `:active`, então com mouse o `:active` nunca aparece.
+- **Correção proposta:** hora do evento em `--am-fg` no hover e no active (ou sempre), e `:active` declarado depois do `:hover`.
+- **Primeiro passo:** trocar a cor e medir nos quatro temas.
