@@ -89,7 +89,7 @@ body { background-color: var(--shell-paper); }
 
 @media (width >= 62rem) {
     .layout-side { display: grid; grid-template-columns: 13rem minmax(0, 1fr); inline-size: 100%; max-inline-size: 105rem; margin-inline: auto; }
-    .sidebar { display: block; position: sticky; inset-block-start: var(--topbar-h); align-self: start; block-size: calc(100dvh - var(--topbar-h)); overflow-y: auto; padding: 1.25rem .5rem 2rem; border-inline-end: 1px solid var(--shell-line); }
+    .sidebar { display: block; position: sticky; inset-block-start: var(--topbar-h); align-self: start; block-size: calc(100dvh - var(--topbar-h)); overflow-y: auto; padding: 1.25rem 1rem 2rem; border-inline-end: 1px solid var(--shell-line); }
     .page-back { display: none; }
 }
 
