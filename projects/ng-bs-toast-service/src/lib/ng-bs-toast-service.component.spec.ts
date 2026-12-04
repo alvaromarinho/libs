@@ -259,6 +259,13 @@ describe('NgBsToastServiceComponent', () => {
         expect(close[1].classList).toContain('btn-close');
     });
 
+    it('names the close button in Portuguese', async () => {
+        service.send('a', null);
+        await render();
+
+        expect(el().querySelector('.btn-close')!.getAttribute('aria-label')).toBe('Fechar notificação');
+    });
+
     it('dismiss(id) hides the matching toast', async () => {
         let closed = false;
         service.send('t', 'm', 'primary', 999999).subscribe({ complete: () => closed = true });

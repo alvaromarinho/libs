@@ -9,6 +9,7 @@ Modal service for Angular and Bootstrap 5 with advanced features like queue mana
 
 - 🎯 **Service-based modal management** - Open modals from anywhere
 - 📚 **Queue support** - Stack multiple modals
+- ⌨️ **Focus return** - Closing the last modal gives focus back to the element that had it before opening
 - 🎠 **Built-in carousel** - Image gallery support
 - 📍 **Popover positioning** - Attach modals to elements
 - 🎨 **Custom styling** - Flexible CSS classes

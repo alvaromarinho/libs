@@ -1017,14 +1017,23 @@
     -webkit-tap-highlight-color: transparent;
 }
 
-.am-events :where(.am-events-list .am-event:active) {
-    background: color-mix(in oklch, var(--am-event-color, var(--am-primary, Highlight)) 30%, transparent);
-}
-
 @media (hover: hover) {
     .am-events :where(.am-events-list .am-event:hover) {
         background: color-mix(in oklch, var(--am-event-color, var(--am-primary, Highlight)) 25%, transparent);
     }
+
+    .am-events :where(.am-events-list .am-event:hover :is(.am-event-time, .am-event-description)) {
+        color: var(--am-fg, CanvasText);
+    }
+}
+
+/* After :hover, so the pressed state also shows with a mouse. */
+.am-events :where(.am-events-list .am-event:active) {
+    background: color-mix(in oklch, var(--am-event-color, var(--am-primary, Highlight)) 30%, transparent);
+}
+
+.am-events :where(.am-events-list .am-event:active :is(.am-event-time, .am-event-description)) {
+    color: var(--am-fg, CanvasText);
 }
 
 .am-events :where(.am-events-empty) {
@@ -1256,14 +1265,23 @@
     cursor: pointer;
 }
 
-.am-week :where(.am-event:active) {
-    background: color-mix(in oklch, var(--am-event-color, var(--am-primary, Highlight)) 35%, var(--am-bg, Canvas));
-}
-
 @media (hover: hover) {
     .am-week :where(.am-event:hover) {
         background: color-mix(in oklch, var(--am-event-color, var(--am-primary, Highlight)) 30%, var(--am-bg, Canvas));
     }
+
+    .am-week :where(.am-event:hover .am-event-time) {
+        color: var(--am-fg, CanvasText);
+    }
+}
+
+/* After :hover, so the pressed state also shows with a mouse. */
+.am-week :where(.am-event:active) {
+    background: color-mix(in oklch, var(--am-event-color, var(--am-primary, Highlight)) 35%, var(--am-bg, Canvas));
+}
+
+.am-week :where(.am-event:active .am-event-time) {
+    color: var(--am-fg, CanvasText);
 }
 
 @container (max-width: 40rem) {

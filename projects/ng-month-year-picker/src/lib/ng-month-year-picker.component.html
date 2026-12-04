@@ -1,21 +1,22 @@
-<button type="button" class="trigger" [disabled]="disabled()" (click)="toggle()">
+<button #trigger type="button" class="trigger" aria-haspopup="dialog" [attr.aria-expanded]="showPicker()"
+    [disabled]="disabled()" (click)="toggle()">
     {{ displayLabel() }}
 </button>
 
 @if (showPicker()) {
-    <div class="dropdown">
+    <div class="dropdown" role="dialog" [attr.aria-labelledby]="yearId">
         <div class="nav">
             <button type="button" class="nav-btn" (click)="changeYear(-1)" aria-label="Ano anterior">
                 <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="8 2 4 6 8 10"></polyline></svg>
             </button>
-            <span class="year">{{ pickerYear() }}</span>
+            <span class="year" [id]="yearId">{{ pickerYear() }}</span>
             <button type="button" class="nav-btn" (click)="changeYear(1)" aria-label="Próximo ano">
                 <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 2 8 6 4 10"></polyline></svg>
             </button>
         </div>
         <div class="grid">
             @for (m of monthNames(); track m; let i = $index) {
-                <button type="button" class="month-btn" [class.selected]="isSelected(i)" (click)="select(i)">
+                <button type="button" class="month-btn" [class.selected]="isSelected(i)" [attr.aria-pressed]="isSelected(i)" (click)="select(i)">
                     {{ m }}
                 </button>
             }

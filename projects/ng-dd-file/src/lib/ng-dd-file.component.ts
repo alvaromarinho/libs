@@ -7,7 +7,7 @@ export interface FileWithBase64 extends File {
 }
 
 export interface FileError {
-    type: 'size' | 'total' | 'type' | 'count';
+    type: 'size' | 'total' | 'type' | 'count' | 'read';
     message: string;
     file?: File;
 }
@@ -104,12 +104,21 @@ export class NgDdFileComponent {
 
         this.pending = [...this.pending, ...files];
         try {
+            const readable: FileWithBase64[] = [];
             for (const file of files) {
                 if (this.isImg(file)) {
-                    file.base64 = await this.getBase64(file);
+                    try {
+                        file.base64 = await this.getBase64(file);
+                    } catch {
+                        this.fileError.emit({ type: 'read', message: 'Não foi possível ler o arquivo!', file });
+                        continue;
+                    }
                 }
+                readable.push(file);
             }
-            this.filesAdd.emit(files);
+            if (readable.length || !files.length) {
+                this.filesAdd.emit(readable);
+            }
         } finally {
             this.pending = this.pending.filter(file => !files.includes(file));
         }

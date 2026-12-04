@@ -122,6 +122,13 @@ describe('NgBsModalServiceComponent', () => {
             expect(modalEvents).toEqual(['show']);
         });
 
+        it('names the close button in Portuguese', async () => {
+            service.open({ header: 'Título', body: 'x' });
+            await render();
+
+            expect(el().querySelector('.btn-close')!.getAttribute('aria-label')).toBe('Fechar');
+        });
+
         it('renders a TemplateRef as the whole content', async () => {
             service.open(host.full());
             await render();
@@ -275,6 +282,119 @@ describe('NgBsModalServiceComponent', () => {
             await render();
 
             expect(closed.sort()).toEqual(['a', 'b']);
+        });
+
+        describe('focus', () => {
+            let opener: HTMLButtonElement;
+
+            beforeEach(() => {
+                opener = document.body.appendChild(document.createElement('button'));
+                opener.focus();
+            });
+
+            afterEach(() => {
+                opener.remove();
+            });
+
+            const openAndFocusModal = async (body: string): Promise<void> => {
+                service.open({ body });
+                await render();
+                modal()!.focus();
+            };
+
+            it('returns to the opener after the modal closes', async () => {
+                await openAndFocusModal('a');
+                expect(document.activeElement).toBe(modal());
+
+                service.close();
+                await render();
+
+                expect(document.activeElement).toBe(opener);
+            });
+
+            it('returns to the first opener only when the whole stack is closed', async () => {
+                await openAndFocusModal('a');
+                await openAndFocusModal('b');
+
+                service.close();
+                await render();
+                expect(document.activeElement).not.toBe(opener);
+
+                service.close();
+                await render();
+                expect(document.activeElement).toBe(opener);
+            });
+
+            it('returns to the opener on closeAll', async () => {
+                await openAndFocusModal('a');
+                await openAndFocusModal('b');
+
+                service.closeAll();
+                await render();
+
+                expect(document.activeElement).toBe(opener);
+            });
+
+            it('keeps the first opener when a closed subscriber opens another modal', async () => {
+                service.open({ body: 'a' }).subscribe({ complete: () => service.open({ body: 'b' }) });
+                await render();
+                modal()!.focus();
+
+                service.close();
+                await render();
+                expect(bodyText()).toBe('b');
+
+                service.close();
+                await render();
+                expect(document.activeElement).toBe(opener);
+            });
+
+            it('keeps the focus a closed subscriber moved elsewhere', async () => {
+                const other = document.body.appendChild(document.createElement('input'));
+                service.open({ body: 'a' }).subscribe({ complete: () => other.focus() });
+                await render();
+
+                service.close();
+                await render();
+
+                expect(document.activeElement).toBe(other);
+                other.remove();
+            });
+
+            it('returns to the pressed element when the click did not focus it', async () => {
+                opener.blur();
+                opener.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+                await openAndFocusModal('a');
+
+                service.close();
+                await render();
+
+                expect(document.activeElement).toBe(opener);
+            });
+
+            it('forgets the pressed element after a press outside any control', async () => {
+                opener.blur();
+                opener.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+                document.body.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+                const focus = vi.spyOn(opener, 'focus');
+                await openAndFocusModal('a');
+
+                service.close();
+                await render();
+
+                expect(focus).not.toHaveBeenCalled();
+            });
+
+            it('ignores an opener that left the document', async () => {
+                await openAndFocusModal('a');
+                opener.remove();
+                const focus = vi.spyOn(opener, 'focus');
+
+                service.close();
+                await render();
+
+                expect(focus).not.toHaveBeenCalled();
+            });
         });
 
         it('recreates the body view on each open, even with the same TemplateRef', async () => {

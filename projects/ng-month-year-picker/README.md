@@ -11,6 +11,7 @@ Month/year picker dropdown component for Angular. Self-contained — no Bootstra
 - 📅 **Year navigation** - Browse years without changing the selected value
 - 🌍 **Customizable month names** - Defaults to PT-BR, pass your own locale
 - 🖱️ **Click-outside to close** - No extra wiring needed
+- ⌨️ **Keyboard and screen readers** - Focus moves into the popup, Esc closes it, focus returns to the trigger, selected month is announced
 - ⏭️ **Jump to today** - Built-in "Hoje" button in the dropdown
 - 🚫 **Disableable** - `disabled` input blocks opening the picker
 - 🎨 **Themeable** - colors/spacing via `--ng-month-year-picker-*` CSS custom properties

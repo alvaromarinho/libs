@@ -22,6 +22,8 @@ export class NgBsModalServiceComponent implements OnInit {
 
     private modal: Modal | undefined;
     private modalQueue: NgBsModalServiceData[] = [];
+    private opener?: HTMLElement;
+    private pressed?: HTMLElement;
     private keepInQueue?: boolean;
     private pristine = true;
     private action: 'open' | 'close' | 'closeAll' = 'close';
@@ -49,10 +51,18 @@ export class NgBsModalServiceComponent implements OnInit {
             this.cleanCarouselEvents();
         };
 
+        // O Safari não foca o botão clicado: sem isto não há a quem devolver o foco.
+        const pressHandler = (event: Event): void => {
+            const target = event.target instanceof Element ? event.target : null;
+            this.pressed = target?.closest<HTMLElement>('button, a[href], input, select, textarea, [tabindex]') ?? undefined;
+        };
+
+        document.addEventListener('pointerdown', pressHandler, true);
         document.addEventListener('shown.bs.modal', shownHandler);
         document.addEventListener('hidden.bs.modal', hiddenHandler);
 
         this.destroyRef.onDestroy(() => {
+            document.removeEventListener('pointerdown', pressHandler, true);
             document.removeEventListener('shown.bs.modal', shownHandler);
             document.removeEventListener('hidden.bs.modal', hiddenHandler);
             this.cleanCarouselEvents();
@@ -62,6 +72,7 @@ export class NgBsModalServiceComponent implements OnInit {
         this.modalService.get().pipe(takeUntilDestroyed(this.destroyRef)).subscribe(modalData => {
             this.action = modalData.action;
             if (this.action === 'open') {
+                this.saveOpener();
                 this.handleModalQueue(modalData);
             } else {
                 this.modal?.hide();
@@ -104,7 +115,34 @@ export class NgBsModalServiceComponent implements OnInit {
                 this.recreateModal();
             }
             this.modal?.show();
+        } else {
+            this.restoreFocus();
         }
+    }
+
+    // O modal abre por Modal.show(), sem gatilho: o Bootstrap não devolve o foco sozinho.
+    private saveOpener() {
+        if (this.modalQueue.length > 0) {
+            return;
+        }
+        const active = document.activeElement;
+        const candidate = active instanceof HTMLElement && active !== document.body ? active : this.pressed;
+        if (candidate && !this.html.modal?.contains(candidate)) {
+            this.opener = candidate;
+        }
+    }
+
+    private restoreFocus() {
+        // Um `closed` pode ter aberto outro modal: o foco só volta quando a fila termina vazia.
+        if (this.modalQueue.length > 0) {
+            return;
+        }
+        const active = document.activeElement;
+        const lost = !active || active === document.body || !!this.html.modal?.contains(active);
+        if (lost && this.opener?.isConnected) {
+            this.opener.focus();
+        }
+        this.opener = undefined;
     }
 
     private notifyClosed(modal?: NgBsModalServiceData) {

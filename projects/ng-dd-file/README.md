@@ -173,6 +173,9 @@ export class AppComponent {
       case 'count':
         alert(`File limit reached, skipped: ${error.file?.name}`);
         break;
+      case 'read':
+        alert(`Could not read: ${error.file?.name}`);
+        break;
     }
   }
 }
@@ -212,7 +215,7 @@ interface FileWithBase64 extends File {
 }
 
 interface FileError {
-  type: 'size' | 'total' | 'type' | 'count';   // Error type ('count': cut by maxFiles)
+  type: 'size' | 'total' | 'type' | 'count' | 'read';   // 'count': cut by maxFiles; 'read': image could not be read
   message: string;                   // Error description
   file?: File;                       // The file that caused the error (when applicable)
 }
@@ -223,6 +226,10 @@ Both interfaces are exported from `ng-dd-file`.
 ### Directive
 
 `[ddFile]` (`NgDdFileDirective`) can be used alone: it adds the `fileover` class while dragging over and emits `droppedFile: FileList` on drop.
+
+### Upgrading from 2.0
+
+- An image that can't be read for the preview now leaves the batch and emits `fileError` with the new type `'read'`; the other files are added (2.0 lost the whole batch). A `switch` on `error.type` without a `default` gets a new case to handle.
 
 ### Upgrading from 1.x
 

@@ -1,5 +1,6 @@
 import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { vi } from 'vitest';
 
 import { NgMonthYearPickerComponent } from './ng-month-year-picker.component';
 
@@ -259,6 +260,99 @@ describe('NgMonthYearPickerComponent', () => {
             el().querySelector<HTMLElement>('.year')!.click();
             await fixture.whenStable();
             expect(dropdown()).toBeTruthy();
+        });
+    });
+
+    describe('keyboard and state', () => {
+        const press = (target: Element, key: string): KeyboardEvent => {
+            const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true });
+            target.dispatchEvent(event);
+            return event;
+        };
+
+        beforeEach(() => {
+            document.body.appendChild(el());
+        });
+
+        afterEach(() => {
+            el().remove();
+        });
+
+        it('exposes the popup state on the trigger', async () => {
+            expect(trigger().getAttribute('aria-haspopup')).toBe('dialog');
+            expect(trigger().getAttribute('aria-expanded')).toBe('false');
+            await open();
+            expect(trigger().getAttribute('aria-expanded')).toBe('true');
+        });
+
+        it('names the dialog after the browsed year', async () => {
+            await open();
+            expect(dropdown()!.getAttribute('role')).toBe('dialog');
+            const label = el().querySelector(`#${dropdown()!.getAttribute('aria-labelledby')}`);
+            expect(label).toBe(el().querySelector('.year'));
+        });
+
+        it('marks the selected month with aria-pressed', async () => {
+            host.value.set('2026-05');
+            await fixture.whenStable();
+            await open();
+            expect(months().map(m => m.getAttribute('aria-pressed')).indexOf('true')).toBe(4);
+            expect(months().filter(m => m.getAttribute('aria-pressed') === 'true').length).toBe(1);
+        });
+
+        it('focuses the selected month on open', async () => {
+            host.value.set('2026-05');
+            await fixture.whenStable();
+            await open();
+            expect(document.activeElement).toBe(months()[4]);
+        });
+
+        it('focuses the current month on open without a value', async () => {
+            await open();
+            expect(document.activeElement).toBe(months()[new Date().getMonth()]);
+        });
+
+        it('closes on Escape, returns to the trigger and keeps the event from the parent', async () => {
+            const parent = vi.fn();
+            document.addEventListener('keydown', parent);
+            await open();
+
+            const event = press(document.activeElement!, 'Escape');
+            await fixture.whenStable();
+            document.removeEventListener('keydown', parent);
+
+            expect(dropdown()).toBeNull();
+            expect(document.activeElement).toBe(trigger());
+            expect(event.defaultPrevented).toBe(true);
+            expect(parent).not.toHaveBeenCalled();
+        });
+
+        it('lets Escape through while closed', () => {
+            const parent = vi.fn();
+            document.addEventListener('keydown', parent);
+            const event = press(trigger(), 'Escape');
+            document.removeEventListener('keydown', parent);
+
+            expect(event.defaultPrevented).toBe(false);
+            expect(parent).toHaveBeenCalled();
+        });
+
+        it('returns to the trigger after selecting a month', async () => {
+            await open();
+            months()[0].click();
+            await fixture.whenStable();
+            expect(document.activeElement).toBe(trigger());
+        });
+
+        it('leaves the focus alone on outside click', async () => {
+            const other = document.body.appendChild(document.createElement('input'));
+            await open();
+            other.focus();
+            other.click();
+            await fixture.whenStable();
+            expect(dropdown()).toBeNull();
+            expect(document.activeElement).toBe(other);
+            other.remove();
         });
     });
 

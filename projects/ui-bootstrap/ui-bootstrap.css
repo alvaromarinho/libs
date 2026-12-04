@@ -22,7 +22,7 @@
     --am-hover: var(--bs-tertiary-bg);
     --am-active: var(--bs-secondary-bg);
     --am-disabled-bg: var(--bs-secondary-bg);
-    --am-focus: rgba(var(--bs-primary-rgb), 0.5);
+    --am-focus: var(--bs-link-color);
     --am-bg-raised: var(--bs-body-bg);
 }
 
@@ -30,6 +30,11 @@
 :where([data-bs-theme="dark"]) {
     --am-bg-raised: var(--bs-tertiary-bg);
     --am-hover: var(--bs-secondary-bg);
+}
+
+/* --bs-primary as small text on the dark body stays below 4.5:1; the link color doesn't. */
+:where([data-bs-theme="dark"]) .am-week :where(.am-week-day.am-today .am-week-date) {
+    color: var(--bs-link-color);
 }
 
 /* =====================================================================

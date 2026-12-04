@@ -22,7 +22,7 @@
                                             <ng-container [ngTemplateOutlet]="content.header"></ng-container>
                                         }
                                         @if (!data.options.withoutClose) {
-                                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
                                         }
                                     </div>
                                 }
@@ -53,12 +53,12 @@
                                                 <button class="carousel-control-prev" type="button"
                                                     [attr.data-bs-target]="'#carousel-' + carouselId" data-bs-slide="prev">
                                                     <span class="carousel-control-prev-icon"></span>
-                                                    <span class="visually-hidden">Previous</span>
+                                                    <span class="visually-hidden">Anterior</span>
                                                 </button>
                                                 <button class="carousel-control-next" type="button"
                                                     [attr.data-bs-target]="'#carousel-' + carouselId" data-bs-slide="next">
                                                     <span class="carousel-control-next-icon"></span>
-                                                    <span class="visually-hidden">Next</span>
+                                                    <span class="visually-hidden">Próximo</span>
                                                 </button>
                                             }
                                         </div>

@@ -116,6 +116,42 @@ describe('NgDdFileComponent', () => {
             expect(pdf.base64).toBeUndefined();
         });
 
+        it('drops only the file that cannot be read and reports it', async () => {
+            const original = FileReader.prototype.readAsDataURL;
+            const read = vi.spyOn(FileReader.prototype, 'readAsDataURL').mockImplementation(function (this: FileReader, blob: Blob) {
+                if ((blob as File).name === 'bad.png') {
+                    queueMicrotask(() => this.onerror?.(new ProgressEvent('error') as ProgressEvent<FileReader>));
+                } else {
+                    original.call(this, blob);
+                }
+            });
+            await set(() => host.maxFiles.set(3));
+
+            dropzone().dispatchEvent(dragEvent('drop', [makeFile('bad.png', 1, 'image/png'), makeFile('ok.png', 1, 'image/png')]));
+            await vi.waitFor(() => expect(host.added.length).toBe(1));
+
+            expect(host.added[0].map(f => f.name)).toEqual(['ok.png']);
+            expect(host.errors.map(e => [e.type, e.file?.name])).toEqual([['read', 'bad.png']]);
+
+            dropzone().dispatchEvent(dragEvent('drop', [makeFile('a.pdf', 1, 'application/pdf'), makeFile('b.pdf', 1, 'application/pdf')]));
+            await vi.waitFor(() => expect(host.added.length).toBe(2));
+            expect(host.added[1].map(f => f.name)).toEqual(['a.pdf', 'b.pdf']);
+            read.mockRestore();
+        });
+
+        it('does not emit filesAdd when no file of the batch can be read', async () => {
+            const read = vi.spyOn(FileReader.prototype, 'readAsDataURL').mockImplementation(function (this: FileReader) {
+                queueMicrotask(() => this.onerror?.(new ProgressEvent('error') as ProgressEvent<FileReader>));
+            });
+
+            await drop([makeFile('bad.png', 1, 'image/png')]);
+            await fixture.whenStable();
+
+            expect(host.errors.map(e => e.type)).toEqual(['read']);
+            expect(host.added).toEqual([]);
+            read.mockRestore();
+        });
+
         it('rejects the whole batch when maxTotalSize is exceeded (counting filesList)', async () => {
             await set(() => {
                 host.maxTotalSize.set(100);
