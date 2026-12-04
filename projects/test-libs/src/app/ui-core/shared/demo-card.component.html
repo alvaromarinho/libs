@@ -15,7 +15,7 @@
         @if (code() !== '') {
             <div class="demo-drawer" [id]="cardId() + '-code'">
               <div class="demo-clip">
-                <div class="demo-code style-code">
+                <div class="demo-code">
                 <button type="button" class="shell-btn demo-copy" [attr.aria-label]="(failed() ? 'Falha ao copiar código de ' : copied() ? 'Copiado: ' : 'Copiar código de ') + heading()" #button (click)="button.focus(); copy()" (blur)="copied.set(false); failed.set(false)">
                     <i class="bi" [class]="failed() ? 'bi-x-lg' : copied() ? 'bi-check2' : 'bi-copy'" aria-hidden="true"></i>
                 </button>

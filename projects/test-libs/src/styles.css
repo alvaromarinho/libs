@@ -152,26 +152,25 @@ demo-card h2 { scroll-margin-block-start: calc(var(--topbar-h) + 1.5rem); }
 .demo-drawer { display: grid; grid-template: 0fr / minmax(0, 1fr); min-inline-size: 0; visibility: hidden; transition: grid-template-rows .3s ease, visibility 0s .3s; }
 .demo-open .demo-drawer { grid-template-rows: 1fr; visibility: visible; transition: grid-template-rows .3s ease; }
 .demo-clip { min-block-size: 0; overflow: hidden; }
-.demo-code { position: relative; border-block-start: 1px solid var(--shell-line); padding: .75rem; }
+.demo-code { position: relative; border-block-start: 1px solid var(--shell-line); border-radius: 0 0 calc(.75rem - 1px) calc(.75rem - 1px); background-color: var(--code-bg); font-size: .85rem; }
 
 @media (prefers-reduced-motion: reduce) {
     .demo-drawer, .demo-open .demo-drawer { transition: none; }
 }
-.demo-code pre[class*="language-"] { margin: 0; max-block-size: 26rem; overflow: auto; }
-.demo-copy { position: absolute; inset-block-start: 1.25rem; inset-inline-end: 1.5rem; z-index: 1; }
+.demo-code pre[class*="language-"] { margin: 0; max-block-size: 26rem; overflow: auto; border-radius: inherit; background: transparent; }
+.demo-copy { position: absolute; inset-block-start: .5rem; inset-inline-end: .75rem; z-index: 1; }
 
 @container (width >= 56rem) {
     .demo:not(.demo-wide) .has-code { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
     .demo:not(.demo-wide) .demo-drawer { grid-template-rows: 1fr; visibility: visible; transition: none; }
-    .demo:not(.demo-wide) .demo-code { block-size: 100%; border-block-start: 0; border-inline-start: 1px solid var(--shell-line); }
+    .demo:not(.demo-wide) .demo-code { block-size: 100%; border-block-start: 0; border-inline-start: 1px solid var(--shell-line); border-radius: 0 0 calc(.75rem - 1px) 0; }
     .demo:not(.demo-wide) .demo-toggle { display: none; }
 }
 
 /* Código: o tema do Prism é só claro e falha o contraste; cores próprias nos dois temas. */
-:root { --code-l: 45%; }
-[data-bs-theme="dark"] { --code-l: 80%; }
+:root { --code-l: 45%; --code-bg: oklch(96% .003 260); }
+[data-bs-theme="dark"] { --code-l: 80%; --code-bg: oklch(29% .008 260); }
 
-.demo-code pre[class*="language-"] { background: var(--shell-paper); border-radius: .6rem; }
 .demo-code pre[class*="language-"], .demo-code code[class*="language-"] { color: var(--shell-ink); text-shadow: none; }
 .demo-code .token.comment, .demo-code .token.punctuation { color: var(--shell-muted); }
 .demo-code .token.operator, .demo-code .token.entity, .demo-code .token.url { color: var(--shell-ink); background: transparent; }
