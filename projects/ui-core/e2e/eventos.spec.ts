@@ -58,3 +58,45 @@ test.describe('calendário com eventos', () => {
         await expect(page.getByRole('region', { name: 'terça-feira, 3 de novembro' }).getByRole('button', { name: /Consulta/ })).toBeVisible();
     });
 });
+
+const PALETA = ['#0d6efd', '#6610f2', '#6f42c1', '#d63384', '#dc3545', '#fd7e14', '#ffc107', '#198754', '#20c997', '#0dcaf0'];
+
+for (const tema of ['light', 'dark'] as const) {
+    test(`barra do evento mantém 3:1 com o fundo do evento e o de fora (${tema})`, async ({ page }) => {
+        await page.evaluate(valor => {
+            document.documentElement.setAttribute('data-bs-theme', valor);
+            document.querySelector<HTMLMetaElement>('meta[name="color-scheme"]')!.content = valor;
+        }, tema);
+        const evento = page.locator('.am-events-list .am-event').first();
+        const medir = () => evento.evaluate(element => {
+            const contexto = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!;
+            const luminancia = (...camadas: string[]) => {
+                contexto.clearRect(0, 0, 1, 1);
+                for (const camada of ['#fff', ...camadas]) {
+                    contexto.fillStyle = camada;
+                    contexto.fillRect(0, 0, 1, 1);
+                }
+                const [r, g, b] = [...contexto.getImageData(0, 0, 1, 1).data].slice(0, 3).map(valor => {
+                    const canal = valor / 255;
+                    return canal <= 0.03928 ? canal / 12.92 : ((canal + 0.055) / 1.055) ** 2.4;
+                });
+                return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+            };
+            const fundos = (no: Element | null): string[] => no ? [...fundos(no.parentElement), getComputedStyle(no).backgroundColor] : [];
+            const barra = luminancia(...fundos(element), getComputedStyle(element).borderInlineStartColor);
+            const razao = (outra: number) => (Math.max(barra, outra) + 0.05) / (Math.min(barra, outra) + 0.05);
+            return Math.min(razao(luminancia(...fundos(element))), razao(luminancia(...fundos(element.parentElement))));
+        });
+        for (const cor of PALETA) {
+            await evento.evaluate((element, valor) => (element as HTMLElement).style.setProperty('--am-event-color', valor), cor);
+            await page.mouse.move(0, 0);
+            expect.soft(await medir(), `${cor} em repouso`).toBeGreaterThanOrEqual(3);
+            await evento.hover();
+            expect.soft(await medir(), `${cor} no hover`).toBeGreaterThanOrEqual(3);
+            await page.mouse.down();
+            expect.soft(await medir(), `${cor} pressionado`).toBeGreaterThanOrEqual(3);
+            await page.mouse.move(0, 0);
+            await page.mouse.up();
+        }
+    });
+}

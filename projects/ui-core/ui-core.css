@@ -925,7 +925,8 @@
     overflow: hidden;
     padding-inline: 0.25rem;
     border: 0;
-    border-inline-start: 3px solid var(--am-event-color, var(--am-primary, Highlight));
+    /* The caller picks the color: mixed with the text color to keep 3:1 in light and dark. */
+    border-inline-start: 3px solid color-mix(in oklab, var(--am-event-color, var(--am-primary, Highlight)) 60%, var(--am-fg, CanvasText));
     border-radius: calc(var(--am-radius, 0.375rem) / 2);
     background: color-mix(in oklch, var(--am-event-color, var(--am-primary, Highlight)) 15%, transparent);
     color: inherit;
@@ -961,7 +962,7 @@
         padding: 0;
         border: 0;
         border-radius: 50%;
-        background: var(--am-event-color, var(--am-primary, Highlight));
+        background: color-mix(in oklab, var(--am-event-color, var(--am-primary, Highlight)) 60%, var(--am-fg, CanvasText));
         font-size: 0;
     }
 
@@ -1230,7 +1231,8 @@
     overflow: hidden;
     padding: 0.125rem 0.25rem;
     border: 0;
-    border-inline-start: 3px solid var(--am-event-color, var(--am-primary, Highlight));
+    /* The caller picks the color: mixed with the text color to keep 3:1 in light and dark. */
+    border-inline-start: 3px solid color-mix(in oklab, var(--am-event-color, var(--am-primary, Highlight)) 60%, var(--am-fg, CanvasText));
     border-radius: calc(var(--am-radius, 0.375rem) / 2);
     background: color-mix(in oklch, var(--am-event-color, var(--am-primary, Highlight)) 20%, var(--am-bg, Canvas));
     color: inherit;

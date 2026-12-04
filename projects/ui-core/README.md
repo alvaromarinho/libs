@@ -160,7 +160,7 @@ function load(first: string, last: string): void {
 - The cells only show the events: titles up to `maxPerDay` (default 3) and `+N`, or one dot per event when the container is narrower than 36rem. Nothing in a cell takes the focus, so the grid keeps one tab stop and its keyboard (see the month grid); the count goes in the day's accessible name (`labels.count`).
 - The selected day (`value`, default today) is listed below the grid as buttons with time, title and description; `onEventClick` gets the event. No tooltip: the list works on touch and with a screen reader.
 - `onMonthChange({ month, first, last })` gives the days on screen, with those of the months around it, to fetch the events; `range()` gives them for the first fetch. `update({ events, value, month, today })` redraws and keeps the focus.
-- The color goes in `--am-event-color`; titles are text.
+- The color goes in `--am-event-color`; the side bar and the dot mix it with the text color (60%) to keep contrast in light and dark. Titles are text.
 
 ## Week or day grid
 
@@ -199,7 +199,7 @@ function load(start: string, end: string): void {
 - `onRangeChange({ start, end })` runs on the buttons, PageUp/PageDown and when `update({ start })` or `update({ view })` change the days on screen; not on creation (use `range()`) and not when the range stays the same. A change of `view` keeps today if it was on screen, else the first day. `update({ start })` accepts any day of the range, so a host that keeps `start` in a signal needs no ref.
 - `loading` puts a `role="status"` line in place of the grid (`aria-busy` on the container), in the flow of the page.
 - The week starts on the locale's first day (`firstDay`, 1 = Monday … 7 = Sunday, overrides it). The Angular `ng-bs-calendar` always starts on Sunday: that is on purpose here. On a phone the caller picks `view: 'day'`; a week narrower than its seven columns need (about 46rem) scrolls sideways inside the grid, never the page.
-- `header` is a node placed before the title (a legend, a view switch). The color goes in `--am-event-color`; titles are text.
+- `header` is a node placed before the title (a legend, a view switch). The color goes in `--am-event-color`; the side bar and the dot mix it with the text color (60%) to keep contrast in light and dark. Titles are text.
 
 ## Date picker
 
