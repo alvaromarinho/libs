@@ -127,15 +127,6 @@ Implementações e correções decididas para depois. O Claude relembra esta lis
 - **Por que não corrigiu:** refactor fora da correção
 - **Gatilho:** próxima mudança no botão de copiar
 
-## peerDependencies das ng-* 1.x promete Angular que não linka
-
-- **Registrado:** 04/dez/2026
-- **Onde:** npm, linha 1.x das ng-* (`peerDependencies` `>=14.0.0`)
-- **Tipo:** correção
-- **Risco:** modal-service 1.1.2 a 1.2.2, toast-service 1.1.2 e 1.2.0, pagination 1.0.1, dd-file 1.1.2 e month-year-picker 1.1.1 falham no linker do 17 ao 20 (`Unsupported change detection strategy`) e passam no 21.2 e no 22. Várias 1.x intermediárias também prometem o 14 e não o atendem; a tabela `LEGACY` da demo diz a versão certa por faixa.
-- **Correção proposta:** versão publicada não muda de peer; rodar `npm deprecate` nas versões do linker acima (o dono roda). As demais 1.x ficam sem aviso, de propósito.
-- **Primeiro passo:** conferir com `npm view ng-bs-pagination@1.0.1 deprecated`; com o aviso em todas, apagar este item.
-
 ## Nome das células difere do texto visível no calendar e no week-grid
 
 - **Registrado:** 04/dez/2026
