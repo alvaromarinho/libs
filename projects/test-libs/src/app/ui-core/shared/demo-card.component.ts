@@ -1,6 +1,6 @@
 import { Component, ElementRef, afterRenderEffect, computed, inject, input, signal, viewChild } from '@angular/core';
 import { ShellService } from '@demo/shared/shell.service';
-import { highlightElement } from './prism';
+import { highlightSnippet } from './prism';
 
 @Component({
     selector: 'demo-card',
@@ -12,7 +12,6 @@ export class DemoCardComponent {
     cardId = input.required<string>();
     heading = input.required<string>();
     code = input('');
-    language = input<'js' | 'html'>('js');
     isOpen = signal(false);
     copied = signal(false);
     failed = signal(false);
@@ -26,8 +25,7 @@ export class DemoCardComponent {
         afterRenderEffect(() => {
             const element = this.source()?.nativeElement;
             if (element) {
-                element.textContent = this.code();
-                highlightElement(element);
+                highlightSnippet(element, this.code());
             }
         });
     }

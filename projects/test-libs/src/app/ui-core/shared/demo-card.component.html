@@ -19,7 +19,7 @@
                 <button type="button" class="shell-btn demo-copy" [attr.aria-label]="(failed() ? 'Falha ao copiar código de ' : copied() ? 'Copiado: ' : 'Copiar código de ') + heading()" #button (click)="button.focus(); copy()" (blur)="copied.set(false); failed.set(false)">
                     <i class="bi" [class]="failed() ? 'bi-x-lg' : copied() ? 'bi-check2' : 'bi-copy'" aria-hidden="true"></i>
                 </button>
-                <pre tabindex="0"><code #source [class]="'language-' + language()"></code></pre>
+                <pre tabindex="0"><code #source class="language-js"></code></pre>
                 </div>
               </div>
             </div>

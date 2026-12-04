@@ -1,9 +1,14 @@
-declare const Prism: { highlightAll(): void; highlightElement(element: Element): void };
+import { codeSegments } from './code-segments';
 
-export function highlightCode() {
-    Prism.highlightAll();
-}
+declare const Prism: { highlightElement(element: Element): void };
 
-export function highlightElement(element: Element) {
-    Prism.highlightElement(element);
+export function highlightSnippet(element: Element, code: string) {
+    const parts = codeSegments(code).map(({ language, text }) => {
+        const part = document.createElement('span');
+        part.className = `language-${language}`;
+        part.textContent = text;
+        return part;
+    });
+    element.replaceChildren(...parts);
+    parts.forEach(part => Prism.highlightElement(part));
 }

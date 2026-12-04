@@ -5,7 +5,6 @@ import { DemoCardComponent } from '../shared/demo-card.component';
 import { PageIndexComponent } from '../shared/page-index.component';
 import { PageHeaderComponent } from '../../shared/page-header/page-header.component';
 import { PageIntroComponent } from '../shared/page-intro.component';
-import { highlightCode } from '../shared/prism';
 import { SNIPPETS } from './combobox.snippets';
 
 interface City {
@@ -134,7 +133,6 @@ export class ComboboxExampleComponent {
             this.makeForm();
             this.makeControlled();
             this.makeWorstCase();
-            highlightCode();
         });
         inject(DestroyRef).onDestroy(() => {
             this.handles.forEach(handle => {

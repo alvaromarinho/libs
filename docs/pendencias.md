@@ -47,14 +47,6 @@ Implementações e correções decididas para depois. O Claude relembra esta lis
 - **Correção proposta:** nome no canto da grade e rótulo distinto por instância.
 - **Primeiro passo:** decidir o texto padrão do canto.
 
-## Destaque de código repetido na demo do combobox
-
-- **Registrado:** 2026-12-04
-- **Origem:** projects/test-libs/src/app/ui-core/combobox/combobox.component.ts — Destaque de código repetido na demo do combobox
-- **Apontado:** highlightCode() e Prism.highlightAll() refazem o que o demo-card já faz
-- **Por que não corrigiu:** teto de correção da rodada de revisão
-- **Gatilho:** próxima mudança na demo
-
 ## aria-current da barra lateral na versão Angular
 
 - **Registrado:** 2026-12-04
