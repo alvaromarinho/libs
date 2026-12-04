@@ -16,11 +16,11 @@ export interface CatalogItem {
     versions: Version[];
 }
 
-// Mínimo do peerDependencies das libs ng-* (>=18.0.0 <23.0.0).
-const ANGULAR = 'Angular 18+';
-
 const core = (page: string): Version => ({ path: `/ui-core/${page}`, lib: 'ui-core', label: 'Nativa', native: true });
-const ng = (lib: string): Version => ({ path: `/${lib}`, lib, label: ANGULAR, native: false });
+const ng = (lib: string): Version => {
+    const min = LEGACY.find(entry => entry.lib === lib)?.min;
+    return { path: `/${lib}`, lib, label: `Angular ${min}+`, native: false };
+};
 
 export interface Legacy {
     lib: string;

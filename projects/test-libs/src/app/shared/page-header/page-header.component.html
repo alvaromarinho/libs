@@ -18,6 +18,7 @@
     </div>
     @if (legacy(); as old) {
         <div class="legacy-line">
+            <p class="mb-1">Os exemplos desta página são da 2.x (Angular 18+). Na 1.x, parte dos recursos não existe.</p>
             <p class="mb-2"><strong>Linha 1.x, Angular {{ old.min === 17 ? '17' : old.min + ' a 17' }}</strong> {{ old.note }}</p>
             @if (old.until16 === old.on17 || !old.until16) {
                 <copy-line [text]="install(old.lib, old.on17)" label="instalação da 1.x" />
