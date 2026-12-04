@@ -10,27 +10,28 @@ import { MonthYearPickerExampleComponent } from './ng-month-year-picker/ng-month
 import { GenerateTableExamplesComponent } from './ng-generate-table/ng-generate-table.component';
 
 export const routes: Routes = [
-    { path: '', component: HomeComponent, title: 'Libs de front-end - Alvaro Marinho' },
+    { path: '', component: HomeComponent },
 
     // ---------- libs Angular (ng-*) ----------
-    { path: 'ng-bs-calendar', component: BsCalendarExampleComponent, title: 'ng-bs-calendar' },
-    { path: 'ng-bs-modal-service', component: BsModalExampleComponent, title: 'ng-bs-modal-service' },
-    { path: 'ng-bs-toast-service', component: BsToastExampleComponent, title: 'ng-bs-toast-service' },
-    { path: 'ng-bs-pagination', component: BsPaginationExampleComponent, title: 'ng-bs-pagination' },
-    { path: 'ng-collapse', component: CollapseExampleComponent, title: 'ng-collapse' },
-    { path: 'ng-dd-file', component: DdFileExampleComponent, title: 'ng-dd-file' },
-    { path: 'ng-month-year-picker', component: MonthYearPickerExampleComponent, title: 'ng-month-year-picker' },
-    { path: 'ng-generate-table', component: GenerateTableExamplesComponent, title: 'ng-generate-table' },
+    { path: 'ng-bs-calendar', component: BsCalendarExampleComponent },
+    { path: 'ng-bs-modal-service', component: BsModalExampleComponent },
+    { path: 'ng-bs-toast-service', component: BsToastExampleComponent },
+    { path: 'ng-bs-pagination', component: BsPaginationExampleComponent },
+    { path: 'ng-collapse', component: CollapseExampleComponent },
+    { path: 'ng-dd-file', component: DdFileExampleComponent },
+    { path: 'ng-month-year-picker', component: MonthYearPickerExampleComponent },
+    { path: 'ng-generate-table', component: GenerateTableExamplesComponent },
 
     // ---------- libs nativas (ui-core + ui-bootstrap) ----------
-    { path: 'ui-core/dialog', loadComponent: () => import('./ui-core/dialog/dialog.component').then(m => m.DialogExampleComponent), title: 'ui-core: dialog' },
-    { path: 'ui-core/toast', loadComponent: () => import('./ui-core/toast/toast.component').then(m => m.ToastExampleComponent), title: 'ui-core: toast' },
-    { path: 'ui-core/table', loadComponent: () => import('./ui-core/table/table.component').then(m => m.TableExampleComponent), title: 'ui-core: tabela' },
-    { path: 'ui-core/calendar', loadComponent: () => import('./ui-core/calendar/calendar.component').then(m => m.CalendarExampleComponent), title: 'ui-core: calendário' },
-    { path: 'ui-core/week-grid', loadComponent: () => import('./ui-core/week-grid/week-grid.component').then(m => m.WeekGridExampleComponent), title: 'ui-core: semana e dia' },
-    { path: 'ui-core/date-picker', loadComponent: () => import('./ui-core/date-picker/date-picker.component').then(m => m.DatePickerExampleComponent), title: 'ui-core: seletor de data' },
-    { path: 'ui-core/input-mask', loadComponent: () => import('./ui-core/input-mask/input-mask.component').then(m => m.InputMaskExampleComponent), title: 'ui-core: máscara' },
-    { path: 'ui-core/combobox', loadComponent: () => import('./ui-core/combobox/combobox.component').then(m => m.ComboboxExampleComponent), title: 'ui-core: combobox' },
+    { path: 'ui-core/dialog', loadComponent: () => import('./ui-core/dialog/dialog.component').then(m => m.DialogExampleComponent) },
+    { path: 'ui-core/toast', loadComponent: () => import('./ui-core/toast/toast.component').then(m => m.ToastExampleComponent) },
+    { path: 'ui-core/table', loadComponent: () => import('./ui-core/table/table.component').then(m => m.TableExampleComponent) },
+    { path: 'ui-core/pagination', loadComponent: () => import('./ui-core/pagination/pagination.component').then(m => m.PaginationExampleComponent) },
+    { path: 'ui-core/calendar', loadComponent: () => import('./ui-core/calendar/calendar.component').then(m => m.CalendarExampleComponent) },
+    { path: 'ui-core/week-grid', loadComponent: () => import('./ui-core/week-grid/week-grid.component').then(m => m.WeekGridExampleComponent) },
+    { path: 'ui-core/date-picker', loadComponent: () => import('./ui-core/date-picker/date-picker.component').then(m => m.DatePickerExampleComponent) },
+    { path: 'ui-core/input-mask', loadComponent: () => import('./ui-core/input-mask/input-mask.component').then(m => m.InputMaskExampleComponent) },
+    { path: 'ui-core/combobox', loadComponent: () => import('./ui-core/combobox/combobox.component').then(m => m.ComboboxExampleComponent) },
 
     { path: '**', redirectTo: '' },
 ];

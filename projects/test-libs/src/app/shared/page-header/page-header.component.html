@@ -1,8 +1,32 @@
-<div class="d-flex align-items-center justify-content-between flex-wrap gap-2 border-bottom pb-3 mb-3">
-    <h1 class="fs-3 fw-light mb-0"><ng-content></ng-content></h1>
-    @if (showCode()) {
-        <button class="btn btn-sm btn-outline-secondary" type="button" (click)="toggleCode.set(!toggleCode())">
-            <i class="bi bi-code-slash me-1"></i> Código
-        </button>
+@if (shell.current(); as at) {
+    <a class="shell-btn page-back" routerLink="/"><i class="bi bi-arrow-left" aria-hidden="true"></i> Componentes</a>
+    <h1 class="page-title">{{ at.item.label }}</h1>
+    <div class="page-tools">
+        <nav class="segmented" aria-label="Versões">
+            @for (version of at.item.versions; track version.path) {
+                <a [routerLink]="version.path" [attr.aria-current]="version.path === at.version.path ? 'page' : null">
+                    {{ version.label }}
+                </a>
+            }
+        </nav>
+        @if (at.version.native) {
+            <div class="segmented" role="group" aria-label="CSS do Bootstrap">
+                <button type="button" [attr.aria-pressed]="shell.bootstrapCss()" (click)="shell.setBootstrapCss(true)">Com Bootstrap</button>
+                <button type="button" [attr.aria-pressed]="!shell.bootstrapCss()" (click)="shell.setBootstrapCss(false)">Sem Bootstrap</button>
+            </div>
+        }
+    </div>
+    @if (legacy(); as old) {
+        <div class="legacy-line">
+            <p class="mb-2"><strong>Linha 1.x, Angular {{ old.min === 17 ? '17' : old.min + ' a 17' }}</strong> {{ old.note }}</p>
+            @if (old.until16 === old.on17 || !old.until16) {
+                <copy-line [text]="install(old.lib, old.on17)" label="instalação da 1.x" />
+            } @else {
+                <p class="mb-1">Angular 14 a 16</p>
+                <copy-line [text]="install(old.lib, old.until16)" label="instalação no Angular 14 a 16" />
+                <p class="mb-1">Angular 17</p>
+                <copy-line [text]="install(old.lib, old.on17)" label="instalação no Angular 17" />
+            }
+        </div>
     }
-</div>
+}

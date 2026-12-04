@@ -74,6 +74,7 @@
             "tsConfig": "projects/test-libs/tsconfig.app.json",
             "assets": [
               "projects/test-libs/src/favicon.ico",
+              "projects/test-libs/src/favicon.svg",
               "projects/test-libs/src/assets"
             ],
             "styles": [

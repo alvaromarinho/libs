@@ -1,4 +1,4 @@
-<page-header [showCode]="false">Dialog, gaveta e menu</page-header>
+<page-header />
 <ui-page-intro entry="@alvaromarinho/ui-core/dialog" names="lightDismiss, lockScroll" />
 
 <p class="text-body-secondary">
@@ -47,9 +47,12 @@
 </demo-card>
 
 <!-- Trava da rolagem -->
-<demo-card cardId="dl-lock" heading="Trava da rolagem" [code]="snippets['dl-lock']">
-    <p class="small text-body-secondary">Com o dialog aberto, a página não rola e a barra não faz o conteúdo pular: a largura dela vira <code>--am-scrollbar-width</code>. Dialogs empilhados dividem a mesma trava.</p>
-    <button type="button" class="btn btn-outline-secondary" (click)="open(lock)">Abrir e ler a trava</button>
+<demo-card cardId="dl-lock" heading="Com e sem trava da rolagem" [code]="snippets['dl-lock']">
+    <p class="small text-body-secondary">Com <code>lockScroll</code>, a página não rola com o dialog aberto e a barra não faz o conteúdo pular: a largura dela vira <code>--am-scrollbar-width</code>. Dialogs empilhados dividem a mesma trava. Sem a chamada, o <code>showModal()</code> deixa a página rolar atrás.</p>
+    <div class="d-flex flex-wrap gap-2">
+        <button type="button" class="btn btn-outline-secondary" (click)="open(lock)">Abrir com trava</button>
+        <button type="button" class="btn btn-outline-secondary" (click)="openUnlocked(free)">Abrir sem trava</button>
+    </div>
 </demo-card>
 
 <!-- Menu -->
@@ -317,5 +320,16 @@
     </div>
     <div class="am-dialog-body">
         <p class="mb-0">Cai do topo, igual à folha inferior espelhada.</p>
+    </div>
+</dialog>
+
+<dialog #free class="am-dialog" aria-labelledby="free-title">
+    <div class="am-dialog-header">
+        <h2 id="free-title" class="am-dialog-title">Sem trava da rolagem</h2>
+        <button type="button" class="btn-close" aria-label="Fechar" (click)="free.close()"></button>
+    </div>
+    <div class="am-dialog-body">Role sobre o fundo, com a roda ou o dedo: a página anda atrás do dialog.</div>
+    <div class="am-dialog-footer">
+        <button type="button" class="btn btn-secondary" (click)="free.close()">Fechar</button>
     </div>
 </dialog>

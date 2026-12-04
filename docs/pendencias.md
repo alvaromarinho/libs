@@ -46,3 +46,91 @@ Implementações e correções decididas para depois. O Claude relembra esta lis
 - **Risco:** leitor de tela lista marcos repetidos e um cabeçalho sem nome.
 - **Correção proposta:** nome no canto da grade e rótulo distinto por instância.
 - **Primeiro passo:** decidir o texto padrão do canto.
+
+## Destaque de código repetido na demo do combobox
+
+- **Registrado:** 2026-12-04
+- **Origem:** projects/test-libs/src/app/ui-core/combobox/combobox.component.ts — Destaque de código repetido na demo do combobox
+- **Apontado:** highlightCode() e Prism.highlightAll() refazem o que o demo-card já faz
+- **Por que não corrigiu:** teto de correção da rodada de revisão
+- **Gatilho:** próxima mudança na demo
+
+## aria-current da barra lateral na versão Angular
+
+- **Registrado:** 2026-12-04
+- **Origem:** projects/test-libs/src/app/app.component.html — aria-current da barra lateral na versão Angular
+- **Apontado:** o link aponta para a primeira versão e é anunciado como página atual; usar true
+- **Por que não corrigiu:** teto de correção da rodada de revisão
+- **Gatilho:** próxima mudança na demo
+
+## Contagem da busca no singular
+
+- **Registrado:** 2026-12-04
+- **Origem:** projects/test-libs/src/app/home/home.component.html — Contagem da busca no singular
+- **Apontado:** o leitor de tela anuncia 1 componentes
+- **Por que não corrigiu:** teto de correção da rodada de revisão
+- **Gatilho:** próxima mudança na demo
+
+## Método openUnlocked só repassa
+
+- **Registrado:** 2026-12-04
+- **Origem:** projects/test-libs/src/app/ui-core/dialog/dialog.component.ts — Método openUnlocked só repassa
+- **Apontado:** chamar showModal no template
+- **Por que não corrigiu:** teto de correção da rodada de revisão
+- **Gatilho:** próxima mudança na demo
+
+## Nota da linha 1.x repetida na home
+
+- **Registrado:** 2026-12-04
+- **Origem:** projects/test-libs/src/app/home/home.component.html — Nota da linha 1.x repetida na home
+- **Apontado:** texto fixo duplica a note de LEGACY
+- **Por que não corrigiu:** teto de correção da rodada de revisão
+- **Gatilho:** próxima mudança na demo
+
+## Regra CSS .ui-entry code sem uso
+
+- **Registrado:** 2026-12-04
+- **Origem:** projects/test-libs/src/styles.css — Regra CSS .ui-entry code sem uso
+- **Apontado:** o elemento ui-entry foi removido
+- **Por que não corrigiu:** teto de correção da rodada de revisão
+- **Gatilho:** próxima mudança na demo
+
+## Piscar do Bootstrap ao abrir rota nativa sem Bootstrap
+
+- **Registrado:** 2026-12-04
+- **Origem:** projects/test-libs/src/app/shared/shell.service.ts — Piscar do Bootstrap ao abrir rota nativa sem Bootstrap
+- **Apontado:** o primeiro effect roda antes da navegação e desliga data-plain; deduzido do código
+- **Por que não corrigiu:** teto de correção da rodada de revisão
+- **Gatilho:** próxima mudança na demo
+
+## Import relativo entre pastas na home
+
+- **Registrado:** 2026-12-04
+- **Origem:** projects/test-libs/src/app/home/home.component.ts — Import relativo entre pastas na home
+- **Apontado:** usar o alias @demo
+- **Por que não corrigiu:** teto de correção da rodada de revisão
+- **Gatilho:** próxima mudança na demo
+
+## $any na busca da home
+
+- **Registrado:** 2026-12-04
+- **Origem:** projects/test-libs/src/app/home/home.component.html — $any na busca da home
+- **Apontado:** trocar por método tipado
+- **Por que não corrigiu:** teto de correção da rodada de revisão
+- **Gatilho:** próxima mudança na demo
+
+## Arrow de uma linha em navigation e home
+
+- **Registrado:** 2026-12-04
+- **Origem:** projects/test-libs/src/app/navigation.ts — Arrow de uma linha em navigation e home
+- **Apontado:** confirmar se a regra de formatação cobre arrow
+- **Por que não corrigiu:** teto de correção da rodada de revisão
+- **Gatilho:** próxima mudança na demo
+
+## Botão de copiar repetido entre copy-line e demo-card
+
+- **Registrado:** 2026-12-04
+- **Origem:** projects/test-libs/src/app/ui-core/shared/demo-card.component.ts — Botão de copiar repetido entre copy-line e demo-card
+- **Apontado:** estados, ícone e reset duplicados; unificar num componente
+- **Por que não corrigiu:** refactor fora da correção
+- **Gatilho:** próxima mudança no botão de copiar

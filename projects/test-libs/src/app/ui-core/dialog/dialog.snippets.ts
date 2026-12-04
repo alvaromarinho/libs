@@ -62,7 +62,11 @@ resetGuard(note: HTMLTextAreaElement): void {
 <dialog #sheet class="am-sheet" aria-labelledby="sheet-title">...</dialog>
 <dialog #sheetTop class="am-sheet" data-am-side="top" aria-labelledby="sheet-top-title">...</dialog>`,
 
-    'dl-lock': `const release = lockScroll(dialog);
+    'dl-lock': `// sem trava: só dialog.showModal();
+
+// com trava:
+dialog.showModal();
+const release = lockScroll(dialog);
 
 document.documentElement.hasAttribute('data-am-scroll-lock');
 document.documentElement.style.getPropertyValue('--am-scrollbar-width');

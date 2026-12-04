@@ -13,6 +13,9 @@
     "noFallthroughCasesInSwitch": true,
     "sourceMap": true,
     "paths": {
+      "@demo/*": [
+        "./projects/test-libs/src/app/*"
+      ],
       "ng-bs-calendar": [
         "./dist/ng-bs-calendar"
       ],

@@ -1,5 +1,5 @@
-import { NgTemplateOutlet } from '@angular/common';
 import { Component, DestroyRef, ElementRef, afterNextRender, computed, inject, signal, viewChild } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { createTable } from '@alvaromarinho/ui-core/table';
 import type { TableHandle, TableSort } from '@alvaromarinho/ui-core/table';
 import { pageCount, pageRange, pages } from '@alvaromarinho/ui-core/pagination';
@@ -9,6 +9,7 @@ import { DemoCardComponent } from '../shared/demo-card.component';
 import { PageIndexComponent } from '../shared/page-index.component';
 import type { PageSection } from '../shared/page-index.component';
 import { PageIntroComponent } from '../shared/page-intro.component';
+import { PagerComponent } from '../shared/pager.component';
 import { SNIPPETS } from './table.snippets';
 
 interface Client {
@@ -57,7 +58,7 @@ const WIDTHS = [
 
 @Component({
     selector: 'ui-table-example',
-    imports: [NgTemplateOutlet, DemoCardComponent, PageHeaderComponent, PageIndexComponent, PageIntroComponent],
+    imports: [RouterLink, PagerComponent, DemoCardComponent, PageHeaderComponent, PageIndexComponent, PageIntroComponent],
     templateUrl: './table.component.html'
 })
 export class TableExampleComponent {
@@ -71,7 +72,6 @@ export class TableExampleComponent {
         { id: 'tb-colunas', label: 'Colunas' },
         { id: 'tb-cartao', label: 'Modo cartão' },
         { id: 'tb-pior', label: 'Pior caso' },
-        { id: 'tb-paginacao', label: 'Paginação' },
         { id: 'tb-teclado', label: 'Teclado' },
         { id: 'tb-opcoes', label: 'Opções' },
     ];
@@ -97,15 +97,6 @@ export class TableExampleComponent {
     worstLast = computed(() => pageCount(this.worstTotal(), 10));
     worstItems = computed(() => pages(this.worstPage(), this.worstLast()));
     worstRange = computed(() => pageRange(this.worstPage(), 10, this.worstTotal()));
-
-    pgTotal = signal(250);
-    pgPer = signal(10);
-    pgSpan = signal(5);
-    pgPage = signal(1);
-    pgLast = computed(() => pageCount(this.pgTotal(), this.pgPer()));
-    pgItems = computed(() => pages(this.pgPage(), this.pgLast(), this.pgSpan()));
-    pgRange = computed(() => pageRange(this.pgPage(), this.pgPer(), this.pgTotal()));
-    pgJson = computed(() => JSON.stringify(this.pgItems()).replaceAll('"', "'").replaceAll(',', ', '));
 
     clicked = signal('nenhum');
 
@@ -243,19 +234,6 @@ export class TableExampleComponent {
     goToWorst(page: number): void {
         this.worstPage.set(page);
         this.renderWorst();
-    }
-
-    // ---------- paginação ----------
-
-    setPg(field: 'pgTotal' | 'pgPer' | 'pgSpan', input: HTMLInputElement): void {
-        const value = Math.max(Number(input.min || 0), Math.floor(Number(input.value)) || 0);
-        this[field].set(value);
-        input.value = String(value);
-        this.pgPage.set(Math.min(this.pgPage(), this.pgLast()));
-    }
-
-    goToPg(page: number): void {
-        this.pgPage.set(page);
     }
 
     // ---------- render ----------

@@ -1,53 +1,134 @@
-<h1 class="fs-3 fw-light mb-2">Libs de front-end</h1>
-<p class="text-body-secondary mb-4">
-    Demonstração das libs publicadas no npm por Alvaro Marinho. As ng-* são componentes Angular sobre o Bootstrap 5; as nativas
-    não dependem de framework, e o Bootstrap nelas é opcional.
-</p>
+<div class="home">
+    <h1 class="page-title">Que componente você precisa?</h1>
+    <p class="home-lead">
+        Libs publicadas no npm por Alvaro Marinho. As nativas (ui-core) não dependem de framework, e o Bootstrap nelas é opcional.
+        As ng-* são componentes Angular sobre o Bootstrap 5, congelados: só correção de bug e segurança.
+    </p>
 
-<div class="row row-cols-1 row-cols-lg-2 g-3">
-    @for (section of sections; track section.id) {
-        <div class="col">
-            <section class="card h-100" [attr.aria-labelledby]="'home-' + section.id">
-                <div class="card-body">
-                    <h2 class="fs-5 mb-1" [id]="'home-' + section.id">{{ section.label }}</h2>
-                    <p class="small text-body-secondary mb-2"><code>{{ section.packages.join(' + ') }}</code></p>
-                    <p>{{ section.description }}</p>
-                    @if (section.id === 'native') {
-                        <h3 class="fs-6 mt-3 mb-1">1. Instalar o ui-core</h3>
-                        <p class="small text-body-secondary mb-1">Sem dependências. Cada peça tem a sua entrada: o projeto só leva o que importa.</p>
-                        <pre class="home-install"><code>{{ core.npm }}</code></pre>
-                        <pre class="home-install"><code>{{ core.ts }}</code></pre>
-                        <p class="small text-body-secondary mb-1">O CSS de estrutura (dialog, menu, toast, tabela, combobox) entra uma vez, no CSS do projeto:</p>
-                        <pre class="home-install"><code>{{ core.css }}</code></pre>
+    <div class="segmented home-tabs" role="group" aria-label="Conteúdo da página">
+        <button type="button" [attr.aria-pressed]="tab() === 'catalog'" (click)="tab.set('catalog')">Componentes</button>
+        <button type="button" [attr.aria-pressed]="tab() === 'install'" (click)="tab.set('install')">Instalação</button>
+    </div>
 
-                        <h3 class="fs-6 mt-3 mb-1">2. Visual: escolha um caminho</h3>
-                        <ul class="small ps-3 mb-2">
-                            <li><strong>Nada:</strong> as peças usam as cores do sistema e funcionam do mesmo jeito.</li>
-                            <li><strong>Sem Bootstrap:</strong> o <code>base.css</code> dá um reset mínimo e um visual neutro (botões, campos, erros, tabela, toast). Não use junto do Bootstrap.
-                                <pre class="home-install mt-1 mb-0"><code>{{ core.base }}</code></pre>
-                            </li>
-                            <li><strong>Com Bootstrap:</strong> o <code>ui-bootstrap</code>, abaixo.</li>
-                        </ul>
-
-                        <h3 class="fs-6 mt-3 mb-1">ui-bootstrap <span class="badge text-bg-secondary fw-normal">opcional</span></h3>
-                        <p class="small text-body-secondary mb-1">Só CSS: liga os tokens do ui-core às variáveis do Bootstrap 5.3, inclusive o modo escuro. Entra depois do Bootstrap e do ui-core.</p>
-                        <pre class="home-install"><code>{{ skin.npm }}</code></pre>
-                        <pre class="home-install"><code>{{ skin.css }}</code></pre>
-                    } @else {
-                        <pre class="home-install"><code>{{ install[section.id] }}</code></pre>
-                    }
-                    <ul class="home-list">
-                        @for (item of section.items; track item.path) {
-                            <li>
-                                <a [routerLink]="item.path">
-                                    <i class="bi {{ item.icon }}" aria-hidden="true"></i>
-                                    {{ item.label }}
-                                </a>
-                            </li>
-                        }
-                    </ul>
-                </div>
-            </section>
+    <div [hidden]="tab() !== 'catalog'">
+    <div class="home-filters">
+        <input type="search" class="form-control home-search" aria-label="Buscar componente" placeholder="Buscar componente ou lib" autocomplete="off"
+            [value]="query()" (input)="query.set($any($event.target).value)">
+        <div class="segmented" role="group" aria-label="Grupo">
+            <button type="button" [attr.aria-pressed]="group() === null" (click)="group.set(null)">Todos</button>
+            @for (name of groups; track name) {
+                <button type="button" [attr.aria-pressed]="group() === name" (click)="group.set(name)">{{ name }}</button>
+            }
         </div>
-    }
+    </div>
+    <p class="visually-hidden" role="status">{{ items().length }} componentes</p>
+
+    <ul class="catalog">
+        @for (item of items(); track item.id) {
+            <li class="catalog-card">
+                <div class="catalog-thumb" aria-hidden="true">
+                    @switch (item.id) {
+                            @case ('dialog') { <svg viewBox="0 0 120 70"><rect x="25" y="10" width="70" height="50" rx="7" class="o"/><rect x="62" y="44" width="25" height="9" rx="3"/></svg> }
+                            @case ('toast') { <svg viewBox="0 0 120 70"><rect x="48" y="14" width="60" height="16" rx="5" opacity=".4"/><rect x="40" y="38" width="68" height="20" rx="5"/></svg> }
+                            @case ('table') { <svg viewBox="0 0 120 70"><path d="M14 10h92v9H14zM14 26h92v5H14zM14 38h92v5H14z"/><path d="M42 52h9v9h-9zM56 52h9v9h-9zM70 52h9v9h-9z" opacity=".5"/></svg> }
+                            @case ('pagination') { <svg viewBox="0 0 120 70"><path d="M14 27h16v16H14zM34 27h16v16H34zM74 27h16v16H74zM94 27h16v16H94z" opacity=".4"/><rect x="54" y="27" width="16" height="16" rx="3"/></svg> }
+                            @case ('week') { <svg viewBox="0 0 120 70"><path d="M16 8h26v38H16zM47 24h26v38H47zM78 14h26v26H78z" opacity=".75"/></svg> }
+                            @case ('date') { <svg viewBox="0 0 120 70"><rect x="22" y="12" width="76" height="18" rx="5" class="o"/><path d="M34 38h14v10H34zM53 38h14v10H53zM72 38h14v10H72z"/></svg> }
+                            @case ('calendar') { <svg viewBox="0 0 120 70"><path d="M26 10h14v13H26zM44 10h14v13H44zM80 10h14v13H80zM26 28h14v13H26zM62 28h14v13H62zM80 28h14v13H80zM44 46h14v13H44zM62 46h14v13H62z" opacity=".4"/><path d="M44 28h14v13H44z"/></svg> }
+                            @case ('mask') { <svg viewBox="0 0 120 70"><rect x="14" y="23" width="92" height="24" rx="6" class="o"/><path d="M24 33h14v4H24zM44 33h14v4H44zM64 33h14v4H64z"/></svg> }
+                            @case ('combo') { <svg viewBox="0 0 120 70"><rect x="22" y="8" width="76" height="18" rx="5" class="o"/><path d="M22 32h76v9H22z"/><path d="M22 45h76v6H22zM22 55h76v6H22z" opacity=".4"/></svg> }
+                            @case ('file') { <svg viewBox="0 0 120 70"><rect x="22" y="10" width="76" height="50" rx="8" class="o" stroke-dasharray="6 4"/><path d="M60 18l14 16h-8v16H54V34h-8z"/></svg> }
+                            @case ('collapse') { <svg viewBox="0 0 120 70"><rect x="22" y="9" width="76" height="14" rx="4"/><rect x="22" y="27" width="76" height="20" rx="4" class="o"/><rect x="22" y="51" width="76" height="11" rx="4" opacity=".4"/></svg> }
+                    }
+                </div>
+                <h2 class="catalog-name"><a [routerLink]="item.versions[0].path">{{ item.label }}</a></h2>
+                <p class="catalog-text">{{ item.description }}</p>
+                <div class="catalog-versions">
+                    @for (version of item.versions; track version.path) {
+                        <a class="catalog-tag" [class.native]="version.native" [routerLink]="version.path">{{ version.label }}</a>
+                    }
+                </div>
+            </li>
+        } @empty {
+            <li>Nenhum componente com esse nome.</li>
+        }
+    </ul>
+    </div>
+
+    <div [hidden]="tab() !== 'install'">
+        <section class="card install" aria-labelledby="home-core">
+            <div class="card-body">
+                <h2 class="fs-5 mb-1" id="home-core">1. Nativas: instalar o ui-core</h2>
+                <p class="small text-body-secondary">Sem dependências. Cada peça tem a sua entrada: o projeto só leva o que importa.</p>
+                <div class="install-grid">
+                    <div>
+                        <h3 class="fs-6">Pacote</h3>
+                        <copy-line [text]="core.npm" label="instalação do ui-core" />
+                    </div>
+                    <div>
+                        <h3 class="fs-6">CSS de estrutura, uma vez</h3>
+                        <copy-line [text]="core.css" label="CSS de estrutura" />
+                    </div>
+                    <div>
+                        <h3 class="fs-6">Uso</h3>
+                        <copy-line [text]="core.ts" label="exemplo de uso" />
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="card install" aria-labelledby="home-skin">
+            <div class="card-body">
+                <h2 class="fs-5 mb-3" id="home-skin">2. Visual: escolha um caminho</h2>
+                <div class="install-grid">
+                    <div>
+                        <h3 class="fs-6">Nada</h3>
+                        <p class="small text-body-secondary mb-0">As peças usam as cores do sistema e funcionam do mesmo jeito.</p>
+                    </div>
+                    <div>
+                        <h3 class="fs-6">Sem Bootstrap</h3>
+                        <p class="small text-body-secondary">O <code>base.css</code> dá um reset mínimo e um visual neutro (botões, campos, erros, tabela, toast). Não use junto do Bootstrap.</p>
+                        <copy-line [text]="core.base" label="import do base.css" />
+                    </div>
+                    <div>
+                        <h3 class="fs-6">Com Bootstrap: ui-bootstrap</h3>
+                        <p class="small text-body-secondary">Só CSS: liga os tokens do ui-core às variáveis do Bootstrap 5.3, inclusive o modo escuro. Entra depois do Bootstrap e do ui-core.</p>
+                        <copy-line [text]="skin.npm" label="instalação do ui-bootstrap" />
+                        <copy-line [text]="skin.css" label="imports de CSS com Bootstrap" />
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="card install" aria-labelledby="home-angular">
+            <div class="card-body">
+                <h2 class="fs-5 mb-1" id="home-angular">Libs Angular (ng-*)</h2>
+                <p class="small text-body-secondary">Componentes Angular sobre o Bootstrap 5. Congelados: só correção de bug e segurança. Troque o nome pelo da lib.</p>
+                <copy-line text="npm i <nome-da-lib>" label="comando de instalação" />
+                <h3 class="fs-6 mt-3" id="home-legacy">Linha 1.x, para Angular 14 a 17</h3>
+                <p class="small text-body-secondary">
+                    Instale a versão exata, com <code>--save-exact</code>: as 1.x declaram aceitar Angular 14 em diante, e com <code>^</code> o npm sobe para uma versão que não compila no projeto.
+                    Versões mais antigas têm menos recursos.
+                </p>
+                <div class="table-responsive" tabindex="0" role="region" aria-labelledby="home-legacy">
+                    <table class="table table-sm small mb-0">
+                        <thead>
+                            <tr><th scope="col">Lib</th><th scope="col">Angular mínimo</th><th scope="col">No 14 a 16</th><th scope="col">No 17</th></tr>
+                        </thead>
+                        <tbody>
+                            @for (old of legacy; track old.lib) {
+                                <tr>
+                                    <th scope="row" class="fw-normal"><code>{{ old.lib }}</code></th>
+                                    <td>{{ old.min }}</td>
+                                    <td>{{ old.until16 ?? 'não há' }}</td>
+                                    <td>{{ old.on17 }}</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                <p class="small text-body-secondary mt-2 mb-0">No <code>ng-bs-calendar</code>, a 1.0.0 usa luxon e a 1.4.1 usa dayjs.</p>
+            </div>
+        </section>
+    </div>
 </div>

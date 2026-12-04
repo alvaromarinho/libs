@@ -24,7 +24,7 @@ export class DialogExampleComponent {
         { id: 'dl-long', label: 'Corpo longo' },
         { id: 'dl-guard', label: 'Proteger' },
         { id: 'dl-drawer', label: 'Gaveta e folha' },
-        { id: 'dl-lock', label: 'Trava da rolagem' },
+        { id: 'dl-lock', label: 'Com e sem trava' },
         { id: 'dl-menu', label: 'Menu' },
         { id: 'dl-tip', label: 'Dica' },
         { id: 'dl-details', label: 'Detalhes' },
@@ -67,6 +67,10 @@ export class DialogExampleComponent {
         const root = document.documentElement;
         const width = root.style.getPropertyValue('--am-scrollbar-width') || '0px';
         this.lockInfo.set(`data-am-scroll-lock ${root.hasAttribute('data-am-scroll-lock') ? 'ativo' : 'inativo'}, barra de ${width}`);
+    }
+
+    openUnlocked(dialog: HTMLDialogElement): void {
+        dialog.showModal();
     }
 
     save(dialog: HTMLDialogElement): void {

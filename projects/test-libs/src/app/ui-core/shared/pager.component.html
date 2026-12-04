@@ -1,0 +1,23 @@
+<nav class="am-pagination" [attr.aria-label]="label()">
+    <ul class="pagination mb-0">
+        <li class="page-item">
+            <button type="button" class="page-link" aria-label="Página anterior" [disabled]="current() === 1" (click)="go.emit(current() - 1)">
+                <i class="bi bi-chevron-left" aria-hidden="true"></i>
+            </button>
+        </li>
+        @for (item of items(); track $index) {
+            <li class="page-item">
+                @if (item === '…') {
+                    <span class="page-link">…</span>
+                } @else {
+                    <button type="button" class="page-link" [attr.aria-current]="item === current() ? 'page' : null" (click)="go.emit($any(item))">{{ item }}</button>
+                }
+            </li>
+        }
+        <li class="page-item">
+            <button type="button" class="page-link" aria-label="Próxima página" [disabled]="current() === last()" (click)="go.emit(current() + 1)">
+                <i class="bi bi-chevron-right" aria-hidden="true"></i>
+            </button>
+        </li>
+    </ul>
+</nav>

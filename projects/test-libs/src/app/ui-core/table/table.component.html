@@ -1,41 +1,14 @@
-<page-header [showCode]="false">Tabela e paginação</page-header>
-<ui-page-intro entry="@alvaromarinho/ui-core/table" names="createTable, pages, pageCount, pageRange" />
+<page-header />
+<ui-page-intro entry="@alvaromarinho/ui-core/table" names="createTable" />
 
 <p class="text-body-secondary">
     <code>createTable</code> monta o <code>thead</code> e o <code>tbody</code> de uma <code>&lt;table&gt;</code> do projeto:
     ordenação por botão no cabeçalho com <code>aria-sort</code>, estados de carregando e vazio, e modo cartão abaixo de
     36rem de largura do contêiner. A tabela nunca reordena sozinha: a ordem e a página vêm de quem chama.
-    A paginação (<code>&#64;alvaromarinho/ui-core/pagination</code>) só calcula as páginas; o markup é do projeto.
+    As páginas dos exemplos usam a <a routerLink="/ui-core/pagination">paginação</a>.
 </p>
 
 <ui-page-index [sections]="sections" />
-
-<!-- Paginação (molde usado nos cards abaixo) -->
-<ng-template #pager let-items="items" let-current="current" let-last="last" let-go="go" let-label="label">
-    <nav class="am-pagination" [attr.aria-label]="label">
-        <ul class="pagination mb-0">
-            <li class="page-item">
-                <button type="button" class="page-link" aria-label="Página anterior" [disabled]="current === 1" (click)="go(current - 1)">
-                    <i class="bi bi-chevron-left" aria-hidden="true"></i>
-                </button>
-            </li>
-            @for (item of items; track $index) {
-                <li class="page-item">
-                    @if (item === '…') {
-                        <span class="page-link">…</span>
-                    } @else {
-                        <button type="button" class="page-link" [attr.aria-current]="item === current ? 'page' : null" (click)="go(item)">{{ item }}</button>
-                    }
-                </li>
-            }
-            <li class="page-item">
-                <button type="button" class="page-link" aria-label="Próxima página" [disabled]="current === last" (click)="go(current + 1)">
-                    <i class="bi bi-chevron-right" aria-hidden="true"></i>
-                </button>
-            </li>
-        </ul>
-    </nav>
-</ng-template>
 
 <!-- Ordenar e paginar -->
 <demo-card cardId="tb-lista" heading="Clientes, 5 por página" [code]="snippets['tb-lista']">
@@ -63,7 +36,7 @@
     @if (total() > 0) {
         <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-3">
             <p class="small text-body-secondary mb-0" aria-live="polite">Mostrando {{ range().start }}–{{ range().end }} de {{ total() }}</p>
-            <ng-container *ngTemplateOutlet="pager; context: { items: items(), current: page(), last: lastPage(), go: goTo.bind(this), label: 'Páginas dos clientes' }" />
+            <ui-pager [items]="items()" [current]="page()" [last]="lastPage()" label="Páginas dos clientes" (go)="goTo($event)" />
         </div>
     }
 </demo-card>
@@ -137,48 +110,21 @@
     @if (worstTotal() > 0) {
         <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-3">
             <p class="small text-body-secondary mb-0" aria-live="polite">Mostrando {{ worstRange().start }}–{{ worstRange().end }} de {{ worstTotal() }}</p>
-            <ng-container *ngTemplateOutlet="pager; context: { items: worstItems(), current: worstPage(), last: worstLast(), go: goToWorst.bind(this), label: 'Páginas, pior caso' }" />
+            <ui-pager [items]="worstItems()" [current]="worstPage()" [last]="worstLast()" label="Páginas, pior caso" (go)="goToWorst($event)" />
         </div>
     }
-</demo-card>
-
-<!-- Paginação -->
-<demo-card cardId="tb-paginacao" heading="Paginação: pages, pageCount e pageRange" [code]="snippets['tb-paginacao']">
-    <p class="small text-body-secondary">Mude os números: o resultado das três funções e o markup mudam juntos. Um intervalo que esconderia uma página só mostra essa página.</p>
-    <div class="d-flex flex-wrap align-items-end gap-3 mb-3">
-        <div>
-            <label class="form-label small" for="pg-total">Itens</label>
-            <input id="pg-total" type="number" class="form-control w-auto" min="0" [value]="pgTotal()" (change)="setPg('pgTotal', totalInput)" #totalInput>
-        </div>
-        <div>
-            <label class="form-label small" for="pg-per">Por página</label>
-            <input id="pg-per" type="number" class="form-control w-auto" min="1" [value]="pgPer()" (change)="setPg('pgPer', perInput)" #perInput>
-        </div>
-        <div>
-            <label class="form-label small" for="pg-span">Janela (span)</label>
-            <input id="pg-span" type="number" class="form-control w-auto" min="1" [value]="pgSpan()" (change)="setPg('pgSpan', spanInput)" #spanInput>
-        </div>
-    </div>
-    <ul class="small ps-3">
-        <li><code>pageCount({{ pgTotal() }}, {{ pgPer() }})</code> = <output>{{ pgLast() }}</output></li>
-        <li><code>pageRange({{ pgPage() }}, {{ pgPer() }}, {{ pgTotal() }})</code> = <output>{{ '{' }} start: {{ pgRange().start }}, end: {{ pgRange().end }} {{ '}' }}</output></li>
-        <li><code>pages({{ pgPage() }}, {{ pgLast() }}, {{ pgSpan() }})</code> = <output>{{ pgJson() }}</output></li>
-    </ul>
-    <ng-container *ngTemplateOutlet="pager; context: { items: pgItems(), current: pgPage(), last: pgLast(), go: goToPg.bind(this), label: 'Páginas da demonstração' }" />
 </demo-card>
 
 <!-- Teclado -->
 <demo-card cardId="tb-teclado" heading="Teclado, toque e movimento">
     <div class="table-responsive overflow-y-hidden" tabindex="0" role="group" aria-labelledby="tb-teclado">
         <table class="table table-sm mb-0">
-            <caption class="visually-hidden">Teclas e gestos da tabela e da paginação</caption>
+            <caption class="visually-hidden">Teclas e gestos da tabela</caption>
             <thead><tr><th scope="col">Onde</th><th scope="col">Ação</th><th scope="col">Efeito</th></tr></thead>
             <tbody>
                 <tr><td>Cabeçalho</td><td><kbd>Enter</kbd>, <kbd>Espaço</kbd> ou toque</td><td>Crescente, decrescente, nenhuma; <code>aria-sort</code> no <code>th</code>.</td></tr>
                 <tr><td>Célula</td><td><kbd>Tab</kbd> até o botão</td><td>O <code>click</code> da coluna só dispara por <code>button</code> ou <code>a</code>.</td></tr>
                 <tr><td>Linhas novas</td><td>Trocar de página</td><td>O foco volta ao controle de mesmo nome na mesma linha e coluna, ou à tabela se a linha sumiu.</td></tr>
-                <tr><td>Paginação</td><td><kbd>Tab</kbd> e <kbd>Enter</kbd></td><td>Página atual com <code>aria-current="page"</code>; anterior e próxima desabilitadas nas pontas.</td></tr>
-                <tr><td>Toque</td><td><code>pointer: coarse</code></td><td>Alvo de 44 px na paginação.</td></tr>
                 <tr><td>Movimento</td><td><code>prefers-reduced-motion: reduce</code></td><td>Sem transição ao carregar.</td></tr>
             </tbody>
         </table>
@@ -189,7 +135,7 @@
 <demo-card cardId="tb-opcoes" heading="Opções e funções">
     <div class="table-responsive overflow-y-hidden" tabindex="0" role="group" aria-labelledby="tb-opcoes">
         <table class="table table-sm mb-0">
-            <caption class="visually-hidden">Opções e funções da tabela e da paginação</caption>
+            <caption class="visually-hidden">Opções e funções da tabela</caption>
             <thead><tr><th scope="col">Nome</th><th scope="col">Padrão</th><th scope="col">Efeito</th></tr></thead>
             <tbody>
                 <tr><td><code>createTable(table, options)</code></td><td>—</td><td>Monta o <code>thead</code> e o <code>tbody</code>; devolve <code>update</code> e <code>destroy</code>.</td></tr>
@@ -198,9 +144,6 @@
                 <tr><td><code>labels</code></td><td><code>No data</code>, <code>Loading…</code>, <code>—</code></td><td><code>empty</code> (texto ou função), <code>loading</code>, <code>missing</code>.</td></tr>
                 <tr><td><code>update({{ '{' }} rows, loading, sort {{ '}' }})</code></td><td>—</td><td>Troca as linhas; <code>sort</code> pinta o cabeçalho sem refazê-lo.</td></tr>
                 <tr><td><code>.am-table-wrap</code> + <code>.am-table-cards</code></td><td>—</td><td>Contêiner obrigatório; o modo cartão é opcional.</td></tr>
-                <tr><td><code>pages(current, total, span)</code></td><td><code>span</code> 5</td><td>Primeira, última e a janela; <code>'…'</code> nos vãos.</td></tr>
-                <tr><td><code>pageCount(items, perPage)</code></td><td>—</td><td>Número de páginas, no mínimo 1.</td></tr>
-                <tr><td><code>pageRange(current, perPage, items)</code></td><td>—</td><td>Primeiro e último item da página, para "Mostrando 11–20 de 25".</td></tr>
             </tbody>
         </table>
     </div>

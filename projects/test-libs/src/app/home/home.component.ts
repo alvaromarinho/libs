@@ -1,18 +1,29 @@
-import { Component } from '@angular/core';
+import { Component, computed, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { SECTIONS } from '../navigation';
+import { CopyLineComponent } from '../shared/copy-line.component';
+import { CATALOG, GROUPS, Group, LEGACY } from '../navigation';
+
+const plain = (text: string) => text.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
 
 @Component({
     selector: 'app-home',
-    imports: [RouterLink],
+    imports: [RouterLink, CopyLineComponent],
     templateUrl: './home.component.html'
 })
 export class HomeComponent {
 
-    readonly sections = SECTIONS;
-    readonly install: Record<string, string> = {
-        angular: 'npm i <nome-da-lib>',
-    };
+    readonly groups = GROUPS;
+    readonly legacy = LEGACY;
+    tab = signal<'catalog' | 'install'>('catalog');
+    query = signal('');
+    group = signal<Group | null>(null);
+
+    items = computed(() => {
+        const query = plain(this.query().trim());
+        const group = this.group();
+        return CATALOG.filter(item => (!group || item.group === group)
+            && plain([item.label, item.description, item.group, ...item.versions.map(version => version.lib)].join(' ')).includes(query));
+    });
 
     readonly core = {
         npm: 'npm i @alvaromarinho/ui-core',

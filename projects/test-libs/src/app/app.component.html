@@ -1,96 +1,46 @@
 <ng-bs-modal-service />
 <ng-bs-toast-service [theme]="darkMode() ? 'bootstrap-dark' : 'bootstrap'" />
 
-<!-- Seletor de seção (sidebar e barra do celular) -->
-<ng-template #switcher>
-    <nav class="section-switch" aria-label="Seções">
-        @for (item of sections; track item.id) {
-            <a class="section-option" [routerLink]="lastPath()[item.id]" [attr.aria-current]="section() === item.id ? 'true' : null">
-                <span class="section-label">{{ item.label }}</span>
-            </a>
-        }
-    </nav>
-</ng-template>
-
-<!-- Lista da seção ativa -->
-<ng-template #sectionNav>
-    @if (current(); as active) {
-        <nav class="sidebar-nav" [attr.aria-label]="active.label">
-            @for (nav of active.items; track nav.path) {
-                <a class="sidebar-link" [routerLink]="nav.path" routerLinkActive="active" ariaCurrentWhenActive="page" (click)="toggleNav.set(false)">
-                    <i class="bi {{ nav.icon }}" aria-hidden="true"></i>
-                    <span>{{ nav.label }}</span>
-                </a>
-            }
-        </nav>
-    }
-</ng-template>
-
-<!-- Barra do celular -->
-<header class="mobile-bar d-md-none">
-    <div class="mobile-bar-top">
-        <a class="brand" routerLink="/">
-            <span class="brand-name">Alvaro Marinho</span>
-            <span class="brand-sub">Libs de front-end</span>
-        </a>
-        <div class="d-flex gap-2">
-            <button type="button" class="btn btn-sm btn-outline-secondary" (click)="toggleDarkMode()" [attr.aria-pressed]="darkMode()" aria-label="Modo escuro">
-                <i class="bi" [class]="darkMode() ? 'bi-sun-fill' : 'bi-moon-stars-fill'" aria-hidden="true"></i>
-            </button>
-            @if (section() === 'native') {
-                <button type="button" class="btn btn-sm btn-outline-secondary" (click)="toggleBootstrapCss()" [attr.aria-pressed]="bootstrapCss()" aria-label="CSS do Bootstrap">
-                    <i class="bi bi-palette" [class.bi-palette-fill]="bootstrapCss()" aria-hidden="true"></i>
-                </button>
-            }
-        </div>
-    </div>
-    <ng-container *ngTemplateOutlet="switcher" />
-    @if (current(); as active) {
-        <button type="button" class="mobile-nav-toggle" (click)="toggleNav.set(!toggleNav())" [attr.aria-expanded]="toggleNav()" aria-controls="mobile-nav">
-            <span>{{ currentItem()?.label ?? 'Escolha uma página' }}</span>
-            <i class="bi" [class]="toggleNav() ? 'bi-chevron-up' : 'bi-chevron-down'" aria-hidden="true"></i>
-        </button>
-        <ng-collapse id="mobile-nav" [toggle]="toggleNav()" [attr.inert]="toggleNav() ? null : ''">
-            <p class="sidebar-description mb-2">{{ active.description }}</p>
-            <ng-container *ngTemplateOutlet="sectionNav" />
-        </ng-collapse>
-    }
-</header>
-
 <div class="app-shell">
-    <!-- Sidebar desktop -->
-    <aside class="sidebar d-none d-md-flex">
-        <div class="sidebar-brand">
-            <a class="brand" routerLink="/">
+    <header class="topbar">
+        <a class="brand" routerLink="/">
+            <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+                <rect x="3" y="3" width="12" height="12" rx="4" fill="currentColor" />
+                <rect x="17" y="3" width="12" height="12" rx="6" fill="var(--shell-accent)" />
+                <rect x="3" y="17" width="12" height="12" rx="6" fill="currentColor" />
+                <rect x="17" y="17" width="12" height="12" rx="4" fill="currentColor" />
+            </svg>
+            <span>
                 <span class="brand-name">Alvaro Marinho</span>
                 <span class="brand-sub">Libs de front-end</span>
+            </span>
+        </a>
+        <div class="topbar-actions">
+            <a class="shell-btn d-none d-sm-inline-flex" routerLink="/">Componentes</a>
+            <a class="shell-btn" href="https://github.com/alvaromarinho/libs" target="_blank" rel="noopener" aria-label="GitHub">
+                <i class="bi bi-github" aria-hidden="true"></i><span class="d-none d-sm-inline">GitHub</span>
             </a>
-            <a class="btn btn-sm btn-outline-secondary" href="https://github.com/alvaromarinho/libs" target="_blank" rel="noopener">
-                <i class="bi bi-github" aria-hidden="true"></i> GitHub
-            </a>
+            <button type="button" class="shell-btn" (click)="toggleDarkMode()" [attr.aria-pressed]="darkMode()" aria-label="Modo escuro">
+                <i class="bi" [class]="darkMode() ? 'bi-sun-fill' : 'bi-moon-stars-fill'" aria-hidden="true"></i>
+            </button>
         </div>
-        <ng-container *ngTemplateOutlet="switcher" />
-        @if (current(); as active) {
-            <p class="sidebar-description">{{ active.description }}</p>
-        }
-        <ng-container *ngTemplateOutlet="sectionNav" />
-        <div class="sidebar-footer">
-            <div class="form-check form-switch mb-0">
-                <input class="form-check-input" type="checkbox" role="switch" id="darkModeSwitch" [checked]="darkMode()" (change)="toggleDarkMode()">
-                <label class="form-check-label" for="darkModeSwitch">Modo escuro do Bootstrap</label>
-            </div>
-            @if (section() === 'native') {
-                <div class="form-check form-switch mt-2 mb-0">
-                    <input class="form-check-input" type="checkbox" role="switch" id="bootstrapCssSwitch" [checked]="bootstrapCss()" (change)="toggleBootstrapCss()">
-                    <label class="form-check-label" for="bootstrapCssSwitch">CSS do Bootstrap</label>
-                </div>
-            }
-        </div>
-    </aside>
+    </header>
 
-    <main class="content-scroll">
-        <div class="content-panel">
-            <router-outlet />
-        </div>
-    </main>
+    <div class="layout" [class.layout-side]="shell.current()">
+        @if (shell.current(); as at) {
+            <nav class="sidebar" aria-label="Componentes">
+                @for (group of groups; track group.name) {
+                    <p class="sidebar-group">{{ group.name }}</p>
+                    @for (item of group.items; track item.id) {
+                        <a class="sidebar-link" [routerLink]="item.versions[0].path" [attr.aria-current]="item.id === at.item.id ? 'page' : null">{{ item.label }}</a>
+                    }
+                }
+            </nav>
+        }
+        <main class="content-scroll">
+            <div class="content-panel">
+                <router-outlet />
+            </div>
+        </main>
+    </div>
 </div>

@@ -1,0 +1,62 @@
+<page-header />
+<ui-page-intro entry="@alvaromarinho/ui-core/pagination" names="pages, pageCount, pageRange" />
+
+<p class="text-body-secondary">
+    Três funções que só calculam as páginas; o markup é do projeto. A <a routerLink="/ui-core/table">tabela</a> mostra o uso com uma lista.
+</p>
+
+<ui-page-index [sections]="sections" />
+
+<!-- Cálculo -->
+<demo-card cardId="pgc-calculo" heading="pages, pageCount e pageRange" [code]="snippets['pgc-calculo']">
+    <p class="small text-body-secondary">Mude os números: o resultado das três funções e o markup mudam juntos. Um intervalo que esconderia uma página só mostra essa página.</p>
+    <div class="d-flex flex-wrap align-items-end gap-3 mb-3">
+        <div>
+            <label class="form-label small" for="pg-total">Itens</label>
+            <input id="pg-total" type="number" class="form-control w-auto" min="0" [value]="pgTotal()" (change)="setPg('pgTotal', totalInput)" #totalInput>
+        </div>
+        <div>
+            <label class="form-label small" for="pg-per">Por página</label>
+            <input id="pg-per" type="number" class="form-control w-auto" min="1" [value]="pgPer()" (change)="setPg('pgPer', perInput)" #perInput>
+        </div>
+        <div>
+            <label class="form-label small" for="pg-span">Janela (span)</label>
+            <input id="pg-span" type="number" class="form-control w-auto" min="1" [value]="pgSpan()" (change)="setPg('pgSpan', spanInput)" #spanInput>
+        </div>
+    </div>
+    <ul class="small ps-3">
+        <li><code>pageCount({{ pgTotal() }}, {{ pgPer() }})</code> = <output>{{ pgLast() }}</output></li>
+        <li><code>pageRange({{ pgPage() }}, {{ pgPer() }}, {{ pgTotal() }})</code> = <output>{{ '{' }} start: {{ pgRange().start }}, end: {{ pgRange().end }} {{ '}' }}</output></li>
+        <li><code>pages({{ pgPage() }}, {{ pgLast() }}, {{ pgSpan() }})</code> = <output>{{ pgJson() }}</output></li>
+    </ul>
+    <ui-pager [items]="pgItems()" [current]="pgPage()" [last]="pgLast()" label="Páginas da demonstração" (go)="goToPg($event)" />
+</demo-card>
+
+<!-- Teclado -->
+<demo-card cardId="pgc-teclado" heading="Teclado e toque">
+    <div class="table-responsive overflow-y-hidden" tabindex="0" role="group" aria-labelledby="pgc-teclado">
+        <table class="table table-sm mb-0">
+            <caption class="visually-hidden">Teclas e gestos da paginação</caption>
+            <thead><tr><th scope="col">Onde</th><th scope="col">Ação</th><th scope="col">Efeito</th></tr></thead>
+            <tbody>
+                <tr><td>Paginação</td><td><kbd>Tab</kbd> e <kbd>Enter</kbd></td><td>Página atual com <code>aria-current="page"</code>; anterior e próxima desabilitadas nas pontas.</td></tr>
+                <tr><td>Toque</td><td><code>pointer: coarse</code></td><td>Alvo de 44 px na paginação.</td></tr>
+            </tbody>
+        </table>
+    </div>
+</demo-card>
+
+<!-- Funções -->
+<demo-card cardId="pgc-funcoes" heading="Funções">
+    <div class="table-responsive overflow-y-hidden" tabindex="0" role="group" aria-labelledby="pgc-funcoes">
+        <table class="table table-sm mb-0">
+            <caption class="visually-hidden">Funções da paginação</caption>
+            <thead><tr><th scope="col">Nome</th><th scope="col">Padrão</th><th scope="col">Efeito</th></tr></thead>
+            <tbody>
+                <tr><td><code>pages(current, total, span)</code></td><td><code>span</code> 5</td><td>Primeira, última e a janela; <code>'…'</code> nos vãos.</td></tr>
+                <tr><td><code>pageCount(items, perPage)</code></td><td>—</td><td>Número de páginas, no mínimo 1.</td></tr>
+                <tr><td><code>pageRange(current, perPage, items)</code></td><td>—</td><td>Primeiro e último item da página, para "Mostrando 11–20 de 25".</td></tr>
+            </tbody>
+        </table>
+    </div>
+</demo-card>
