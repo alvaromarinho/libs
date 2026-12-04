@@ -6,7 +6,6 @@
     ordenação por botão no cabeçalho com <code>aria-sort</code>, estados de carregando e vazio, e modo cartão abaixo de
     36rem de largura do contêiner. A tabela nunca reordena sozinha: a ordem e a página vêm de quem chama.
     A paginação (<code>&#64;alvaromarinho/ui-core/pagination</code>) só calcula as páginas; o markup é do projeto.
-    Esta página mostra cada opção e cada estado.
 </p>
 
 <ui-page-index [sections]="sections" />
@@ -170,7 +169,7 @@
 
 <!-- Teclado -->
 <demo-card cardId="tb-teclado" heading="Teclado, toque e movimento">
-    <div class="table-responsive overflow-y-hidden">
+    <div class="table-responsive overflow-y-hidden" tabindex="0" role="group" aria-labelledby="tb-teclado">
         <table class="table table-sm mb-0">
             <caption class="visually-hidden">Teclas e gestos da tabela e da paginação</caption>
             <thead><tr><th scope="col">Onde</th><th scope="col">Ação</th><th scope="col">Efeito</th></tr></thead>
@@ -188,7 +187,7 @@
 
 <!-- Opções -->
 <demo-card cardId="tb-opcoes" heading="Opções e funções">
-    <div class="table-responsive overflow-y-hidden">
+    <div class="table-responsive overflow-y-hidden" tabindex="0" role="group" aria-labelledby="tb-opcoes">
         <table class="table table-sm mb-0">
             <caption class="visually-hidden">Opções e funções da tabela e da paginação</caption>
             <thead><tr><th scope="col">Nome</th><th scope="col">Padrão</th><th scope="col">Efeito</th></tr></thead>

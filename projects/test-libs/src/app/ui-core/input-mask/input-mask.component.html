@@ -5,7 +5,6 @@
     Padrão com <code>0</code> (dígito), <code>9</code> (dígito opcional) e <code>A</code> (letra ou dígito); <code>||</code>
     separa alternativas. O cursor fica junto do mesmo caractere ao editar no meio ou colar. O valor sai sem a máscara e com
     <code>complete</code>, para o formulário validar. O campo de valor digita da direita, como numa maquininha.
-    Esta página mostra cada variação e cada estado; o índice leva direto à seção.
 </p>
 
 <ui-page-index [sections]="sections" />
@@ -135,7 +134,7 @@
 
 <!-- Teclado -->
 <demo-card cardId="mk-teclado" heading="Teclado, toque e colagem">
-    <div class="table-responsive overflow-y-hidden">
+    <div class="table-responsive overflow-y-hidden" tabindex="0" role="group" aria-labelledby="mk-teclado">
         <table class="table table-sm mb-0">
             <caption class="visually-hidden">Teclas e gestos dos campos com máscara</caption>
             <thead><tr><th scope="col">Onde</th><th scope="col">Ação</th><th scope="col">Efeito</th></tr></thead>
@@ -156,7 +155,7 @@
 
 <!-- Opções -->
 <demo-card cardId="mk-opcoes" heading="Opções e funções">
-    <div class="table-responsive overflow-y-hidden">
+    <div class="table-responsive overflow-y-hidden" tabindex="0" role="group" aria-labelledby="mk-opcoes">
         <table class="table table-sm mb-0">
             <caption class="visually-hidden">Opções e funções da máscara de campo</caption>
             <thead><tr><th scope="col">Nome</th><th scope="col">Padrão</th><th scope="col">Efeito</th></tr></thead>

@@ -8,7 +8,7 @@ export interface PageSection {
 @Component({
     selector: 'ui-page-index',
     template: `
-        <nav class="d-flex flex-wrap gap-2 mb-4" aria-label="Seções desta página">
+        <nav class="d-flex flex-nowrap flex-sm-wrap gap-2 mb-4" aria-label="Seções desta página">
             @for (section of sections(); track section.id) {
                 <button type="button" class="btn btn-sm btn-outline-secondary" (click)="scrollTo(section.id)">{{ section.label }}</button>
             }

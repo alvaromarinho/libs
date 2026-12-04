@@ -4,7 +4,7 @@
 <p class="text-body-secondary">
     Serviço de modais para Angular e Bootstrap 5. Em vez de declarar um <code>&lt;div class="modal"&gt;</code> por caso de uso,
     você injeta <code>NgBsModalService</code> e chama <code>open()</code> de qualquer lugar; o <code>&lt;ng-bs-modal-service /&gt;</code>,
-    montado uma vez na raiz, renderiza o conteúdo. Esta página mostra cada variação e cada estado; o índice leva direto à seção.
+    montado uma vez na raiz, renderiza o conteúdo.
 </p>
 
 <ui-page-index [sections]="sections" />
@@ -26,7 +26,7 @@
 <!-- Fechamento -->
 <demo-card cardId="md-fechamento" heading="Detectar fechamento" [code]="snippets['md-fechamento']">
     <p class="small text-body-secondary">Feche pelo X, pelo fundo, por <kbd>Esc</kbd> ou pelo botão: o <code>Observable</code> de <code>open()</code> dispara uma vez e completa.</p>
-    <button type="button" class="btn btn-outline-info" (click)="openClosed(closeBody)">Abrir e aguardar</button>
+    <button type="button" class="btn btn-outline-secondary" (click)="openClosed(closeBody)">Abrir e aguardar</button>
     <p class="mt-3 mb-0 small" role="status">Fechamentos detectados: <code>{{ closeCount() }}</code></p>
 </demo-card>
 
@@ -104,7 +104,7 @@
 
 <!-- Teclado -->
 <demo-card cardId="md-teclado" heading="Teclado e toque">
-    <div class="table-responsive overflow-y-hidden">
+    <div class="table-responsive overflow-y-hidden" tabindex="0" role="group" aria-labelledby="md-teclado">
         <table class="table table-sm mb-0">
             <caption class="visually-hidden">Teclas e gestos do modal</caption>
             <thead><tr><th scope="col">Onde</th><th scope="col">Ação</th><th scope="col">Efeito</th></tr></thead>
@@ -121,7 +121,7 @@
 
 <!-- Opções e funções -->
 <demo-card cardId="md-api" heading="Opções e funções">
-    <div class="table-responsive overflow-y-hidden">
+    <div class="table-responsive overflow-y-hidden" tabindex="0" role="group" aria-labelledby="md-api">
         <table class="table table-sm mb-0">
             <caption class="visually-hidden">Opções e funções do NgBsModalService</caption>
             <thead><tr><th scope="col">Nome</th><th scope="col">Padrão</th><th scope="col">Efeito</th></tr></thead>

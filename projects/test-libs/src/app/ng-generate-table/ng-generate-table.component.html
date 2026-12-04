@@ -4,7 +4,6 @@
 <p class="text-body-secondary">
     Tabela gerada a partir de uma lista de colunas: pipes do Angular, HTML por célula, ordenação, cards no celular e linhas expansíveis, sem escrever <code>&lt;table&gt;</code>.
     O componente não ordena, não pagina e não guarda estado de linha: quem usa passa os dados já prontos e atualiza o estado a partir dos eventos.
-    O índice leva direto à seção.
 </p>
 
 <ui-page-index [sections]="sections" />
@@ -15,7 +14,7 @@
         <code>sortable</code> alterna ASC, DESC e sem ordem a cada clique; o componente só emite <code>sortChange</code> e o chamador ordena os dados.
         Coluna <code>isAction</code> com <code>template</code> e <code>click</code> vira botão de linha.
     </p>
-    <div class="table-responsive overflow-y-hidden">
+    <div class="table-responsive overflow-y-hidden" tabindex="0" role="group" aria-labelledby="gt-basico">
         <ng-generate-table [columns]="basicColumns" [data]="sortedPeople()" tableClass="table table-sm table-bordered mb-0" (sortChange)="onSort($event)" />
     </div>
     <p class="small mt-3 mb-0" role="status">Ordem: <code>{{ sort() ? sort()!.field + ' ' + sort()!.direction : 'nenhuma' }}</code> · Último: <code>{{ last() || 'nenhum' }}</code></p>
@@ -26,7 +25,7 @@
     <p class="small text-body-secondary">
         <code>pipe</code> e <code>pipeArgs</code> aplicam um pipe do Angular; <code>thClass</code> e <code>tdClass</code> aceitam texto, lista ou objeto; <code>width</code> e <code>align</code> ajustam a coluna.
     </p>
-    <div class="table-responsive overflow-y-hidden">
+    <div class="table-responsive overflow-y-hidden" tabindex="0" role="group" aria-labelledby="gt-pipes">
         <ng-generate-table [columns]="pipeColumns" [data]="people" tableClass="table table-sm table-bordered mb-0" />
     </div>
 </demo-card>
@@ -37,12 +36,12 @@
         Sem <code>rowClickable</code>, cada célula emite <code>cellClick</code>. Com ele, a linha vira botão e emite <code>rowClick</code> (também por <kbd>Enter</kbd> e <kbd>Espaço</kbd>); a célula deixa de emitir.
     </p>
     <p class="small fw-semibold mb-1">Célula</p>
-    <div class="table-responsive overflow-y-hidden">
+    <div class="table-responsive overflow-y-hidden" tabindex="0" role="group" aria-labelledby="gt-cliques">
         <ng-generate-table [columns]="plainColumns" [data]="people" tableClass="table table-sm table-bordered mb-0"
             (cellClick)="record('cellClick ' + $event.column.field + ' de ' + $event.row.name)" />
     </div>
     <p class="small fw-semibold mb-1 mt-4">Linha</p>
-    <div class="table-responsive overflow-y-hidden">
+    <div class="table-responsive overflow-y-hidden" tabindex="0" role="group" aria-labelledby="gt-cliques">
         <ng-generate-table [columns]="plainColumns" [data]="people" [rowClickable]="true" tableClass="table table-sm table-bordered table-hover mb-0"
             (rowClick)="record('rowClick ' + $event.row.name)" />
     </div>
@@ -65,7 +64,7 @@
         <button type="button" class="btn btn-sm btn-outline-primary" [class.active]="hasRows()" [attr.aria-pressed]="hasRows()" (click)="hasRows.set(!hasRows())">Com linhas</button>
         <button type="button" class="btn btn-sm btn-outline-primary" [class.active]="customMessages()" [attr.aria-pressed]="customMessages()" (click)="customMessages.set(!customMessages())">Mensagens próprias</button>
     </div>
-    <div class="table-responsive overflow-y-hidden">
+    <div class="table-responsive overflow-y-hidden" tabindex="0" role="group" aria-labelledby="gt-estados">
         <ng-generate-table [columns]="plainColumns" [data]="hasRows() ? people : []" [loading]="loading()"
             [emptyMessage]="customMessages() ? 'Nada por aqui ainda.' : undefined" [loadingMessage]="customMessages() ? 'Buscando pessoas...' : undefined"
             tableClass="table table-sm table-bordered mb-0" />
@@ -77,7 +76,7 @@
     <p class="small text-body-secondary">
         <code>&lt;thead position="top|bottom"&gt;</code>, <code>&lt;tbody position="top|bottom"&gt;</code> e <code>&lt;tfoot&gt;</code> projetados entram nas posições da tabela gerada: cabeçalhos extras, totais, observações.
     </p>
-    <div class="table-responsive overflow-y-hidden">
+    <div class="table-responsive overflow-y-hidden" tabindex="0" role="group" aria-labelledby="gt-slots">
         <ng-generate-table [columns]="plainColumns" [data]="people" tableClass="table table-sm table-bordered mb-0">
             <thead position="top"><tr><th colspan="3" class="fw-normal fst-italic">thead acima do cabeçalho</th></tr></thead>
             <thead position="bottom"><tr><th colspan="3" class="fw-normal fst-italic">thead abaixo do cabeçalho</th></tr></thead>
@@ -94,7 +93,7 @@
         Com <code>#rowDetail</code> projetado, a primeira coluna ganha o botão de expandir. O estado fica em <code>expandedRows</code> (chaves <code>row.id</code> ou o índice), controlado por quem usa.
         <code>expandableRow</code> escolhe as linhas que expandem: aqui, só Álvaro e Marinho.
     </p>
-    <div class="table-responsive overflow-y-hidden">
+    <div class="table-responsive overflow-y-hidden" tabindex="0" role="group" aria-labelledby="gt-expandir">
         <ng-generate-table [columns]="orderColumns" [data]="orders" [expandedRows]="expanded()" (expandedRowsChange)="setExpanded($event)"
             [expandableRow]="expandableRow" tableClass="table table-sm table-bordered mb-0">
             <ng-template #rowDetail let-order>
@@ -138,14 +137,14 @@
         }
     </div>
     <p class="small mb-3" role="status">Caso: {{ worstLabel() }}</p>
-    <div class="table-responsive overflow-y-hidden">
+    <div class="table-responsive overflow-y-hidden" tabindex="0" role="group" aria-labelledby="gt-pior">
         <ng-generate-table [columns]="worstColumns" [data]="worstRows()" tableClass="table table-sm table-bordered mb-0" />
     </div>
 </demo-card>
 
 <!-- Teclado -->
 <demo-card cardId="gt-teclado" heading="Teclado e toque">
-    <div class="table-responsive overflow-y-hidden">
+    <div class="table-responsive overflow-y-hidden" tabindex="0" role="group" aria-labelledby="gt-teclado">
         <table class="table table-sm mb-0">
             <caption class="visually-hidden">Teclas e gestos da tabela</caption>
             <thead><tr><th scope="col">Onde</th><th scope="col">Ação</th><th scope="col">Efeito</th></tr></thead>
@@ -162,7 +161,7 @@
 
 <!-- Entradas e saídas -->
 <demo-card cardId="gt-api" heading="Entradas e saídas">
-    <div class="table-responsive overflow-y-hidden">
+    <div class="table-responsive overflow-y-hidden" tabindex="0" role="group" aria-labelledby="gt-api">
         <table class="table table-sm mb-0">
             <caption class="visually-hidden">Entradas, saídas e colunas do NgGenerateTableComponent</caption>
             <thead><tr><th scope="col">Nome</th><th scope="col">Padrão</th><th scope="col">Efeito</th></tr></thead>

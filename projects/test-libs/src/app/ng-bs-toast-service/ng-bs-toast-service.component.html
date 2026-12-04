@@ -5,7 +5,7 @@
     Notificações toast para Angular e Bootstrap 5, com ícones do
     <a href="https://icons.getbootstrap.com/" target="_blank" rel="noopener">Bootstrap Icons</a>.
     Monte <code>&lt;ng-bs-toast-service /&gt;</code> uma vez na raiz e chame <code>toastService.send(...)</code> de qualquer
-    componente ou serviço. Esta página mostra cada variação e cada estado; o índice leva direto à seção.
+    componente ou serviço.
 </p>
 
 <ui-page-index [sections]="sections" />
@@ -40,7 +40,7 @@
     </div>
     <div class="d-flex flex-wrap gap-2">
         <button type="button" class="btn btn-outline-secondary" (click)="sendTitleOnly()">Só título</button>
-        <button type="button" class="btn btn-outline-warning" (click)="sendAll()">Os 8 estilos em sequência</button>
+        <button type="button" class="btn btn-outline-secondary" (click)="sendAll()">Os 8 estilos em sequência</button>
     </div>
 </demo-card>
 
@@ -68,7 +68,7 @@
 <demo-card cardId="tg-fechamento" heading="Detectar fechamento" [code]="snippets['tg-fechamento']">
     <p class="small text-body-secondary">O <code>Observable</code> de <code>send()</code> completa quando o toast fecha: sozinho, pelo X ou por <code>dismissAll()</code>.</p>
     <div class="d-flex flex-wrap gap-2">
-        <button type="button" class="btn btn-outline-info" (click)="sendWithClose()">Enviar e aguardar</button>
+        <button type="button" class="btn btn-outline-secondary" (click)="sendWithClose()">Enviar e aguardar</button>
         <button type="button" class="btn btn-outline-danger" (click)="dismissAll()">dismissAll()</button>
     </div>
     <ol class="small mt-3 mb-0 ps-3" aria-live="polite">
@@ -93,7 +93,7 @@
 
 <!-- Teclado -->
 <demo-card cardId="tg-teclado" heading="Teclado, toque e leitor de tela">
-    <div class="table-responsive overflow-y-hidden">
+    <div class="table-responsive overflow-y-hidden" tabindex="0" role="group" aria-labelledby="tg-teclado">
         <table class="table table-sm mb-0">
             <caption class="visually-hidden">Interação com o toast</caption>
             <thead><tr><th scope="col">Onde</th><th scope="col">Ação</th><th scope="col">Efeito</th></tr></thead>
@@ -110,7 +110,7 @@
 
 <!-- Opções e funções -->
 <demo-card cardId="tg-api" heading="Opções e funções">
-    <div class="table-responsive overflow-y-hidden">
+    <div class="table-responsive overflow-y-hidden" tabindex="0" role="group" aria-labelledby="tg-api">
         <table class="table table-sm mb-0">
             <caption class="visually-hidden">Opções e funções do NgBsToastService</caption>
             <thead><tr><th scope="col">Nome</th><th scope="col">Padrão</th><th scope="col">Efeito</th></tr></thead>

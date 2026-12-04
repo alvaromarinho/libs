@@ -1,5 +1,5 @@
 /* Ordem das camadas: o base.css do ui-core fica abaixo do Bootstrap. */
-@layer ui-core-base, bootstrap;
+@layer demo-important, ui-core-base, bootstrap;
 @import url('/bootstrap.css') layer(bootstrap);
 
 /* Libs nativas com o CSS desligado: nos .card-body e nos dialogs da página, só os elementos do ui-core (botões, campos, dialogs e as classes am-*) perdem o Bootstrap.
@@ -15,4 +15,10 @@
     html[data-plain] .content-panel dialog:not(#_) *::after {
         all: revert-layer;
     }
+}
+
+/* O .text-* do Bootstrap é !important dentro de uma camada: só vence um !important de camada anterior. */
+@layer demo-important {
+    [data-bs-theme="dark"] .text-success { color: var(--bs-success-text-emphasis) !important; }
+    [data-bs-theme="dark"] .text-danger { color: var(--bs-danger-text-emphasis) !important; }
 }

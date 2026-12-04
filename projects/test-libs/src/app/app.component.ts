@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, signal } from '@angular/core';
+import { Component, DestroyRef, computed, effect, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NgTemplateOutlet } from '@angular/common';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
@@ -30,7 +30,7 @@ export class AppComponent {
 
     readonly sections = SECTIONS;
     toggleNav = signal(false);
-    darkMode = signal(false);
+    darkMode = signal(document.documentElement.getAttribute('data-bs-theme') === 'dark');
     bootstrapCss = signal(localStorage.getItem('bs-css') !== 'off');
     lastPath = signal<Record<SectionId, string>>({
         angular: firstPath('angular'),
@@ -59,6 +59,14 @@ export class AppComponent {
             document.getElementById('ui-skin')?.setAttribute('media', plain ? 'not all' : 'all');
         });
         configureToast({ regionLabel: 'Notificações', closeLabel: 'Fechar' });
+        const system = matchMedia('(prefers-color-scheme: dark)');
+        const follow = (event: MediaQueryListEvent) => {
+            if (!localStorage.getItem('theme')) {
+                this.applyTheme(event.matches);
+            }
+        };
+        system.addEventListener('change', follow);
+        inject(DestroyRef).onDestroy(() => system.removeEventListener('change', follow));
         this.router.events.pipe(filter(event => event instanceof NavigationEnd)).subscribe(event => {
             const id = sectionOf(event.urlAfterRedirects);
             this.toggleNav.set(false);
@@ -74,10 +82,15 @@ export class AppComponent {
     }
 
     toggleDarkMode() {
-        this.darkMode.update(value => !value);
+        this.applyTheme(!this.darkMode());
+        localStorage.setItem('theme', this.darkMode() ? 'dark' : 'light');
+    }
+
+    private applyTheme(dark: boolean) {
+        this.darkMode.set(dark);
         const root = document.documentElement;
         root.classList.add('no-transition');
-        root.setAttribute('data-bs-theme', this.darkMode() ? 'dark' : 'light');
+        root.setAttribute('data-bs-theme', dark ? 'dark' : 'light');
         requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('no-transition')));
     }
 

@@ -129,7 +129,7 @@ export class TableExampleComponent {
                     { label: 'Nome', field: 'name', sortable: true },
                     { label: 'Cidade', field: 'city', sortable: true },
                     { label: 'Prazo', field: 'term', sortable: true, align: 'end', format: value => this.term(value) },
-                    { label: '', align: 'end', render: client => this.editButton(client), click: client => this.edit(client) },
+                    { label: 'Ações', align: 'end', render: client => this.editButton(client), click: client => this.edit(client) },
                 ],
                 labels: { empty: 'Nenhum cliente cadastrado', loading: 'Carregando…' },
                 onSort: sort => {
@@ -166,7 +166,7 @@ export class TableExampleComponent {
                     { label: 'Nome', field: 'name', sortable: true },
                     { label: 'Cidade', field: 'city', sortable: true },
                     { label: 'Prazo', field: 'term', align: 'end', format: value => this.term(value) },
-                    { label: '', align: 'end', render: client => this.editButton(client), click: client => this.edit(client) },
+                    { label: 'Ações', align: 'end', render: client => this.editButton(client), click: client => this.edit(client) },
                 ],
                 onSort: sort => {
                     this.cardSort.set(sort);

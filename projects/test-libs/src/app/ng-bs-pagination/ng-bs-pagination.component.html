@@ -4,7 +4,6 @@
 <p class="text-body-secondary">
     Paginação configurável para Angular e Bootstrap 5. A entrada <code>current</code> é de mão única: o componente nunca a altera,
     só emite <code>change</code>, <code>first</code> e <code>last</code>, e quem usa atualiza o estado.
-    Esta página mostra cada variação e cada estado; o índice leva direto à seção.
 </p>
 
 <ui-page-index [sections]="sections" />
@@ -115,7 +114,7 @@
 
 <!-- Teclado -->
 <demo-card cardId="pg-teclado" heading="Teclado e toque">
-    <div class="table-responsive overflow-y-hidden">
+    <div class="table-responsive overflow-y-hidden" tabindex="0" role="group" aria-labelledby="pg-teclado">
         <table class="table table-sm mb-0">
             <caption class="visually-hidden">Teclas e gestos da paginação</caption>
             <thead><tr><th scope="col">Onde</th><th scope="col">Ação</th><th scope="col">Efeito</th></tr></thead>
@@ -131,7 +130,7 @@
 
 <!-- Entradas e saídas -->
 <demo-card cardId="pg-api" heading="Entradas e saídas">
-    <div class="table-responsive overflow-y-hidden">
+    <div class="table-responsive overflow-y-hidden" tabindex="0" role="group" aria-labelledby="pg-api">
         <table class="table table-sm mb-0">
             <caption class="visually-hidden">Entradas e saídas do NgBsPaginationComponent</caption>
             <thead><tr><th scope="col">Nome</th><th scope="col">Padrão</th><th scope="col">Efeito</th></tr></thead>

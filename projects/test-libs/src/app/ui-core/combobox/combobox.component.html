@@ -5,7 +5,6 @@
     Campo com lista filtrada no padrão ARIA de combobox: o foco fica no campo e as setas andam pela lista. Busca local
     (ignora maiúsculas e acentos) ou remota com <code>load</code>, que cancela a busca anterior. Escolha única ou múltipla
     com chips, grupos e criação do termo digitado. O visual do ui-bootstrap deixa o contorno igual ao <code>.form-control</code>.
-    Esta página mostra cada opção e cada estado; o índice leva direto à seção.
 </p>
 
 <ui-page-index [sections]="sections" />
@@ -241,7 +240,7 @@
 
 <!-- Teclado -->
 <demo-card cardId="cb-teclado" heading="Teclado">
-    <div class="table-responsive overflow-y-hidden">
+    <div class="table-responsive overflow-y-hidden" tabindex="0" role="group" aria-labelledby="cb-teclado">
         <table class="table table-sm mb-0">
             <caption class="visually-hidden">Teclas do combobox</caption>
             <thead><tr><th scope="col">Tecla</th><th scope="col">Efeito</th></tr></thead>
@@ -260,7 +259,7 @@
 
 <!-- Opções -->
 <demo-card cardId="cb-opcoes" heading="Opções e métodos">
-    <div class="table-responsive overflow-y-hidden">
+    <div class="table-responsive overflow-y-hidden" tabindex="0" role="group" aria-labelledby="cb-opcoes">
         <table class="table table-sm mb-0">
             <caption class="visually-hidden">Opções do createCombobox</caption>
             <thead><tr><th scope="col">Opção</th><th scope="col">Padrão</th><th scope="col">Efeito</th></tr></thead>

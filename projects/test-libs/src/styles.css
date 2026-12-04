@@ -1,4 +1,4 @@
-html, body { height: 100%; scrollbar-color: var(--bs-gray-500) var(--bs-gray-200); }
+html, body { height: 100%; scrollbar-color: var(--bs-secondary-color) var(--bs-tertiary-bg); }
 
 body {
     background-color: var(--bs-tertiary-bg);
@@ -170,8 +170,8 @@ App shell
 .mobile-bar {
     display: flex;
     flex-direction: column;
-    gap: .75rem;
-    padding: .75rem 1rem;
+    gap: .5rem;
+    padding: .5rem 1rem;
     background-color: var(--bs-body-bg);
     border-block-end: 1px solid var(--bs-border-color-translucent);
 }
@@ -180,6 +180,16 @@ App shell
     display: flex;
     align-items: center;
     justify-content: space-between;
+}
+
+.mobile-bar .brand,
+.mobile-bar .section-option {
+    justify-content: center;
+    min-block-size: 2.75rem;
+}
+
+.mobile-bar .section-option {
+    align-items: center;
 }
 
 .mobile-bar .btn {
@@ -488,6 +498,28 @@ html[data-plain] .demo-cal-dot {
 /* Troca de tema sem animar cada elemento (toggleDarkMode, 2 quadros). */
 html.no-transition *, html.no-transition *::before, html.no-transition *::after { transition: none !important; }
 
+/* Índice da página: em tela estreita, uma linha que rola de lado em vez de empurrar o primeiro exemplo para baixo. */
+@media (width < 576px) {
+    ui-page-index > nav {
+        overflow-x: auto;
+        padding-block: .25rem;
+        padding-inline-end: 2rem;
+        mask-image: linear-gradient(to right, #000 calc(100% - 2rem), transparent);
+    }
+
+    ui-page-index .btn {
+        flex: none;
+    }
+}
+
+@media (pointer: coarse) {
+    ui-page-index .btn,
+    demo-card .card-header .btn {
+        min-inline-size: 2.75rem;
+        min-block-size: 2.75rem;
+    }
+}
+
 /* Alvo de toque: btn-sm cresce para o tamanho normal em ponteiro grosso. */
 @media (pointer: coarse) {
     .btn-sm {
@@ -496,6 +528,11 @@ html.no-transition *, html.no-transition *::before, html.no-transition *::after 
         --bs-btn-font-size: 1rem;
     }
 }
+
+/* O Bootstrap 5.3 não clareia botão de contorno nem texto colorido no escuro: abaixo de 4,5:1 sobre o fundo. */
+[data-bs-theme="dark"] .btn-outline-primary { --bs-btn-color: var(--bs-primary-text-emphasis); --bs-btn-border-color: var(--bs-primary-text-emphasis); }
+[data-bs-theme="dark"] .btn-outline-secondary { --bs-btn-color: var(--bs-secondary-color); }
+[data-bs-theme="dark"] .btn-outline-danger { --bs-btn-color: var(--bs-danger-text-emphasis); --bs-btn-border-color: var(--bs-danger-text-emphasis); }
 
 /* Seletor de mês e ano com outra cor de destaque (página do ng-month-year-picker). */
 .mym-purple { --ng-month-year-picker-primary: #6f42c1; }

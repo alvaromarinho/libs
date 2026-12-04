@@ -4,11 +4,11 @@
 <head>
     <meta charset="utf-8">
     <title>Libs de front-end - Alvaro Marinho</title>
-    <meta name="description" content="Demonstração das libs de front-end publicadas no npm: componentes Angular (ng-*) e peças nativas em TypeScript (ui-core + ui-bootstrap) sobre o Bootstrap 5.">
+    <meta name="description" content="Demonstração das libs de front-end publicadas no npm: componentes Angular (ng-*) e peças nativas em TypeScript (ui-core), com visual opcional para o Bootstrap 5 (ui-bootstrap).">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://libs.alvaromarinho.com.br/">
     <meta property="og:title" content="Libs de front-end - Alvaro Marinho">
-    <meta property="og:description" content="Componentes Angular (ng-*) e peças nativas em TypeScript (ui-core + ui-bootstrap) sobre o Bootstrap 5, com demonstração e código.">
+    <meta property="og:description" content="Componentes Angular (ng-*) e peças nativas em TypeScript (ui-core), com demonstração e código; visual opcional para o Bootstrap 5.">
     <meta property="og:image" content="https://libs.alvaromarinho.com.br/assets/og.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
@@ -20,6 +20,8 @@
     <link href="/assets/layers.css" rel="stylesheet">
     <link href="/assets/prism.css" rel="stylesheet" />
     <script>
+        const theme = localStorage.getItem('theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-bs-theme', theme);
         if (localStorage.getItem('bs-css') === 'off' && location.pathname.startsWith('/ui-core/')) {
             document.documentElement.setAttribute('data-plain', '');
         }

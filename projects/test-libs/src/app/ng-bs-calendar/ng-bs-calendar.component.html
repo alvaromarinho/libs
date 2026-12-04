@@ -4,7 +4,6 @@
 <p class="text-body-secondary">
     Calendário de semana e de dia para Angular e Bootstrap 5, com datas em <a href="https://day.js.org/" target="_blank" rel="noopener">dayjs</a>.
     Eventos sobrepostos ficam lado a lado, evento de vários dias vai para a linha "Dia" e os cliques saem como eventos.
-    Esta página mostra cada entrada e cada estado; o índice leva direto à seção.
 </p>
 
 <ui-page-index [sections]="sections" />
@@ -107,7 +106,7 @@
 
 <!-- Teclado -->
 <demo-card cardId="cal-teclado" heading="Teclado e toque">
-    <div class="table-responsive overflow-y-hidden">
+    <div class="table-responsive overflow-y-hidden" tabindex="0" role="group" aria-labelledby="cal-teclado">
         <table class="table table-sm mb-0">
             <caption class="visually-hidden">Teclas e gestos do calendário</caption>
             <thead><tr><th scope="col">Onde</th><th scope="col">Ação</th><th scope="col">Efeito</th></tr></thead>
@@ -124,7 +123,7 @@
 
 <!-- Entradas e saídas -->
 <demo-card cardId="cal-api" heading="Entradas e saídas">
-    <div class="table-responsive overflow-y-hidden">
+    <div class="table-responsive overflow-y-hidden" tabindex="0" role="group" aria-labelledby="cal-api">
         <table class="table table-sm mb-0">
             <caption class="visually-hidden">Entradas e saídas do NgBsCalendarComponent</caption>
             <thead><tr><th scope="col">Nome</th><th scope="col">Padrão</th><th scope="col">Efeito</th></tr></thead>

@@ -4,7 +4,7 @@
 <p class="text-body-secondary">
     Datas entram e saem como texto <code>AAAA-MM-DD</code>, sem <code>Date</code> no caminho, então não há salto de fuso.
     A grade segue o padrão ARIA de grid: um dia na ordem do Tab, setas andam dia e semana, PageUp e PageDown trocam o mês.
-    O primeiro dia da semana vem do idioma. Esta página mostra cada opção e cada estado.
+    O primeiro dia da semana vem do idioma.
 </p>
 
 <ui-page-index [sections]="sections" />
@@ -120,7 +120,7 @@
 
 <!-- Teclado -->
 <demo-card cardId="cl-teclado" heading="Teclado, toque e movimento">
-    <div class="table-responsive overflow-y-hidden">
+    <div class="table-responsive overflow-y-hidden" tabindex="0" role="group" aria-labelledby="cl-teclado">
         <table class="table table-sm mb-0">
             <caption class="visually-hidden">Teclas e gestos da grade do calendário</caption>
             <thead><tr><th scope="col">Tecla</th><th scope="col">Efeito</th></tr></thead>
@@ -140,7 +140,7 @@
 
 <!-- Opções -->
 <demo-card cardId="cl-opcoes" heading="Opções e funções">
-    <div class="table-responsive overflow-y-hidden">
+    <div class="table-responsive overflow-y-hidden" tabindex="0" role="group" aria-labelledby="cl-opcoes">
         <table class="table table-sm mb-0">
             <caption class="visually-hidden">Opções e funções do calendário</caption>
             <thead><tr><th scope="col">Nome</th><th scope="col">Padrão</th><th scope="col">Efeito</th></tr></thead>

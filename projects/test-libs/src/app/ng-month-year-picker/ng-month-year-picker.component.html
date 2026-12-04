@@ -4,7 +4,6 @@
 <p class="text-body-secondary">
     Seletor de mês e ano para Angular, sem Bootstrap nem ícones externos. O valor é sempre uma <code>string</code> <code>YYYY-MM</code>;
     o componente só emite <code>valueChange</code> e quem usa decide se atualiza o valor.
-    O índice leva direto à seção.
 </p>
 
 <ui-page-index [sections]="sections" />
@@ -113,7 +112,7 @@
 
 <!-- Teclado -->
 <demo-card cardId="mym-teclado" heading="Teclado e toque">
-    <div class="table-responsive overflow-y-hidden">
+    <div class="table-responsive overflow-y-hidden" tabindex="0" role="group" aria-labelledby="mym-teclado">
         <table class="table table-sm mb-0">
             <caption class="visually-hidden">Teclas e gestos do seletor de mês e ano</caption>
             <thead><tr><th scope="col">Onde</th><th scope="col">Ação</th><th scope="col">Efeito</th></tr></thead>
@@ -130,7 +129,7 @@
 
 <!-- Entradas e saídas -->
 <demo-card cardId="mym-api" heading="Entradas e saídas">
-    <div class="table-responsive overflow-y-hidden">
+    <div class="table-responsive overflow-y-hidden" tabindex="0" role="group" aria-labelledby="mym-api">
         <table class="table table-sm mb-0">
             <caption class="visually-hidden">Entradas e saídas do NgMonthYearPickerComponent</caption>
             <thead><tr><th scope="col">Nome</th><th scope="col">Padrão</th><th scope="col">Efeito</th></tr></thead>

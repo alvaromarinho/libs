@@ -4,7 +4,7 @@
 <p class="text-body-secondary">
     Grade de horários de uma semana ou de um dia, com os eventos posicionados pela hora. A grade é uma parada só no Tab:
     setas andam pelos horários, PageUp e PageDown trocam o intervalo, Enter escolhe um horário livre. Cada evento é um botão.
-    A semana começa no primeiro dia do idioma (o <code>ng-bs-calendar</code> começa sempre no domingo). Esta página mostra cada opção e cada estado.
+    A semana começa no primeiro dia do idioma (o <code>ng-bs-calendar</code> começa sempre no domingo).
 </p>
 
 <ui-page-index [sections]="sections" />
@@ -97,7 +97,7 @@
 
 <!-- Teclado -->
 <demo-card cardId="sg-teclado" heading="Teclado e toque">
-    <div class="table-responsive overflow-y-hidden">
+    <div class="table-responsive overflow-y-hidden" tabindex="0" role="group" aria-labelledby="sg-teclado">
         <table class="table table-sm mb-0">
             <caption class="visually-hidden">Teclas e gestos da grade de semana</caption>
             <thead><tr><th scope="col">Onde</th><th scope="col">Ação</th><th scope="col">Efeito</th></tr></thead>
@@ -117,7 +117,7 @@
 
 <!-- Opções e funções -->
 <demo-card cardId="sg-api" heading="Opções e funções">
-    <div class="table-responsive overflow-y-hidden">
+    <div class="table-responsive overflow-y-hidden" tabindex="0" role="group" aria-labelledby="sg-api">
         <table class="table table-sm mb-0">
             <caption class="visually-hidden">Opções e funções da grade de semana</caption>
             <thead><tr><th scope="col">Nome</th><th scope="col">Padrão</th><th scope="col">Efeito</th></tr></thead>

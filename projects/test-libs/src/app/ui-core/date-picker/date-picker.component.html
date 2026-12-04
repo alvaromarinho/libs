@@ -5,7 +5,6 @@
     Campo de texto no formato do idioma, que aceita só os dígitos (o teclado numérico do iPhone não tem barra), e um botão
     que abre a grade num popover. O popover nunca abre no foco: no celular o teclado o cobriria. Valores são texto
     (<code>AAAA-MM-DD</code>, <code>AAAA-MM</code> ou <code>AAAA</code>); data inválida avisa pelo <code>onChange</code> e pela validação nativa.
-    Esta página mostra cada opção e cada estado.
 </p>
 
 <ui-page-index [sections]="sections" />
@@ -176,7 +175,7 @@
 
 <!-- Teclado -->
 <demo-card cardId="dp-teclado" heading="Teclado, toque e movimento">
-    <div class="table-responsive overflow-y-hidden">
+    <div class="table-responsive overflow-y-hidden" tabindex="0" role="group" aria-labelledby="dp-teclado">
         <table class="table table-sm mb-0">
             <caption class="visually-hidden">Teclas e gestos do seletor de data</caption>
             <thead><tr><th scope="col">Onde</th><th scope="col">Ação</th><th scope="col">Efeito</th></tr></thead>
@@ -195,7 +194,7 @@
 
 <!-- Opções -->
 <demo-card cardId="dp-opcoes" heading="Opções e funções">
-    <div class="table-responsive overflow-y-hidden">
+    <div class="table-responsive overflow-y-hidden" tabindex="0" role="group" aria-labelledby="dp-opcoes">
         <table class="table table-sm mb-0">
             <caption class="visually-hidden">Opções e funções do seletor de data</caption>
             <thead><tr><th scope="col">Nome</th><th scope="col">Padrão</th><th scope="col">Efeito</th></tr></thead>

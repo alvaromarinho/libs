@@ -8,7 +8,7 @@ const table = createTable<Client>(element, {
     columns: [
         { label: 'Nome', field: 'name', sortable: true },
         { label: 'Prazo', field: 'term', sortable: true, align: 'end', format: v => v == null ? 'sem prazo' : \`\${v} dias\` },
-        { label: '', render: client => editButton(client), click: client => edit(client) },
+        { label: 'Ações', render: client => editButton(client), click: client => edit(client) },
     ],
     onSort: sort => load(sort),   // a tabela nunca reordena sozinha
 });

@@ -46,12 +46,12 @@
     </div>
     <ng-container *ngTemplateOutlet="switcher" />
     @if (current(); as active) {
-        <p class="sidebar-description">{{ active.description }}</p>
         <button type="button" class="mobile-nav-toggle" (click)="toggleNav.set(!toggleNav())" [attr.aria-expanded]="toggleNav()" aria-controls="mobile-nav">
             <span>{{ currentItem()?.label ?? 'Escolha uma página' }}</span>
             <i class="bi" [class]="toggleNav() ? 'bi-chevron-up' : 'bi-chevron-down'" aria-hidden="true"></i>
         </button>
         <ng-collapse id="mobile-nav" [toggle]="toggleNav()" [attr.inert]="toggleNav() ? null : ''">
+            <p class="sidebar-description mb-2">{{ active.description }}</p>
             <ng-container *ngTemplateOutlet="sectionNav" />
         </ng-collapse>
     }

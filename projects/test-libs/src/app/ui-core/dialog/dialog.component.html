@@ -5,7 +5,6 @@
     Cada tela tem o próprio <code>&lt;dialog&gt;</code> e chama <code>showModal()</code>: o navegador cuida do foco, do Esc
     e do fundo inerte. O ui-core acrescenta o fechar ao tocar fora (<code>lightDismiss</code>) e a trava da rolagem
     (<code>lockScroll</code>). Menu e dica usam <code>popover</code>; a expansão, <code>&lt;details&gt;</code>. Nada disso precisa do JS do Bootstrap.
-    Esta página mostra cada variação e cada estado; o índice leva direto à seção.
 </p>
 
 <ui-page-index [sections]="sections" />
@@ -117,7 +116,7 @@
 
 <!-- Teclado -->
 <demo-card cardId="dl-teclado" heading="Teclado e toque">
-    <div class="table-responsive overflow-y-hidden">
+    <div class="table-responsive overflow-y-hidden" tabindex="0" role="group" aria-labelledby="dl-teclado">
         <table class="table table-sm mb-0">
             <caption class="visually-hidden">Teclas e gestos do dialog, do menu e da dica</caption>
             <thead><tr><th scope="col">Onde</th><th scope="col">Ação</th><th scope="col">Efeito</th></tr></thead>
@@ -134,7 +133,7 @@
 
 <!-- Classes e funções -->
 <demo-card cardId="dl-opcoes" heading="Classes e funções">
-    <div class="table-responsive overflow-y-hidden">
+    <div class="table-responsive overflow-y-hidden" tabindex="0" role="group" aria-labelledby="dl-opcoes">
         <table class="table table-sm mb-0">
             <caption class="visually-hidden">Classes e funções do dialog</caption>
             <thead><tr><th scope="col">Nome</th><th scope="col">Efeito</th></tr></thead>

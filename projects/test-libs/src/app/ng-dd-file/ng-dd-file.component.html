@@ -4,7 +4,6 @@
 <p class="text-body-secondary">
     Envio de arquivos por arrastar e soltar ou pelo seletor, com limite de quantidade e de tamanho, filtro por tipo e preview de imagem em base64.
     O componente não guarda estado: <code>filesList</code> é do consumidor, que atualiza em <code>filesAdd</code> e <code>fileRemove</code>.
-    Esta página mostra cada opção; o índice leva direto à seção.
 </p>
 
 <ui-page-index [sections]="sections" />
@@ -104,7 +103,7 @@
 
 <!-- Teclado -->
 <demo-card cardId="dd-teclado" heading="Teclado e toque">
-    <div class="table-responsive overflow-y-hidden">
+    <div class="table-responsive overflow-y-hidden" tabindex="0" role="group" aria-labelledby="dd-teclado">
         <table class="table table-sm mb-0">
             <caption class="visually-hidden">Teclas e gestos do ng-dd-file</caption>
             <thead><tr><th scope="col">Onde</th><th scope="col">Ação</th><th scope="col">Efeito</th></tr></thead>
@@ -119,7 +118,7 @@
 
 <!-- Entradas e saídas -->
 <demo-card cardId="dd-api" heading="Entradas e saídas">
-    <div class="table-responsive overflow-y-hidden">
+    <div class="table-responsive overflow-y-hidden" tabindex="0" role="group" aria-labelledby="dd-api">
         <table class="table table-sm mb-0">
             <caption class="visually-hidden">Entradas e saídas do NgDdFileComponent</caption>
             <thead><tr><th scope="col">Nome</th><th scope="col">Padrão</th><th scope="col">Efeito</th></tr></thead>

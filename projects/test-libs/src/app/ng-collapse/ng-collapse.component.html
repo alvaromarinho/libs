@@ -5,7 +5,6 @@
     Envoltório que abre e fecha o conteúdo com uma transição de <code>max-height</code>, sem Bootstrap nem outra dependência.
     Um só estado de entrada: o <code>boolean</code> <code>toggle</code>, que quem usa controla.
     O componente não põe <code>aria-expanded</code> nem <code>aria-controls</code> no botão: isso fica com quem usa (veja a seção de teclado).
-    O índice leva direto à seção.
 </p>
 
 <ui-page-index [sections]="sections" />
@@ -75,7 +74,7 @@
                     <li>{{ item }}</li>
                 }
             </ul>
-            <button type="button" class="btn btn-sm btn-outline-primary align-self-start mb-2" [attr.aria-expanded]="innerOpen()" aria-controls="col-conteudo-inner" (click)="flip('innerOpen')">
+            <button type="button" class="btn btn-sm btn-primary align-self-start mb-2" [attr.aria-expanded]="innerOpen()" aria-controls="col-conteudo-inner" (click)="flip('innerOpen')">
                 {{ innerOpen() ? 'Esconder detalhe' : 'Mostrar detalhe' }}
             </button>
             <ng-collapse [toggle]="innerOpen()">
@@ -144,7 +143,7 @@
 
 <!-- Teclado -->
 <demo-card cardId="col-teclado" heading="Teclado e leitor de tela">
-    <div class="table-responsive overflow-y-hidden">
+    <div class="table-responsive overflow-y-hidden" tabindex="0" role="group" aria-labelledby="col-teclado">
         <table class="table table-sm mb-0">
             <caption class="visually-hidden">Teclado e leitor de tela no ng-collapse</caption>
             <thead><tr><th scope="col">Onde</th><th scope="col">Ação</th><th scope="col">Efeito</th></tr></thead>
@@ -159,7 +158,7 @@
 
 <!-- Entradas e saídas -->
 <demo-card cardId="col-api" heading="Entradas e saídas">
-    <div class="table-responsive overflow-y-hidden">
+    <div class="table-responsive overflow-y-hidden" tabindex="0" role="group" aria-labelledby="col-api">
         <table class="table table-sm mb-0">
             <caption class="visually-hidden">Entradas do NgCollapseComponent</caption>
             <thead><tr><th scope="col">Nome</th><th scope="col">Padrão</th><th scope="col">Efeito</th></tr></thead>
