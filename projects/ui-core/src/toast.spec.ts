@@ -40,6 +40,30 @@ describe('toast', () => {
         expect(closed).toHaveBeenCalledOnce();
     });
 
+    it('com ação: botão antes do X, roda uma vez e fecha', async () => {
+        const onClick = vi.fn();
+        void send('Pronto', null, 'success', { action: { label: '<b>Desfazer</b>', onClick } });
+        const buttons = [...toasts()[0].querySelectorAll('button')];
+        expect(buttons.map(b => b.className)).toEqual(['am-toast-action', 'am-toast-close']);
+        expect(buttons[0].textContent).toBe('<b>Desfazer</b>');
+        buttons[0].click();
+        buttons[0].click();
+        await settle();
+        expect(onClick).toHaveBeenCalledOnce();
+        expect(toasts()).toHaveLength(0);
+    });
+
+    it('com ação dura 10 s, e a duração informada vence', async () => {
+        void send('Com ação', null, 'success', { action: { label: 'Desfazer', onClick: () => {} } });
+        void send('Curto', null, 'info', { duration: 1000, action: { label: 'Desfazer', onClick: () => {} } });
+        await settle(1000);
+        expect(toasts()).toHaveLength(1);
+        await settle(8999);
+        expect(toasts()).toHaveLength(1);
+        await settle(1);
+        expect(toasts()).toHaveLength(0);
+    });
+
     it('erro dura 10 s e aviso 7 s', async () => {
         void send('Falhou', null, 'danger');
         void send('Atenção', null, 'warning');

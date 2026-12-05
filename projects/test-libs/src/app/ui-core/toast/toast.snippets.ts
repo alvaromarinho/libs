@@ -13,6 +13,9 @@ toast.send('Erro', 'Fecha em 10 s.', 'danger');   // danger = 10000
 
 toastDuration('warning');   // 7000`,
 
+    'ts-action': `toast.send('Pronto', 'Item feito.', 'success', {
+    action: { label: 'Desfazer', onClick: () => this.undo(item) },
+});`,
     'ts-promise': `const closed = toast.send('Sem prazo', 'Fecha por código.', 'info', Infinity);
 closed.then(() => {
     log('fechou');   // timer, X, dismiss ou dismissAll

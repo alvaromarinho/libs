@@ -170,6 +170,18 @@ test.describe('toast', () => {
         await expect(page.locator('#dialog-a')).toHaveAttribute('open');
     });
 
+    test('ação: roda e fecha, no body e dentro do modal', async ({ page }) => {
+        await page.getByRole('button', { name: 'Toast com ação' }).click();
+        await page.getByRole('status').getByRole('button', { name: 'Desfazer' }).click();
+        await expect(page.locator('body')).toHaveAttribute('data-acao', 'Feito');
+        await expect(page.locator('.am-toast')).toHaveCount(0);
+        await abrirA(page);
+        await page.locator('#dialog-a').getByRole('button', { name: 'Com ação' }).click();
+        await page.getByRole('status').getByRole('button', { name: 'Desfazer' }).click();
+        await expect(page.locator('body')).toHaveAttribute('data-acao', 'Feito no modal');
+        await expect(page.locator('#dialog-a')).toHaveAttribute('open');
+    });
+
     test('com dois modais: vai para o de cima e volta ao fechar cada um', async ({ page }) => {
         await abrirA(page);
         await page.locator('#dialog-a').getByRole('button', { name: 'Erro' }).click();

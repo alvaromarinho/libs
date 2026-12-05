@@ -5,7 +5,7 @@
     Aviso de resultado de ação numa região <code>popover="manual"</code>, criada no primeiro envio. Título e mensagem
     são texto, nunca markup. Pausa com o ponteiro em cima ou o foco dentro; erro (<code>danger</code>) é
     <code>role="alert"</code>, o resto <code>role="status"</code>. Com um modal aberto, a região entra nele e o toast continua clicável.
-    O toast não tem botão de ação próprio: o único controle é o X.
+    Além do X, o toast aceita um botão de ação.
 </p>
 
 <ui-page-index [sections]="sections" />
@@ -41,6 +41,13 @@
             <li>nenhum ainda</li>
         }
     </ul>
+</demo-card>
+
+<!-- Ação -->
+<demo-card cardId="ts-action" heading="Ação" [code]="snippets['ts-action']">
+    <p class="small text-body-secondary">O botão roda <code>onClick</code> uma vez e fecha o toast. Com ação, o prazo padrão é de pelo menos 10 s.</p>
+    <button type="button" class="btn btn-outline-secondary" (click)="sendAction()">Mandar com ação</button>
+    <p class="small mb-0 mt-2" aria-live="polite">Cliques na ação: {{ undone() }}</p>
 </demo-card>
 
 <!-- Promessa -->
@@ -135,7 +142,7 @@
             <caption class="visually-hidden">Opções e funções do toast</caption>
             <thead><tr><th scope="col">Nome</th><th scope="col">Padrão</th><th scope="col">Efeito</th></tr></thead>
             <tbody>
-                <tr><td><code>send(title, message?, style?, duration?)</code></td><td><code>null</code>, <code>'primary'</code></td><td>Mostra o toast e devolve uma promessa que resolve ao fechar.</td></tr>
+                <tr><td><code>send(title, message?, style?, options?)</code></td><td><code>null</code>, <code>'primary'</code></td><td>Mostra o toast e devolve uma promessa que resolve ao fechar.</td></tr>
                 <tr><td><code>style</code></td><td><code>primary</code></td><td><code>primary</code>, <code>secondary</code>, <code>success</code>, <code>danger</code>, <code>warning</code>, <code>info</code>, <code>light</code>, <code>dark</code>; outro valor vira <code>primary</code>.</td></tr>
                 <tr><td><code>duration</code></td><td>pelo estilo</td><td>Milissegundos; <code>Infinity</code> mantém aberto.</td></tr>
                 <tr><td><code>dismiss(promessa)</code></td><td>—</td><td>Fecha o toast daquela chamada; na fila, descarta.</td></tr>

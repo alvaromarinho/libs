@@ -32,10 +32,11 @@ toast.dismiss(closed);
 await closed; // resolves when the toast closes
 ```
 
-- `send(title, message = null, style = 'primary', duration?)`. Styles: `primary`, `secondary`, `success`, `danger`, `warning`, `info`, `light`, `dark`.
+- `send(title, message = null, style = 'primary', options?)`. `options` is the duration in ms or `{ duration?, action? }`. Styles: `primary`, `secondary`, `success`, `danger`, `warning`, `info`, `light`, `dark`.
 - Duration by style: `warning` 7 s, `danger` 10 s, the rest 4 s. `Infinity` keeps it open (no progress bar).
 - A progress bar at the bottom counts the time down and pauses with the timer (`.am-toast-progress`; color: `--am-toast-progress`, default the text color).
-- Title and message are text (`textContent`), never markup.
+- `action: { label, onClick }` adds a button before the close one (`.am-toast-action`): it runs `onClick` once and closes the toast, even if it throws. With an action the default duration is at least 10 s. Keep another way to do the same thing on the page: the toast goes away.
+- Title, message and action label are text (`textContent`), never markup.
 - `danger` is `role="alert"`; the rest `role="status"`.
 - Pauses while the pointer is over it, the focus is inside it or the tab is hidden.
 - Up to 5 visible at once (`configureToast({ max })`); the rest wait in a queue.

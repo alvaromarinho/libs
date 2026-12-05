@@ -31,6 +31,7 @@ export class ToastExampleComponent {
     sections: PageSection[] = [
         { id: 'ts-styles', label: 'Estilos' },
         { id: 'ts-duration', label: 'Duração' },
+        { id: 'ts-action', label: 'Ação' },
         { id: 'ts-promise', label: 'Promessa e fechar' },
         { id: 'ts-queue', label: 'Fila e limite' },
         { id: 'ts-pause', label: 'Pausa' },
@@ -52,6 +53,7 @@ export class ToastExampleComponent {
     ];
     closed = signal(0);
     durationLog = signal<string[]>([]);
+    undone = signal(0);
     max = signal(DEFAULT_MAX);
     maxLimit = MAX_LIMIT;
     sent = signal(0);
@@ -71,6 +73,10 @@ export class ToastExampleComponent {
 
     send(style: ToastStyle, title: string, message: string | null): void {
         toast.send(title, message, style);
+    }
+
+    sendAction(): void {
+        toast.send('Pronto', 'Item feito.', 'success', { action: { label: 'Desfazer', onClick: () => this.undone.update(n => n + 1) } });
     }
 
     sendDuration(duration: number | undefined, label: string): void {

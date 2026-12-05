@@ -9,10 +9,23 @@ export interface ToastConfig {
     closeLabel: string;
 }
 
+export interface ToastAction {
+    label: string;
+    /** Runs once; the toast closes even if it throws. */
+    onClick: () => void;
+}
+
+export interface ToastOptions {
+    /** Default: the style's time, or 10 s when there is an action. */
+    duration?: number;
+    action?: ToastAction;
+}
+
 interface Entry {
     title: string;
     message: string | null;
     style: ToastStyle;
+    action?: ToastAction;
     remaining: number;
     startedAt: number;
     timer?: ReturnType<typeof setTimeout>;
@@ -49,6 +62,8 @@ const CLOSE_ICON = ['M2.146 2.854a.5.5 0 1 1 .708-.708L8 7.293l5.146-5.147a.5.5 
 // Error stays longer: it may need reading twice or acting on.
 const DURATIONS: Partial<Record<ToastStyle, number>> = { warning: 7000, danger: 10000 };
 const DEFAULT_DURATION = 4000;
+// Touch has no hover to pause the time: reading and reaching the action needs more of it.
+const ACTION_DURATION = 10000;
 
 const config: ToastConfig = { max: 5, regionLabel: 'Notifications', closeLabel: 'Close' };
 const EXIT_LIMIT = 500;
@@ -84,9 +99,10 @@ export function configureToast(options: Partial<ToastConfig>): void {
 
 /**
  * Shows a toast. The promise resolves when it closes (timer, close button, `dismiss` or `dismissAll`).
- * A `duration` of `Infinity` keeps it open until closed.
+ * The last argument is the duration or `{ duration, action }`. A duration of `Infinity` keeps it open until closed.
  */
-export function send(title: string, message: string | null = null, style: ToastStyle = 'primary', duration?: number): Promise<void> {
+export function send(title: string, message: string | null = null, style: ToastStyle = 'primary', options?: number | ToastOptions): Promise<void> {
+    const { duration, action } = typeof options === 'object' ? options : { duration: options, action: undefined };
     let resolve!: () => void;
     const promise = new Promise<void>(r => {
         resolve = r;
@@ -98,7 +114,8 @@ export function send(title: string, message: string | null = null, style: ToastS
         title,
         message,
         style,
-        remaining: duration ?? toastDuration(style),
+        action,
+        remaining: duration ?? (action ? Math.max(toastDuration(style), ACTION_DURATION) : toastDuration(style)),
         startedAt: 0,
         hovered: false,
         focused: false,
@@ -173,7 +190,11 @@ function build(entry: Entry): HTMLElement {
         close(entry);
     });
 
-    element.append(icon(ICONS[entry.style], 'am-toast-icon'), text, button);
+    element.append(icon(ICONS[entry.style], 'am-toast-icon'), text);
+    if (entry.action) {
+        element.append(actionButton(entry, entry.action));
+    }
+    element.append(button);
     if (Number.isFinite(entry.remaining)) {
         const track = document.createElement('div');
         track.className = 'am-toast-progress';
@@ -201,6 +222,24 @@ function build(entry: Entry): HTMLElement {
         }
     });
     return element;
+}
+
+function actionButton(entry: Entry, action: ToastAction): HTMLButtonElement {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'am-toast-action';
+    button.textContent = action.label;
+    button.addEventListener('click', () => {
+        if (entry.closing) {
+            return;
+        }
+        try {
+            action.onClick();
+        } finally {
+            close(entry);
+        }
+    });
+    return button;
 }
 
 function icon(paths: string[], className: string): SVGSVGElement {
