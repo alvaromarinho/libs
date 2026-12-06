@@ -211,11 +211,11 @@
    the entry steps aside. */
 @media (prefers-reduced-motion: no-preference) {
     .am-dialog:where([open]:not([data-closing])) {
-        animation: am-enter-dialog var(--am-enter-duration, 0.35s) cubic-bezier(0.2, 0.8, 0.2, 1);
+        animation: am-enter-dialog var(--am-enter-duration, 0.35s) var(--am-enter-easing, ease-out);
     }
 
     .am-drawer:where([open]:not([data-closing])) {
-        animation: am-enter-drawer var(--am-enter-duration, 0.35s) cubic-bezier(0.2, 0.8, 0.2, 1);
+        animation: am-enter-drawer var(--am-enter-duration, 0.35s) var(--am-enter-easing, ease-out);
     }
 
     .am-drawer:where([data-am-side="end"][open]:not([data-closing])) {
@@ -223,7 +223,7 @@
     }
 
     .am-sheet:where([open]:not([data-closing])) {
-        animation: am-enter-sheet var(--am-enter-duration, 0.35s) cubic-bezier(0.2, 0.8, 0.2, 1);
+        animation: am-enter-sheet var(--am-enter-duration, 0.35s) var(--am-enter-easing, ease-out);
     }
 
     .am-sheet:where([data-am-side="top"][open]:not([data-closing])) {
@@ -231,7 +231,7 @@
     }
 
     :is(.am-dialog, .am-drawer, .am-sheet):where([open]:not([data-closing]))::backdrop {
-        animation: am-enter-backdrop var(--am-enter-duration, 0.35s) ease-out;
+        animation: am-enter-backdrop var(--am-enter-duration, 0.35s) var(--am-enter-easing, ease-out);
     }
 }
 
