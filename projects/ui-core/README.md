@@ -58,7 +58,7 @@ const release = lockScroll(dialog); // on every open
 // on destroy: off(); release();
 ```
 
-- `lightDismiss(dialog)`: closes when a press starts and ends outside the box (the backdrop). Fallback for `closedby="any"`. Fires `cancel` first (`requestClose()` where available), so `preventDefault()` there keeps it open. It also reacts to `touchend` on the backdrop, because on iOS the pointer events of a tap there are not reliable. Returns the function that removes the listeners.
+- `lightDismiss(dialog)`: closes when a press starts and ends outside the box (the backdrop). Fallback for `closedby="any"`. Fires `cancel` first (`requestClose()` where available), so `preventDefault()` there keeps it open. The listeners sit on the window: in an installed iOS app a tap on the backdrop only reaches the dialog's own listeners when something above it listens too. Returns the function that removes the listeners.
 - A dialog taller than the viewport scrolls as a whole (header and footer go with it); a fixed header or footer is a layout choice for the project, because a `<form method="dialog">` around the three parts would break a flex layout done here.
 - Chrome's close watcher closes a dialog on a second Esc with no interaction in between, without firing `cancel`: a guard against unsaved changes must also offer an explicit discard button.
 - `lockScroll(dialog)`: locks the page scroll until the dialog closes, keeping the scrollbar width. Nested dialogs share the lock. Calling it again for the same dialog returns the same release function; a `close` that arrives after a reopen in the same task is ignored. A dialog removed from the page while open fires no `close`: call the returned function on destroy.

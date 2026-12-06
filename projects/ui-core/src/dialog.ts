@@ -4,15 +4,15 @@
  * Closes the dialog when a press starts and ends outside its box (on the backdrop).
  * Fallback for `closedby="any"`, missing in Safari. Fires `cancel` first, like the native one,
  * so a `preventDefault()` there keeps the dialog open. Returns the function that removes the listeners.
- * It also listens to `touchend`: on iOS the pointer events of a tap on the backdrop are not reliable
- * (the press can end as `pointercancel`). A touch keeps the element it started on as its target, so
- * a drag that began inside the content never counts. Whichever event comes first closes the dialog;
- * the other finds it closed.
+ * The listeners sit on the window, not on the dialog: in an installed iOS app a tap on the backdrop
+ * only reaches the dialog's own listeners when something above it listens too. The press still counts
+ * only when its target is the dialog itself, so a press that began inside the content never closes it.
  */
 export function lightDismiss(dialog: HTMLDialogElement): () => void {
+    const view = dialog.ownerDocument.defaultView ?? window;
     let pressedOutside = false;
 
-    const outside = (event: { target: EventTarget | null; clientX: number; clientY: number }): boolean => {
+    const outside = (event: PointerEvent): boolean => {
         if (event.target !== dialog) {
             return false;
         }
@@ -23,25 +23,17 @@ export function lightDismiss(dialog: HTMLDialogElement): () => void {
         pressedOutside = outside(event);
     };
     const up = (event: PointerEvent): void => {
-        if (pressedOutside && outside(event)) {
+        if (dialog.open && pressedOutside && outside(event)) {
             requestClose(dialog);
         }
         pressedOutside = false;
     };
-    const touch = (event: TouchEvent): void => {
-        const point = event.changedTouches[0];
-        if (dialog.open && point && outside({ target: event.target, clientX: point.clientX, clientY: point.clientY })) {
-            requestClose(dialog);
-        }
-    };
 
-    dialog.addEventListener('pointerdown', down);
-    dialog.addEventListener('pointerup', up);
-    dialog.addEventListener('touchend', touch);
+    view.addEventListener('pointerdown', down);
+    view.addEventListener('pointerup', up);
     return () => {
-        dialog.removeEventListener('pointerdown', down);
-        dialog.removeEventListener('pointerup', up);
-        dialog.removeEventListener('touchend', touch);
+        view.removeEventListener('pointerdown', down);
+        view.removeEventListener('pointerup', up);
     };
 }
 

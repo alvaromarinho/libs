@@ -88,30 +88,35 @@ describe('lightDismiss', () => {
         return d;
     }
 
-    function touchEnd(target: EventTarget, x: number, y: number): void {
-        const event = new Event('touchend', { bubbles: true });
-        Object.defineProperty(event, 'changedTouches', { value: [{ clientX: x, clientY: y }] });
-        target.dispatchEvent(event);
+    function press(target: EventTarget, type: 'pointerdown' | 'pointerup', x: number, y: number): void {
+        target.dispatchEvent(new MouseEvent(type, { bubbles: true, clientX: x, clientY: y }));
     }
 
-    it('toque que termina fora do box, no próprio dialog, pede o fechamento uma vez', () => {
+    function tap(target: EventTarget, x: number, y: number): void {
+        press(target, 'pointerdown', x, y);
+        press(target, 'pointerup', x, y);
+    }
+
+    it('toque que começa e termina fora do box, no próprio dialog, pede o fechamento uma vez', () => {
         const d = opened();
         let cancels = 0;
         d.addEventListener('cancel', () => { cancels++; });
         lightDismiss(d);
-        touchEnd(d, 50, 50);
+        tap(d, 50, 50);
         expect(cancels).toBe(1);
         expect(d.hasAttribute('open')).toBe(false);
-        touchEnd(d, 50, 50);
+        tap(d, 50, 50);
         expect(cancels).toBe(1);
     });
 
-    it('toque dentro do box ou que nasceu num filho não fecha', () => {
+    it('toque dentro do box, que nasceu num filho ou que começou dentro não fecha', () => {
         const d = opened();
         const child = d.appendChild(document.createElement('button'));
         lightDismiss(d);
-        touchEnd(d, 200, 200);
-        touchEnd(child, 50, 50);
+        tap(d, 200, 200);
+        tap(child, 50, 50);
+        press(d, 'pointerdown', 200, 200);
+        press(d, 'pointerup', 50, 50);
         expect(d.hasAttribute('open')).toBe(true);
     });
 
@@ -119,14 +124,14 @@ describe('lightDismiss', () => {
         const d = opened();
         d.addEventListener('cancel', event => event.preventDefault());
         lightDismiss(d);
-        touchEnd(d, 50, 50);
+        tap(d, 50, 50);
         expect(d.hasAttribute('open')).toBe(true);
     });
 
-    it('a função devolvida solta o ouvinte de toque', () => {
+    it('a função devolvida solta os ouvintes', () => {
         const d = opened();
         lightDismiss(d)();
-        touchEnd(d, 50, 50);
+        tap(d, 50, 50);
         expect(d.hasAttribute('open')).toBe(true);
     });
 });
