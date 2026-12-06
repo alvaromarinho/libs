@@ -12,6 +12,7 @@
 
 :where(html[data-am-scroll-lock]) {
     overflow: hidden;
+    overscroll-behavior: none;
     padding-inline-end: var(--am-scrollbar-width, 0px);
 }
 
@@ -26,7 +27,8 @@
     color: var(--am-fg, CanvasText);
     box-shadow: var(--am-shadow-lg, 0 1rem 3rem rgb(0 0 0 / 0.175));
     overflow: auto;
-    overscroll-behavior: contain;
+    overscroll-behavior: none;
+    flex-direction: column;
 }
 
 /* Header and footer stay put; only the body scrolls. Without .am-dialog-body the whole dialog still scrolls (overflow above).
@@ -42,6 +44,7 @@
 
 :is(.am-dialog, .am-drawer, .am-sheet) :where(.am-dialog-header, .am-dialog-footer) {
     flex: none;
+    touch-action: none;
 }
 
 :is(.am-dialog, .am-drawer, .am-sheet) :where(.am-dialog-body) {
@@ -199,6 +202,72 @@
 
 @starting-style {
     :is(.am-dialog, .am-drawer, .am-sheet):where([open])::backdrop {
+        background-color: transparent;
+    }
+}
+
+/* Entry by keyframes as well: Safari without @starting-style (or without overlay) would open with no animation, which
+   reads as a blink. Slower than the exit. A consumer that runs its own exit marks the dialog with data-closing and
+   the entry steps aside. */
+@media (prefers-reduced-motion: no-preference) {
+    .am-dialog:where([open]:not([data-closing])) {
+        animation: am-enter-dialog var(--am-enter-duration, 0.35s) cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    .am-drawer:where([open]:not([data-closing])) {
+        animation: am-enter-drawer var(--am-enter-duration, 0.35s) cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    .am-drawer:where([data-am-side="end"][open]:not([data-closing])) {
+        animation-name: am-enter-drawer-end;
+    }
+
+    .am-sheet:where([open]:not([data-closing])) {
+        animation: am-enter-sheet var(--am-enter-duration, 0.35s) cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    .am-sheet:where([data-am-side="top"][open]:not([data-closing])) {
+        animation-name: am-enter-sheet-top;
+    }
+
+    :is(.am-dialog, .am-drawer, .am-sheet):where([open]:not([data-closing]))::backdrop {
+        animation: am-enter-backdrop var(--am-enter-duration, 0.35s) ease-out;
+    }
+}
+
+@keyframes am-enter-dialog {
+    from {
+        opacity: 0;
+        translate: 0 1rem;
+    }
+}
+
+@keyframes am-enter-drawer {
+    from {
+        translate: -100% 0;
+    }
+}
+
+@keyframes am-enter-drawer-end {
+    from {
+        translate: 100% 0;
+    }
+}
+
+@keyframes am-enter-sheet {
+    from {
+        translate: 0 100%;
+    }
+}
+
+@keyframes am-enter-sheet-top {
+    from {
+        translate: 0 -100%;
+    }
+}
+
+@keyframes am-enter-backdrop {
+    from {
         background-color: transparent;
     }
 }

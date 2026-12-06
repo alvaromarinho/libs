@@ -29,7 +29,7 @@ test.describe('dialog', () => {
     test('fechar anima a saída: o dialog continua visível por um instante e some depois', async ({ page, browserName }) => {
         test.skip(browserName === 'webkit', 'WebKit fecha o dialog de uma vez (sem overlay em transição)');
         await abrirA(page);
-        await page.waitForTimeout(300);
+        await page.waitForTimeout(600);
         await page.locator('#dialog-a').evaluate(d => {
             (window as unknown as { saiu: boolean }).saiu = false;
             d.addEventListener('transitionrun', evento => {
@@ -60,6 +60,34 @@ test.describe('dialog', () => {
         await expect(page.locator('#dialog-a')).toHaveAttribute('open');
         await page.mouse.click(8, 8);
         await expect(page.locator('#dialog-a')).not.toHaveAttribute('open');
+    });
+
+    test('toque no backdrop fecha; toque no conteúdo não', async ({ browser, browserName }) => {
+        const context = await browser.newContext({ hasTouch: true, viewport: { width: 390, height: 844 }, isMobile: browserName === 'chromium' });
+        const page = await context.newPage();
+        await page.goto(PAGINA);
+        await page.locator('#abrir-a').tap();
+        await expect(page.locator('#dialog-a')).toHaveAttribute('open');
+        await page.getByLabel('Nome').tap();
+        await expect(page.locator('#dialog-a')).toHaveAttribute('open');
+        await page.touchscreen.tap(4, 4);
+        await expect(page.locator('#dialog-a')).not.toHaveAttribute('open');
+        await context.close();
+    });
+
+    test('entrada por keyframes, sem rubber-band e cabeçalho sem arrasto', async ({ page }) => {
+        await abrirA(page);
+        const estilo = await page.locator('#dialog-a').evaluate(d => {
+            const cabecalho = d.querySelector('.am-dialog-header');
+            return {
+                animacao: getComputedStyle(d).animationName,
+                duracao: Number.parseFloat(getComputedStyle(d).animationDuration),
+                overscroll: getComputedStyle(d).overscrollBehaviorY,
+                pagina: getComputedStyle(document.documentElement).overscrollBehaviorY,
+                toque: cabecalho ? getComputedStyle(cabecalho).touchAction : 'none',
+            };
+        });
+        expect(estilo).toEqual({ animacao: 'am-enter-dialog', duracao: 0.35, overscroll: 'none', pagina: 'none', toque: 'none' });
     });
 
     test('arrastar de dentro para fora não fecha', async ({ page }) => {

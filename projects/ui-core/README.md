@@ -58,7 +58,7 @@ const release = lockScroll(dialog); // on every open
 // on destroy: off(); release();
 ```
 
-- `lightDismiss(dialog)`: closes when a press starts and ends outside the box (the backdrop). Fallback for `closedby="any"`. Fires `cancel` first (`requestClose()` where available), so `preventDefault()` there keeps it open. Returns the function that removes the listeners.
+- `lightDismiss(dialog)`: closes when a press starts and ends outside the box (the backdrop). Fallback for `closedby="any"`. Fires `cancel` first (`requestClose()` where available), so `preventDefault()` there keeps it open. It also reacts to `touchend` on the backdrop, because on iOS the pointer events of a tap there are not reliable. Returns the function that removes the listeners.
 - A dialog taller than the viewport scrolls as a whole (header and footer go with it); a fixed header or footer is a layout choice for the project, because a `<form method="dialog">` around the three parts would break a flex layout done here.
 - Chrome's close watcher closes a dialog on a second Esc with no interaction in between, without firing `cancel`: a guard against unsaved changes must also offer an explicit discard button.
 - `lockScroll(dialog)`: locks the page scroll until the dialog closes, keeping the scrollbar width. Nested dialogs share the lock. Calling it again for the same dialog returns the same release function; a `close` that arrives after a reopen in the same task is ignored. A dialog removed from the page while open fires no `close`: call the returned function on destroy.
@@ -342,3 +342,7 @@ Selectors weigh one class (the component's); states and children sit in `:where(
 ## Credits
 
 Toast icons: paths from [Bootstrap Icons](https://icons.getbootstrap.com) 1.13, MIT license.
+
+### Entry animation
+
+`.am-dialog`, `.am-drawer` and `.am-sheet` also enter by `@keyframes` (`--am-enter-duration`, default `0.35s`), not only by `@starting-style`: Safari without it would open with no animation. A consumer that animates its own exit sets `data-closing` on the dialog and the entry steps aside. The dialogs, the drawer and the sheet use `overscroll-behavior: none` and the page does too while the scroll is locked, and the header and footer do not start a pan (`touch-action: none`), so dragging them does not rubber-band the page. Closing before the entry ends skips the exit animation (Chromium drops the transition while the keyframes still run).

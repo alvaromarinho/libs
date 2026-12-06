@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { lockScroll } from './dialog';
+import { lightDismiss, lockScroll } from './dialog';
 
 const root = document.documentElement;
 
@@ -71,4 +71,62 @@ describe('lockScroll', () => {
         expect(root.hasAttribute('data-am-scroll-lock')).toBe(false);
     });
 
+});
+
+
+describe('lightDismiss', () => {
+
+    afterEach(() => {
+        document.body.replaceChildren();
+    });
+
+    function opened(): HTMLDialogElement {
+        const d = dialog();
+        d.setAttribute('open', '');
+        d.close = () => d.removeAttribute('open');
+        d.getBoundingClientRect = () => ({ left: 100, right: 300, top: 100, bottom: 300 }) as DOMRect;
+        return d;
+    }
+
+    function touchEnd(target: EventTarget, x: number, y: number): void {
+        const event = new Event('touchend', { bubbles: true });
+        Object.defineProperty(event, 'changedTouches', { value: [{ clientX: x, clientY: y }] });
+        target.dispatchEvent(event);
+    }
+
+    it('toque que termina fora do box, no próprio dialog, pede o fechamento uma vez', () => {
+        const d = opened();
+        let cancels = 0;
+        d.addEventListener('cancel', () => { cancels++; });
+        lightDismiss(d);
+        touchEnd(d, 50, 50);
+        expect(cancels).toBe(1);
+        expect(d.hasAttribute('open')).toBe(false);
+        touchEnd(d, 50, 50);
+        expect(cancels).toBe(1);
+    });
+
+    it('toque dentro do box ou que nasceu num filho não fecha', () => {
+        const d = opened();
+        const child = d.appendChild(document.createElement('button'));
+        lightDismiss(d);
+        touchEnd(d, 200, 200);
+        touchEnd(child, 50, 50);
+        expect(d.hasAttribute('open')).toBe(true);
+    });
+
+    it('cancel com preventDefault mantém aberto', () => {
+        const d = opened();
+        d.addEventListener('cancel', event => event.preventDefault());
+        lightDismiss(d);
+        touchEnd(d, 50, 50);
+        expect(d.hasAttribute('open')).toBe(true);
+    });
+
+    it('a função devolvida solta o ouvinte de toque', () => {
+        const d = opened();
+        lightDismiss(d)();
+        touchEnd(d, 50, 50);
+        expect(d.hasAttribute('open')).toBe(true);
+    });
 });
