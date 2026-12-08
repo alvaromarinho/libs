@@ -584,4 +584,17 @@ describe('createCombobox', () => {
 
     });
 
+
+    it('select-like field keeps native validation and takes no text', () => {
+        input.required = true;
+        combobox = create({ searchable: false });
+        expect(input.readOnly).toBe(false);
+        expect(input.willValidate).toBe(true);
+        expect(input.checkValidity()).toBe(false);
+        input.dispatchEvent(Object.assign(new MouseEvent('pointerdown', { bubbles: true }), { pointerType: 'mouse' }));
+        expect(input.getAttribute('inputmode')).toBe('none');
+        const typing = new Event('beforeinput', { cancelable: true });
+        input.dispatchEvent(typing);
+        expect(typing.defaultPrevented).toBe(true);
+    });
 });

@@ -8,8 +8,10 @@ export default defineConfig({
         baseURL: 'http://127.0.0.1:4310',
     },
     projects: [
-        { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
-        { name: 'webkit', use: { ...devices['Desktop Safari'] } },
+        { name: 'chromium', testIgnore: /toque/, use: { ...devices['Desktop Chrome'] } },
+        { name: 'webkit', testIgnore: /toque/, use: { ...devices['Desktop Safari'] } },
+        { name: 'iphone', testMatch: /toque/, use: { ...devices['iPhone 13'] } },
+        { name: 'pixel', testMatch: /toque/, use: { ...devices['Pixel 7'] } },
     ],
     webServer: {
         command: 'npm run build && python3 -I e2e/servidor.py 4310 ../..',

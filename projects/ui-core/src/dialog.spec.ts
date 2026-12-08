@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { lightDismiss, lockScroll } from './dialog';
+import { lightDismiss, lockScroll, followViewport, swipeToClose } from './dialog';
 
 const root = document.documentElement;
 
@@ -133,5 +133,59 @@ describe('lightDismiss', () => {
         lightDismiss(d)();
         tap(d, 50, 50);
         expect(d.hasAttribute('open')).toBe(true);
+    });
+});
+
+describe('followViewport', () => {
+    const view = Object.assign(new EventTarget(), { height: 800, offsetTop: 0, scale: 1 });
+    const read = () => document.documentElement.style.getPropertyValue('--am-keyboard-inset');
+    const resize = (height: number) => {
+        view.height = height;
+        view.dispatchEvent(new Event('resize'));
+    };
+
+    it('escreve a área visível só com o teclado e limpa ao soltar o último', () => {
+        Object.defineProperty(window, 'visualViewport', { configurable: true, value: view });
+        Object.defineProperty(window, 'innerHeight', { configurable: true, value: 800 });
+        const first = followViewport();
+        const second = followViewport();
+        expect(read()).toBe('');
+
+        resize(500);
+        expect(read()).toBe('300px');
+        resize(760);
+        expect(read()).toBe('');
+
+        resize(500);
+        first();
+        first();
+        expect(read()).toBe('300px');
+        second();
+        expect(read()).toBe('');
+    });
+});
+
+describe('swipeToClose', () => {
+    const drag = (handle: HTMLElement, to: number, pointerType = 'touch') => {
+        for (const [type, y] of [['pointerdown', 0], ['pointermove', to], ['pointerup', to]] as const) {
+            handle.dispatchEvent(Object.assign(new MouseEvent(type, { bubbles: true, clientY: y }), { pointerType, pointerId: 1 }));
+        }
+    };
+
+    it('fecha só além do limite e não responde ao mouse', () => {
+        const panel = document.createElement('div');
+        const handle = panel.appendChild(document.createElement('div'));
+        let closed = 0;
+        const stop = swipeToClose(panel, handle, () => closed++);
+
+        drag(handle, 40);
+        drag(handle, 200, 'mouse');
+        expect(closed).toBe(0);
+        drag(handle, 120);
+        expect(closed).toBe(1);
+        expect(panel.style.translate ?? '').toBe('');
+        stop();
+        drag(handle, 120);
+        expect(closed).toBe(1);
     });
 });

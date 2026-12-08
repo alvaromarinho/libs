@@ -280,6 +280,7 @@ function caretEdit(input: HTMLInputElement): Edit {
 }
 
 function restoreMode(input: HTMLInputElement, own: string | null): void {
+    input.removeAttribute('data-am-field');
     if (own === null) {
         input.removeAttribute('inputmode');
     } else {
@@ -335,6 +336,8 @@ export function createMask(input: HTMLInputElement, options: MaskOptions): MaskH
     let current = '';
     let full = false;
     const ownMode = input.getAttribute('inputmode');
+    // Below 16px iOS zooms in on focus: the stylesheet keeps the field there on touch.
+    input.setAttribute('data-am-field', '');
 
     function mode(): void {
         input.setAttribute('inputmode', /A/.test(pattern) ? 'text' : 'numeric');
@@ -432,6 +435,8 @@ export function createNumberInput(input: HTMLInputElement, options: NumberInputO
     const negatives = options.allowNegative === true;
     let current: number | null = null;
     const ownMode = input.getAttribute('inputmode');
+    // Below 16px iOS zooms in on focus: the stylesheet keeps the field there on touch.
+    input.setAttribute('data-am-field', '');
 
     /** Digits of the number, without those of `prefix` and `suffix` (`m2`). */
     function digitsOf(text: string): boolean[] {

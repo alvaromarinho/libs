@@ -1,5 +1,6 @@
-import { createCalendarGrid, isDate, isRtl, resolveLocale, toUtcDate, today } from './calendar-grid.js';
-import type { CalendarGridHandle, Weekday } from './calendar-grid.js';
+import { createCalendarGrid, createPeriodGrid, isDate, resolveLocale, toUtcDate, today } from './calendar-grid.js';
+import type { CalendarGridHandle, PeriodGrid, Weekday } from './calendar-grid.js';
+import { isCoarse, swipeToClose } from './dialog.js';
 
 export type DatePickerMode = 'date' | 'month' | 'year';
 
@@ -14,6 +15,11 @@ export interface DatePickerLabels {
     empty: string;
     /** Text of the shortcut to today, this month or this year (`todayButton`). */
     today: string;
+    /** Arrows of the month grid that the calendar title opens (`date` mode). */
+    previousYear: string;
+    nextYear: string;
+    previousYears: string;
+    nextYears: string;
 }
 
 export interface DatePickerOptions {
@@ -43,6 +49,10 @@ export interface DatePickerOptions {
      */
     todayButton?: boolean;
     labels?: Partial<DatePickerLabels>;
+    /** Text of the chosen value on the button and in its name. Default: the long format of the locale. */
+    format?: (value: string) => string | null | undefined;
+    /** On touch, opens as a bottom panel. Default: true. */
+    panel?: boolean;
     /**
      * Called when the value or the invalid state changes: the new value, or `''` when the field is
      * cleared or holds text that is not a value (then `invalid` is true).
@@ -69,9 +79,9 @@ export interface DatePickerHandle {
 }
 
 const DEFAULT_LABELS: Record<DatePickerMode, DatePickerLabels> = {
-    date: { open: 'Choose date', previous: 'Previous month', next: 'Next month', invalid: 'Enter a valid date', empty: 'Choose date', today: 'Today' },
-    month: { open: 'Choose month', previous: 'Previous year', next: 'Next year', invalid: 'Enter a valid month', empty: 'Choose month', today: 'This month' },
-    year: { open: 'Choose year', previous: 'Previous years', next: 'Next years', invalid: 'Enter a valid year', empty: 'Choose year', today: 'This year' },
+    date: { open: 'Choose date', previous: 'Previous month', next: 'Next month', invalid: 'Enter a valid date', empty: 'Choose date', today: 'Today', previousYear: 'Previous year', nextYear: 'Next year', previousYears: 'Previous years', nextYears: 'Next years' },
+    month: { open: 'Choose month', previous: 'Previous year', next: 'Next year', invalid: 'Enter a valid month', empty: 'Choose month', today: 'This month', previousYear: 'Previous year', nextYear: 'Next year', previousYears: 'Previous years', nextYears: 'Next years' },
+    year: { open: 'Choose year', previous: 'Previous years', next: 'Next years', invalid: 'Enter a valid year', empty: 'Choose year', today: 'This year', previousYear: 'Previous year', nextYear: 'Next year', previousYears: 'Previous years', nextYears: 'Next years' },
 };
 
 // Year 0 is 1 BC in Intl; years 0001 to 9999 keep four digits both ways. The grid stops at 9999-12-31.
@@ -195,251 +205,6 @@ function splitDigits(digits: string, order: Intl.DateTimeFormatPartTypes[]): str
     });
 }
 
-// ---------- month and year grid ----------
-
-interface PeriodGrid {
-    update(value: string | null, min: string | null, max: string | null, current: string): void;
-    focus(): void;
-    destroy(): void;
-}
-
-/**
- * Twelve months of a year, or twelve years, in three columns: the same grid pattern as the
- * calendar grid. Index: `year * 12 + month - 1` for months, the year itself for years.
- */
-function createPeriodGrid(container: HTMLElement, unit: 'month' | 'year', locale: string, labels: DatePickerLabels, onSelect: (value: string) => void): PeriodGrid {
-    const columns = 3;
-    const lowest = unit === 'month' ? 12 : 1;
-    const highest = unit === 'month' ? 9999 * 12 + 11 : 9999;
-    const short = new Intl.DateTimeFormat(locale, unit === 'month' ? { month: 'short', calendar: 'gregory', timeZone: 'UTC' } : { year: 'numeric', calendar: 'gregory', timeZone: 'UTC' });
-    const long = new Intl.DateTimeFormat(locale, unit === 'month' ? { month: 'long', year: 'numeric', calendar: 'gregory', timeZone: 'UTC' } : { year: 'numeric', calendar: 'gregory', timeZone: 'UTC' });
-    const yearFormat = new Intl.DateTimeFormat(locale, { year: 'numeric', calendar: 'gregory', timeZone: 'UTC' });
-    let value: string | null = null;
-    let min: string | null = null;
-    let max: string | null = null;
-    let current = '';
-    let active = 0;
-
-    const id = `am-period-${++nextId}`;
-    const head = document.createElement('div');
-    const previous = navButton('am-calendar-prev', labels.previous, '‹');
-    const title = document.createElement('div');
-    const next = navButton('am-calendar-next', labels.next, '›');
-    const table = document.createElement('table');
-    const body = document.createElement('tbody');
-
-    head.className = 'am-calendar-head';
-    title.className = 'am-calendar-title';
-    title.id = `${id}-title`;
-    title.setAttribute('aria-live', 'polite');
-    head.append(previous, title, next);
-    table.className = 'am-calendar-grid';
-    table.setAttribute('role', 'grid');
-    table.setAttribute('aria-labelledby', title.id);
-    table.append(body);
-    container.classList.add('am-calendar');
-    container.dataset['amPeriod'] = unit;
-    container.append(head, table);
-
-    previous.addEventListener('click', onPrevious);
-    next.addEventListener('click', onNext);
-    body.addEventListener('click', onClick);
-    body.addEventListener('keydown', onKeydown);
-
-    function navButton(className: string, label: string, text: string): HTMLButtonElement {
-        const button = document.createElement('button');
-        button.type = 'button';
-        button.className = className;
-        button.setAttribute('aria-label', label);
-        const icon = document.createElement('span');
-        icon.setAttribute('aria-hidden', 'true');
-        icon.textContent = text;
-        button.append(icon);
-        return button;
-    }
-
-    function key(index: number): string {
-        if (unit === 'year') {
-            return String(index).padStart(4, '0');
-        }
-        const year = Math.floor(index / 12);
-        return `${String(year).padStart(4, '0')}-${String(index - year * 12 + 1).padStart(2, '0')}`;
-    }
-
-    function indexOf(text: string): number {
-        const [year, month] = text.split('-').map(Number);
-        return unit === 'year' ? year : year * 12 + month - 1;
-    }
-
-    function disabled(index: number): boolean {
-        return (min !== null && key(index) < min) || (max !== null && key(index) > max);
-    }
-
-    function clamp(index: number): number {
-        let result = Math.min(Math.max(index, lowest), highest);
-        if (min !== null) {
-            result = Math.max(result, indexOf(min));
-        }
-        if (max !== null) {
-            result = Math.min(result, indexOf(max));
-        }
-        return result;
-    }
-
-    function pageStart(index: number): number {
-        return Math.floor(index / 12) * 12;
-    }
-
-    function render(): void {
-        const hadFocus = body.contains(document.activeElement);
-        const start = pageStart(active);
-        const end = Math.min(start + 11, highest);
-        const first = toUtcDate(`${key(Math.max(start, lowest)).slice(0, 4)}-01-01`);
-        const final = toUtcDate(`${key(end).slice(0, 4)}-01-01`);
-        title.textContent = unit === 'month' ? yearFormat.format(first) : `${yearFormat.format(first)} – ${yearFormat.format(final)}`;
-        setDisabled(previous, start <= lowest || (min !== null && key(start) <= min));
-        setDisabled(next, end >= highest || (max !== null && key(end) >= max));
-        const rows: HTMLTableRowElement[] = [];
-        for (let row = 0; row < 12 / columns; row++) {
-            const tr = document.createElement('tr');
-            for (let column = 0; column < columns; column++) {
-                tr.append(cell(start + row * columns + column));
-            }
-            rows.push(tr);
-        }
-        body.replaceChildren(...rows);
-        if (hadFocus) {
-            activeCell()?.focus();
-        }
-    }
-
-    function setDisabled(control: HTMLButtonElement, isDisabled: boolean): void {
-        if (isDisabled) {
-            control.setAttribute('aria-disabled', 'true');
-        } else {
-            control.removeAttribute('aria-disabled');
-        }
-    }
-
-    function cell(index: number): HTMLTableCellElement {
-        const td = document.createElement('td');
-        if (index < lowest || index > highest) {
-            td.setAttribute('aria-disabled', 'true');
-            return td;
-        }
-        const date = toUtcDate(unit === 'month' ? `${key(index)}-01` : `${key(index)}-01-01`);
-        td.dataset['amValue'] = key(index);
-        td.tabIndex = index === active ? 0 : -1;
-        td.textContent = short.format(date);
-        td.setAttribute('aria-label', long.format(date));
-        if (key(index) === value) {
-            td.setAttribute('aria-selected', 'true');
-        }
-        if (key(index) === current) {
-            td.setAttribute('aria-current', 'date');
-        }
-        if (disabled(index)) {
-            td.setAttribute('aria-disabled', 'true');
-        }
-        return td;
-    }
-
-    function activeCell(): HTMLTableCellElement | null {
-        return body.querySelector<HTMLTableCellElement>(`td[data-am-value="${key(active)}"]`);
-    }
-
-    function go(index: number): void {
-        const target = clamp(index);
-        const samePage = pageStart(target) === pageStart(active);
-        active = target;
-        if (!samePage) {
-            render();
-        }
-        body.querySelectorAll<HTMLTableCellElement>('td').forEach(td => {
-            td.tabIndex = td.dataset['amValue'] === key(active) ? 0 : -1;
-        });
-        activeCell()?.focus();
-    }
-
-    function onPrevious(): void {
-        if (!previous.hasAttribute('aria-disabled')) {
-            active = clamp(pageStart(active) - 12);
-            render();
-        }
-    }
-
-    function onNext(): void {
-        if (!next.hasAttribute('aria-disabled')) {
-            active = clamp(pageStart(active) + 12);
-            render();
-        }
-    }
-
-    function onClick(event: MouseEvent): void {
-        const td = (event.target as Element).closest<HTMLTableCellElement>('td[data-am-value]');
-        const picked = td?.dataset['amValue'];
-        if (picked && body.contains(td) && !td.hasAttribute('aria-disabled')) {
-            onSelect(picked);
-        }
-    }
-
-    function onKeydown(event: KeyboardEvent): void {
-        const td = event.target instanceof HTMLTableCellElement ? event.target : null;
-        if (!td?.dataset['amValue'] || event.altKey || event.ctrlKey || event.metaKey) {
-            return;
-        }
-        const from = indexOf(td.dataset['amValue']);
-        if (event.key === 'Enter' || event.key === ' ') {
-            event.preventDefault();
-            if (!td.hasAttribute('aria-disabled')) {
-                onSelect(td.dataset['amValue']);
-            }
-            return;
-        }
-        const rtl = isRtl(container) ? -1 : 1;
-        const column = (from - pageStart(from)) % columns;
-        const moves: Record<string, number> = {
-            ArrowLeft: -rtl,
-            ArrowRight: rtl,
-            ArrowUp: -columns,
-            ArrowDown: columns,
-            Home: -column,
-            End: columns - 1 - column,
-            PageUp: -12,
-            PageDown: 12,
-        };
-        const step = moves[event.key];
-        if (step !== undefined) {
-            event.preventDefault();
-            go(from + step);
-        }
-    }
-
-    return {
-        update(nextValue: string | null, nextMin: string | null, nextMax: string | null, nextCurrent: string): void {
-            value = nextValue;
-            min = nextMin;
-            max = nextMax;
-            current = nextCurrent;
-            active = clamp(indexOf(value ?? current));
-            render();
-        },
-        focus(): void {
-            activeCell()?.focus();
-        },
-        destroy(): void {
-            previous.removeEventListener('click', onPrevious);
-            next.removeEventListener('click', onNext);
-            body.removeEventListener('click', onClick);
-            body.removeEventListener('keydown', onKeydown);
-            head.remove();
-            table.remove();
-            container.classList.remove('am-calendar');
-            delete container.dataset['amPeriod'];
-        },
-    };
-}
-
 // ---------- picker ----------
 
 /**
@@ -478,6 +243,16 @@ export function createDatePicker(options: DatePickerOptions): DatePickerHandle {
     popover.popover = 'auto';
     popover.setAttribute('role', 'dialog');
     popover.setAttribute('aria-label', labels.open);
+    const header = document.createElement('div');
+    header.className = 'am-panel-header';
+    const handle = document.createElement('span');
+    handle.className = 'am-panel-handle';
+    header.append(handle);
+    popover.append(header);
+    const stopSwipe = swipeToClose(popover, header, () => popover.hidePopover());
+    let lastPointer: string | null = null;
+    button.addEventListener('pointerdown', onPointerDown);
+    button.addEventListener('keydown', onButtonKey);
     // The grid goes in its own element: .am-calendar sets display and would beat the browser's rule that hides a closed popover.
     const content = document.createElement('div');
     popover.append(content);
@@ -512,7 +287,7 @@ export function createDatePicker(options: DatePickerOptions): DatePickerHandle {
             today: todayDate,
             locale,
             firstDay: options.firstDay,
-            labels: { previous: labels.previous, next: labels.next },
+            labels: { previous: labels.previous, next: labels.next, previousYear: labels.previousYear, nextYear: labels.nextYear, previousYears: labels.previousYears, nextYears: labels.nextYears },
             onSelect: choose,
         });
     } else {
@@ -521,6 +296,8 @@ export function createDatePicker(options: DatePickerOptions): DatePickerHandle {
 
     popover.addEventListener('beforetoggle', onBeforeToggle);
     popover.addEventListener('toggle', onToggle);
+    // Below 16px iOS zooms in on focus: the stylesheet keeps the field there on touch.
+    input?.setAttribute('data-am-field', '');
     input?.addEventListener('input', onInput);
     input?.addEventListener('change', onCommit);
     input?.addEventListener('blur', onBlur);
@@ -550,7 +327,7 @@ export function createDatePicker(options: DatePickerOptions): DatePickerHandle {
         if (hidden) {
             hidden.value = value;
         }
-        const shown = value ? buttonFormat.format(toUtcDate(firstDay(value, mode))) : '';
+        const shown = value ? options.format?.(value) ?? buttonFormat.format(toUtcDate(firstDay(value, mode))) : '';
         if (input) {
             if (value && document.activeElement !== input) {
                 input.value = formatValue(value, mode, locale);
@@ -631,8 +408,18 @@ export function createDatePicker(options: DatePickerOptions): DatePickerHandle {
         // beforetoggle is synchronous; toggle is queued, so open() and close() in the same task need this.
         isOpen = (event as ToggleEvent).newState === 'open';
         if (isOpen) {
+            popover.classList.toggle('am-panel', options.panel !== false && (lastPointer ? lastPointer === 'touch' : isCoarse()));
+            grid?.reset();
             refreshGrid();
         }
+    }
+
+    function onPointerDown(event: PointerEvent): void {
+        lastPointer = event.pointerType || null;
+    }
+
+    function onButtonKey(): void {
+        lastPointer = null;
     }
 
     function refreshGrid(): void {
@@ -714,6 +501,10 @@ export function createDatePicker(options: DatePickerOptions): DatePickerHandle {
                 popover.hidePopover();
             }
             todayControl?.removeEventListener('click', onToday);
+            stopSwipe();
+            button.removeEventListener('pointerdown', onPointerDown);
+            button.removeEventListener('keydown', onButtonKey);
+            input?.removeAttribute('data-am-field');
             popover.removeEventListener('beforetoggle', onBeforeToggle);
             popover.removeEventListener('toggle', onToggle);
             input?.removeEventListener('input', onInput);

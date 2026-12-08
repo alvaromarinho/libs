@@ -1,6 +1,12 @@
+import { followViewport, isCoarse, swipeToClose } from './dialog.js';
+
 // ---------- types ----------
 
 export interface ComboboxLabels {
+    /** Button that closes the touch panel. */
+    close: string;
+    /** Name and placeholder of the search field in the touch panel. */
+    search: string;
     empty: string;
     loading: string;
     error: string;
@@ -30,6 +36,12 @@ export interface ComboboxOptions<T> {
     render?: (item: T) => Node | string;
     /** Text of the chip in `multiple`. Default: the label. */
     chip?: (item: T) => string;
+    /** Content of the chosen item: in the field (single) or inside the chip (`multiple`). Default: the text. */
+    renderSelected?: (item: T) => Node | string;
+    /** False for a short fixed list: the field takes no text (it works like a select). Default: true. */
+    searchable?: boolean;
+    /** On touch, the list opens as a bottom panel and the keyboard waits for a tap on its search. Default: true. */
+    panel?: boolean;
     /** Group of the item; groups keep the order of their first item. */
     group?: (item: T) => string | null | undefined;
     multiple?: boolean;
@@ -81,6 +93,8 @@ const DEFAULT_LABELS: ComboboxLabels = {
         return `Add "${term}"`;
     },
     clear: 'Clear',
+    close: 'Close',
+    search: 'Search',
     remove: label => {
         return `Remove ${label}`;
     },
@@ -126,12 +140,14 @@ export function createCombobox<T>(input: HTMLInputElement, options: ComboboxOpti
     const clearable = options.clearable !== false;
     const closeOnSelect = options.closeOnSelect !== false;
     const minLength = options.minLength ?? 0;
+    const searchable = options.searchable !== false;
+    const canPanel = options.panel !== false;
     const wrapper = input.closest<HTMLElement>('.am-combobox');
     if (wrapper === null) {
         throw new Error('createCombobox: the input must be inside an element with the class am-combobox');
     }
     const field: HTMLElement = wrapper;
-    const own = ['role', 'aria-autocomplete', 'aria-expanded', 'aria-controls', 'aria-activedescendant', 'autocomplete', 'enterkeyhint']
+    const own = ['role', 'aria-autocomplete', 'aria-expanded', 'aria-controls', 'aria-activedescendant', 'autocomplete', 'enterkeyhint', 'inputmode', 'readonly']
         .map(name => [name, input.getAttribute(name)] as const);
 
     let items = options.items ?? [];
@@ -152,6 +168,10 @@ export function createCombobox<T>(input: HTMLInputElement, options: ComboboxOpti
     // Grows on every change of the selection: a create that resolves after one does not override it.
     let generation = 0;
     let isDestroyed = false;
+    let isPanel = false;
+    let isShown = false;
+    let lastPointer: string | null = null;
+    let releaseViewport: () => void = () => undefined;
     let resetTimer: ReturnType<typeof setTimeout> | undefined;
 
     // ---------- elements ----------
@@ -205,8 +225,44 @@ export function createCombobox<T>(input: HTMLInputElement, options: ComboboxOpti
         field.append(arrow);
     }
 
+    // ---------- touch panel ----------
+
+    const header = document.createElement('div');
+    header.className = 'am-panel-header';
+    const handle = document.createElement('span');
+    handle.className = 'am-panel-handle';
+    const heading = document.createElement('strong');
+    heading.textContent = name ?? '';
+    const closeButton = document.createElement('button');
+    closeButton.type = 'button';
+    closeButton.className = 'am-panel-close';
+    closeButton.setAttribute('aria-label', labels.close);
+    closeButton.textContent = '×';
+    header.append(handle, heading, closeButton);
+    const search = document.createElement('input');
+    search.type = 'search';
+    search.className = 'am-panel-search';
+    search.placeholder = labels.search;
+    search.setAttribute('aria-label', labels.search);
+    search.setAttribute('aria-controls', listbox.id);
+    search.setAttribute('autocomplete', 'off');
+    search.setAttribute('enterkeyhint', 'done');
+    const stopSwipe = swipeToClose(popup, header, () => close());
+
+    const shownValue = document.createElement('span');
+    shownValue.className = 'am-combobox-value';
+    shownValue.setAttribute('aria-hidden', 'true');
+    shownValue.hidden = true;
+    if (!multiple && options.renderSelected) {
+        input.before(shownValue);
+    }
+
     input.setAttribute('role', 'combobox');
-    input.setAttribute('aria-autocomplete', 'list');
+    input.setAttribute('aria-autocomplete', searchable ? 'list' : 'none');
+    // Not readonly: that would take the field out of native validation (`required`).
+    if (!searchable) {
+        input.setAttribute('inputmode', 'none');
+    }
     input.setAttribute('aria-expanded', 'false');
     input.setAttribute('aria-controls', listbox.id);
     input.setAttribute('autocomplete', 'off');
@@ -252,6 +308,10 @@ export function createCombobox<T>(input: HTMLInputElement, options: ComboboxOpti
             input.value = selected[0] === undefined ? '' : labelOf(selected[0]);
         }
         chips.replaceChildren(...selected.map(chipOf));
+        const chosen = !multiple && options.renderSelected ? selected[0] : undefined;
+        shownValue.replaceChildren(...(chosen === undefined ? [] : [options.renderSelected!(chosen)]));
+        shownValue.hidden = chosen === undefined;
+        field.toggleAttribute('data-am-selected', chosen !== undefined);
         clear.hidden = values().length === 0;
         clear.disabled = input.disabled;
         hiddenSlot.replaceChildren(...(multiple ? values() : [values()[0] ?? '']).map(value => {
@@ -282,7 +342,7 @@ export function createCombobox<T>(input: HTMLInputElement, options: ComboboxOpti
             notify();
             input.focus();
         });
-        chip.append(text, remove);
+        chip.append(options.renderSelected?.(item) ?? text, remove);
         return chip;
     }
 
@@ -397,13 +457,15 @@ export function createCombobox<T>(input: HTMLInputElement, options: ComboboxOpti
             option.toggleAttribute('data-am-active', i === index);
         });
         const option = optionElements[index];
+        const owners = isPanel ? [search, listbox] : [input];
+        for (const element of [input, search, listbox]) {
+            element.removeAttribute('aria-activedescendant');
+        }
         if (option && isOpen) {
-            input.setAttribute('aria-activedescendant', option.id);
+            owners.forEach(owner => owner.setAttribute('aria-activedescendant', option.id));
             if (scroll) {
                 option.scrollIntoView?.({ block: 'nearest' });
             }
-        } else {
-            input.removeAttribute('aria-activedescendant');
         }
     }
 
@@ -518,6 +580,7 @@ export function createCombobox<T>(input: HTMLInputElement, options: ComboboxOpti
             selected = [...selected, item];
         }
         query = '';
+        search.value = '';
         if (multiple) {
             input.value = '';
         }
@@ -537,8 +600,16 @@ export function createCombobox<T>(input: HTMLInputElement, options: ComboboxOpti
             return;
         }
         isOpen = true;
+        isPanel = canPanel && (lastPointer ? lastPointer === 'touch' : isCoarse());
+        dress();
         popup.showPopover();
+        isShown = true;
         input.setAttribute('aria-expanded', 'true');
+        if (isPanel) {
+            releaseViewport = followViewport();
+            // The list takes the focus, not the search: on a phone that would raise the keyboard.
+            listbox.focus({ preventScroll: true });
+        }
         refresh();
         options.onOpenChange?.(true);
     }
@@ -551,7 +622,15 @@ export function createCombobox<T>(input: HTMLInputElement, options: ComboboxOpti
         clearTimeout(timer);
         controller?.abort();
         controller = null;
-        popup.hidePopover();
+        releaseViewport();
+        const focused = document.activeElement;
+        if (isPanel && (focused === null || focused === document.body || popup.contains(focused))) {
+            input.focus({ preventScroll: true });
+        }
+        if (isShown) {
+            isShown = false;
+            popup.hidePopover();
+        }
         input.setAttribute('aria-expanded', 'false');
         activate(-1, false);
         // Single choice: typed text that was not chosen goes back to the chosen label; an empty text clears.
@@ -572,6 +651,37 @@ export function createCombobox<T>(input: HTMLInputElement, options: ComboboxOpti
         options.onOpenChange?.(false);
     }
 
+    /** Popover next to the field, or bottom panel with its own header and search. Set on open: the exit keeps it. */
+    function dress(): void {
+        popup.popover = isPanel ? 'auto' : 'manual';
+        popup.classList.toggle('am-panel', isPanel);
+        search.value = '';
+        header.remove();
+        search.remove();
+        listbox.removeAttribute('tabindex');
+        if (isPanel) {
+            popup.prepend(header, ...(searchable ? [search] : []));
+            listbox.tabIndex = -1;
+        }
+    }
+
+    function blockTyping(event: Event): void {
+        event.preventDefault();
+    }
+
+    /** Select-like fields take no text: a letter goes to the next item that starts with it. */
+    function typeAhead(letter: string): void {
+        const start = fold(letter);
+        for (let step = 1; step <= shown.length; step++) {
+            const index = (active + step) % shown.length;
+            const entry = shown[index];
+            if ('item' in entry && fold(labelOf(entry.item)).startsWith(start)) {
+                activate(index, true);
+                return;
+            }
+        }
+    }
+
     // ---------- events ----------
 
     function onKeyDown(event: KeyboardEvent): void {
@@ -579,7 +689,30 @@ export function createCombobox<T>(input: HTMLInputElement, options: ComboboxOpti
         if (event.isComposing || event.keyCode === 229) {
             return;
         }
+        if (event.target === input) {
+            lastPointer = null;
+        }
+        // Enter and Space on the close button belong to it.
+        if (event.target instanceof HTMLButtonElement) {
+            return;
+        }
+        if (!searchable && event.key.length === 1 && event.key !== ' ' && !event.ctrlKey && !event.metaKey && !event.altKey) {
+            event.preventDefault();
+            open();
+            typeAhead(event.key);
+            return;
+        }
         switch (event.key) {
+            case ' ':
+                if (!searchable) {
+                    event.preventDefault();
+                    if (isOpen) {
+                        choose(active);
+                    } else {
+                        open();
+                    }
+                }
+                break;
             case 'ArrowDown':
                 event.preventDefault();
                 if (!isOpen) {
@@ -619,10 +752,12 @@ export function createCombobox<T>(input: HTMLInputElement, options: ComboboxOpti
                 }
                 break;
             case 'Tab':
-                close();
+                if (!isPanel) {
+                    close();
+                }
                 break;
             case 'Backspace':
-                if (multiple && input.value === '' && selected.length > 0) {
+                if (multiple && (event.target as HTMLInputElement).value === '' && selected.length > 0) {
                     event.preventDefault();
                     selected = selected.slice(0, -1);
                     sync();
@@ -660,7 +795,7 @@ export function createCombobox<T>(input: HTMLInputElement, options: ComboboxOpti
             return;
         }
         input.focus();
-        if (isOpen && event.target === input) {
+        if (isOpen && event.target === input && searchable) {
             return;
         }
         if (isOpen) {
@@ -671,6 +806,9 @@ export function createCombobox<T>(input: HTMLInputElement, options: ComboboxOpti
     }
 
     function onFieldPointerDown(event: PointerEvent): void {
+        lastPointer = event.pointerType || null;
+        // Before the focus arrives: with the panel, the field itself never raises the keyboard.
+        keyboard(!(canPanel && lastPointer === 'touch'));
         // Safari does not focus a clicked button: the input would blur, close and redraw the chips before the click.
         // The arrow and the field's padding take no focus either: the input would blur, close and the click would reopen it.
         if (event.target !== input) {
@@ -680,12 +818,43 @@ export function createCombobox<T>(input: HTMLInputElement, options: ComboboxOpti
 
     function onFocusOut(event: FocusEvent): void {
         const next = event.relatedTarget as Node | null;
+        // In the panel, a tap on its header leaves the focus nowhere: closing is the popover's job.
+        if (next === null && isPanel) {
+            return;
+        }
         if (next === null || !(field.contains(next) || popup.contains(next))) {
             close();
         }
     }
 
+    function keyboard(isAllowed: boolean): void {
+        const ownMode = own.find(([attribute]) => attribute === 'inputmode')?.[1] ?? null;
+        if (!isAllowed || !searchable) {
+            input.setAttribute('inputmode', 'none');
+        } else if (ownMode === null) {
+            input.removeAttribute('inputmode');
+        } else {
+            input.setAttribute('inputmode', ownMode);
+        }
+    }
+
+    function onSearch(): void {
+        query = search.value;
+        refresh();
+    }
+
+    function onToggle(event: Event): void {
+        // The touch panel is a popover="auto": a tap outside, Esc or the back button close it natively.
+        if ((event as ToggleEvent).newState === 'closed' && isShown && isPanel) {
+            isShown = false;
+            close();
+        }
+    }
+
     function onPopupPointerDown(event: PointerEvent): void {
+        if (event.target === search || (event.target as Element).closest('.am-panel-header')) {
+            return;
+        }
         // The focus stays in the input: the list is read through aria-activedescendant (status line and padding too).
         event.preventDefault();
     }
@@ -748,6 +917,9 @@ export function createCombobox<T>(input: HTMLInputElement, options: ComboboxOpti
     const form = input.form;
     input.addEventListener('keydown', onKeyDown);
     input.addEventListener('input', onInput);
+    if (!searchable) {
+        input.addEventListener('beforeinput', blockTyping);
+    }
     input.addEventListener('compositionend', onCompositionEnd);
     field.addEventListener('click', onFieldClick);
     field.addEventListener('pointerdown', onFieldPointerDown);
@@ -757,6 +929,14 @@ export function createCombobox<T>(input: HTMLInputElement, options: ComboboxOpti
     listbox.addEventListener('click', onListClick);
     listbox.addEventListener('pointermove', onListPointerMove);
     form?.addEventListener('reset', onReset);
+    popup.addEventListener('keydown', onKeyDown);
+    popup.addEventListener('focusout', onFocusOut);
+    popup.addEventListener('toggle', onToggle);
+    search.addEventListener('input', onSearch);
+    closeButton.addEventListener('click', () => close());
+    if (canPanel && isCoarse()) {
+        keyboard(false);
+    }
     start(options.selected, options.values);
 
     return {
@@ -804,12 +984,16 @@ export function createCombobox<T>(input: HTMLInputElement, options: ComboboxOpti
             controller?.abort();
             input.removeEventListener('keydown', onKeyDown);
             input.removeEventListener('input', onInput);
+            input.removeEventListener('beforeinput', blockTyping);
             input.removeEventListener('compositionend', onCompositionEnd);
             field.removeEventListener('click', onFieldClick);
             field.removeEventListener('pointerdown', onFieldPointerDown);
             field.removeEventListener('focusout', onFocusOut);
             form?.removeEventListener('reset', onReset);
+            stopSwipe();
             popup.remove();
+            shownValue.remove();
+            field.removeAttribute('data-am-selected');
             chips.remove();
             clear.remove();
             arrow.remove();

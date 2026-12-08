@@ -255,4 +255,11 @@ describe('createTable', () => {
         handle = createTable(table, { columns: [{ label: 'Nome', field: 'name' }], rows: PLANTS });
         expect([...table.children].map(c => c.className || c.localName)).toEqual(['caption', 'colgroup', 'am-table-head', 'thead', 'am-table-body', 'tfoot']);
     });
+
+    it('sort control without a sort shows only its label, even with a column without field', () => {
+        const element = document.createElement('table');
+        document.body.append(element);
+        createTable(element, { columns: [{ field: 'name', label: 'Name', sortable: true }, { label: 'Actions', render: () => '' }], sortControl: true });
+        expect(document.querySelector('.am-table-sortbar-button')!.textContent).toBe('Sort by');
+    });
 });

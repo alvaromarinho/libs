@@ -64,6 +64,7 @@
         }
 
         const tabela = createTable(document.getElementById('tabela'), {
+            sortControl: true,
             columns: [
                 { label: 'Nome', field: 'nome', sortable: true },
                 { label: 'Rega', field: 'rega', sortable: true, align: 'end', format: v => (v == null ? 'sem rega' : `${v} dias`) },
@@ -85,7 +86,7 @@
             document.getElementById('info').textContent = `Mostrando ${start}–${end} de ${plantas.length}`;
             const item = (rotulo, alvo, opcoes = {}) => {
                 const li = document.createElement('li');
-                li.className = 'page-item';
+                li.className = opcoes.aria ? 'page-item' : 'page-item am-pagination-page';
                 const b = document.createElement('button');
                 b.type = 'button';
                 b.className = 'page-link';
@@ -101,14 +102,17 @@
             for (const p of pages(pagina, total, 3)) {
                 if (p === '…') {
                     const li = document.createElement('li');
-                    li.className = 'page-item';
+                    li.className = 'page-item am-pagination-page';
                     li.append(Object.assign(document.createElement('span'), { className: 'page-link', textContent: '…' }));
                     lista.push(li);
                 } else {
                     lista.push(item(String(p), p));
                 }
             }
-            lista.push(item('›', pagina + 1, { aria: 'Próxima página' }));
+            const resumo = document.createElement('li');
+            resumo.className = 'page-item am-pagination-status';
+            resumo.append(Object.assign(document.createElement('span'), { className: 'page-link', textContent: `${pagina} de ${total}` }));
+            lista.push(resumo, item('›', pagina + 1, { aria: 'Próxima página' }));
             document.querySelector('#paginacao ul').replaceChildren(...lista);
         }
 

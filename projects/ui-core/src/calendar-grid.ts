@@ -4,6 +4,11 @@ export type Weekday = 1 | 2 | 3 | 4 | 5 | 6 | 7;
 export interface CalendarGridLabels {
     previous: string;
     next: string;
+    /** Arrows of the month and year grid that the title opens. */
+    previousYear: string;
+    nextYear: string;
+    previousYears: string;
+    nextYears: string;
 }
 
 export interface CalendarGridOptions {
@@ -40,12 +45,14 @@ export interface CalendarGridHandle {
     update(state: CalendarGridState): void;
     /** Moves the focus to the active day (the selected one, else today, else the first of the month). */
     focus(): void;
+    /** Leaves the month or year list, back to the days. */
+    reset(): void;
     /** Month on screen, `YYYY-MM`. */
     month(): string;
     destroy(): void;
 }
 
-const DEFAULT_LABELS: CalendarGridLabels = { previous: 'Previous month', next: 'Next month' };
+const DEFAULT_LABELS: CalendarGridLabels = { previous: 'Previous month', next: 'Next month', previousYear: 'Previous year', nextYear: 'Next year', previousYears: 'Previous years', nextYears: 'Next years' };
 
 const DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
 const MONTH = /^(\d{4})-(\d{2})$/;
@@ -264,12 +271,13 @@ export function createCalendarGrid(container: HTMLElement, options: CalendarGrid
     const id = `am-calendar-${++nextId}`;
     const head = document.createElement('div');
     const previous = navButton('am-calendar-prev', labels.previous, '‹');
-    const title = document.createElement('div');
+    const title = document.createElement('button');
     const next = navButton('am-calendar-next', labels.next, '›');
     const table = document.createElement('table');
     const body = document.createElement('tbody');
 
     head.className = 'am-calendar-head';
+    title.type = 'button';
     title.className = 'am-calendar-title';
     title.id = `${id}-title`;
     title.setAttribute('aria-live', 'polite');
@@ -285,7 +293,48 @@ export function createCalendarGrid(container: HTMLElement, options: CalendarGrid
     next.addEventListener('click', onNext);
     body.addEventListener('click', onClick);
     body.addEventListener('keydown', onKeydown);
+    title.addEventListener('click', onTitle);
+    const stopSwipe = onSwipe(body, direction => {
+        if (direction > 0) {
+            onNext();
+        } else {
+            onPrevious();
+        }
+    });
+    let jump: { grid: PeriodGrid; box: HTMLElement } | null = null;
     render();
+
+    // ---------- jump to a month or year ----------
+
+    function onTitle(): void {
+        const month = shown;
+        closeJump();
+        const box = document.createElement('div');
+        const grid = createPeriodGrid(box, 'month', locale, { previous: labels.previousYear, next: labels.nextYear, previousYears: labels.previousYears, nextYears: labels.nextYears }, picked => {
+            closeJump();
+            shown = picked;
+            active = startDay();
+            render();
+            if (picked !== month) {
+                options.onMonthChange?.(shown);
+            }
+            activeCell()?.focus();
+        });
+        head.hidden = true;
+        table.hidden = true;
+        container.append(box);
+        grid.update(month, min?.slice(0, 7) ?? null, max?.slice(0, 7) ?? null, todayDate.slice(0, 7));
+        jump = { grid, box };
+        grid.focus();
+    }
+
+    function closeJump(): void {
+        jump?.grid.destroy();
+        jump?.box.remove();
+        jump = null;
+        head.hidden = false;
+        table.hidden = false;
+    }
 
     function navButton(className: string, label: string, text: string): HTMLButtonElement {
         const button = document.createElement('button');
@@ -511,6 +560,7 @@ export function createCalendarGrid(container: HTMLElement, options: CalendarGrid
         focus(): void {
             activeCell()?.focus();
         },
+        reset: closeJump,
         month(): string {
             return shown;
         },
@@ -519,9 +569,335 @@ export function createCalendarGrid(container: HTMLElement, options: CalendarGrid
             next.removeEventListener('click', onNext);
             body.removeEventListener('click', onClick);
             body.removeEventListener('keydown', onKeydown);
+            title.removeEventListener('click', onTitle);
+            stopSwipe();
+            closeJump();
             head.remove();
             table.remove();
             container.classList.remove('am-calendar');
         },
+    };
+}
+
+// ---------- month and year grid ----------
+
+export interface PeriodLabels {
+    previous: string;
+    next: string;
+    /** Arrows of the years opened by the month grid title. */
+    previousYears?: string;
+    nextYears?: string;
+}
+
+export interface PeriodGrid {
+    update(value: string | null, min: string | null, max: string | null, current: string): void;
+    focus(): void;
+    destroy(): void;
+}
+
+/**
+ * Twelve months of a year, or twelve years, in three columns: the same grid pattern as the
+ * calendar grid. Index: `year * 12 + month - 1` for months, the year itself for years.
+ */
+export function createPeriodGrid(container: HTMLElement, unit: 'month' | 'year', locale: string, labels: PeriodLabels, onSelect: (value: string) => void): PeriodGrid {
+    const columns = 3;
+    const lowest = unit === 'month' ? 12 : 1;
+    const highest = unit === 'month' ? 9999 * 12 + 11 : 9999;
+    const short = new Intl.DateTimeFormat(locale, unit === 'month' ? { month: 'short', calendar: 'gregory', timeZone: 'UTC' } : { year: 'numeric', calendar: 'gregory', timeZone: 'UTC' });
+    const long = new Intl.DateTimeFormat(locale, unit === 'month' ? { month: 'long', year: 'numeric', calendar: 'gregory', timeZone: 'UTC' } : { year: 'numeric', calendar: 'gregory', timeZone: 'UTC' });
+    const yearFormat = new Intl.DateTimeFormat(locale, { year: 'numeric', calendar: 'gregory', timeZone: 'UTC' });
+    let value: string | null = null;
+    let min: string | null = null;
+    let max: string | null = null;
+    let current = '';
+    let active = 0;
+
+    const id = `am-period-${++nextId}`;
+    const head = document.createElement('div');
+    const previous = navButton('am-calendar-prev', labels.previous, '‹');
+    const title = document.createElement(unit === 'month' ? 'button' : 'div');
+    let years: { grid: PeriodGrid; box: HTMLElement } | null = null;
+    const next = navButton('am-calendar-next', labels.next, '›');
+    const table = document.createElement('table');
+    const body = document.createElement('tbody');
+
+    head.className = 'am-calendar-head';
+    title.className = 'am-calendar-title';
+    title.id = `${id}-title`;
+    title.setAttribute('aria-live', 'polite');
+    if (title instanceof HTMLButtonElement) {
+        title.type = 'button';
+        title.addEventListener('click', showYears);
+    }
+    head.append(previous, title, next);
+    table.className = 'am-calendar-grid';
+    table.setAttribute('role', 'grid');
+    table.setAttribute('aria-labelledby', title.id);
+    table.append(body);
+    container.classList.add('am-calendar');
+    container.dataset['amPeriod'] = unit;
+    container.append(head, table);
+
+    previous.addEventListener('click', onPrevious);
+    next.addEventListener('click', onNext);
+    body.addEventListener('click', onClick);
+    body.addEventListener('keydown', onKeydown);
+    const stopSwipe = onSwipe(body, direction => {
+        if (direction > 0) {
+            onNext();
+        } else {
+            onPrevious();
+        }
+    });
+
+    function navButton(className: string, label: string, text: string): HTMLButtonElement {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = className;
+        button.setAttribute('aria-label', label);
+        const icon = document.createElement('span');
+        icon.setAttribute('aria-hidden', 'true');
+        icon.textContent = text;
+        button.append(icon);
+        return button;
+    }
+
+    // The title of the month grid opens the years.
+    function showYears(): void {
+        closeYears();
+        const box = document.createElement('div');
+        const grid = createPeriodGrid(box, 'year', locale, { previous: labels.previousYears ?? 'Previous years', next: labels.nextYears ?? 'Next years' }, picked => {
+            closeYears();
+            active = clamp(Number(picked) * 12 + (active % 12));
+            render();
+            activeCell()?.focus();
+        });
+        head.hidden = true;
+        table.hidden = true;
+        container.append(box);
+        grid.update(key(active).slice(0, 4), min?.slice(0, 4) ?? null, max?.slice(0, 4) ?? null, current.slice(0, 4));
+        years = { grid, box };
+        grid.focus();
+    }
+
+    function closeYears(): void {
+        years?.grid.destroy();
+        years?.box.remove();
+        years = null;
+        head.hidden = false;
+        table.hidden = false;
+    }
+
+    function key(index: number): string {
+        if (unit === 'year') {
+            return String(index).padStart(4, '0');
+        }
+        const year = Math.floor(index / 12);
+        return `${String(year).padStart(4, '0')}-${String(index - year * 12 + 1).padStart(2, '0')}`;
+    }
+
+    function indexOf(text: string): number {
+        const [year, month] = text.split('-').map(Number);
+        return unit === 'year' ? year : year * 12 + month - 1;
+    }
+
+    function disabled(index: number): boolean {
+        return (min !== null && key(index) < min) || (max !== null && key(index) > max);
+    }
+
+    function clamp(index: number): number {
+        let result = Math.min(Math.max(index, lowest), highest);
+        if (min !== null) {
+            result = Math.max(result, indexOf(min));
+        }
+        if (max !== null) {
+            result = Math.min(result, indexOf(max));
+        }
+        return result;
+    }
+
+    function pageStart(index: number): number {
+        return Math.floor(index / 12) * 12;
+    }
+
+    function render(): void {
+        const hadFocus = body.contains(document.activeElement);
+        const start = pageStart(active);
+        const end = Math.min(start + 11, highest);
+        const first = toUtcDate(`${key(Math.max(start, lowest)).slice(0, 4)}-01-01`);
+        const final = toUtcDate(`${key(end).slice(0, 4)}-01-01`);
+        title.textContent = unit === 'month' ? yearFormat.format(first) : `${yearFormat.format(first)} – ${yearFormat.format(final)}`;
+        setDisabled(previous, start <= lowest || (min !== null && key(start) <= min));
+        setDisabled(next, end >= highest || (max !== null && key(end) >= max));
+        const rows: HTMLTableRowElement[] = [];
+        for (let row = 0; row < 12 / columns; row++) {
+            const tr = document.createElement('tr');
+            for (let column = 0; column < columns; column++) {
+                tr.append(cell(start + row * columns + column));
+            }
+            rows.push(tr);
+        }
+        body.replaceChildren(...rows);
+        if (hadFocus) {
+            activeCell()?.focus();
+        }
+    }
+
+    function setDisabled(control: HTMLButtonElement, isDisabled: boolean): void {
+        if (isDisabled) {
+            control.setAttribute('aria-disabled', 'true');
+        } else {
+            control.removeAttribute('aria-disabled');
+        }
+    }
+
+    function cell(index: number): HTMLTableCellElement {
+        const td = document.createElement('td');
+        if (index < lowest || index > highest) {
+            td.setAttribute('aria-disabled', 'true');
+            return td;
+        }
+        const date = toUtcDate(unit === 'month' ? `${key(index)}-01` : `${key(index)}-01-01`);
+        td.dataset['amValue'] = key(index);
+        td.tabIndex = index === active ? 0 : -1;
+        td.textContent = short.format(date);
+        td.setAttribute('aria-label', long.format(date));
+        if (key(index) === value) {
+            td.setAttribute('aria-selected', 'true');
+        }
+        if (key(index) === current) {
+            td.setAttribute('aria-current', 'date');
+        }
+        if (disabled(index)) {
+            td.setAttribute('aria-disabled', 'true');
+        }
+        return td;
+    }
+
+    function activeCell(): HTMLTableCellElement | null {
+        return body.querySelector<HTMLTableCellElement>(`td[data-am-value="${key(active)}"]`);
+    }
+
+    function go(index: number): void {
+        const target = clamp(index);
+        const samePage = pageStart(target) === pageStart(active);
+        active = target;
+        if (!samePage) {
+            render();
+        }
+        body.querySelectorAll<HTMLTableCellElement>('td').forEach(td => {
+            td.tabIndex = td.dataset['amValue'] === key(active) ? 0 : -1;
+        });
+        activeCell()?.focus();
+    }
+
+    function onPrevious(): void {
+        if (!previous.hasAttribute('aria-disabled')) {
+            active = clamp(pageStart(active) - 12);
+            render();
+        }
+    }
+
+    function onNext(): void {
+        if (!next.hasAttribute('aria-disabled')) {
+            active = clamp(pageStart(active) + 12);
+            render();
+        }
+    }
+
+    function onClick(event: MouseEvent): void {
+        const td = (event.target as Element).closest<HTMLTableCellElement>('td[data-am-value]');
+        const picked = td?.dataset['amValue'];
+        if (picked && body.contains(td) && !td.hasAttribute('aria-disabled')) {
+            onSelect(picked);
+        }
+    }
+
+    function onKeydown(event: KeyboardEvent): void {
+        const td = event.target instanceof HTMLTableCellElement ? event.target : null;
+        if (!td?.dataset['amValue'] || event.altKey || event.ctrlKey || event.metaKey) {
+            return;
+        }
+        const from = indexOf(td.dataset['amValue']);
+        if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            if (!td.hasAttribute('aria-disabled')) {
+                onSelect(td.dataset['amValue']);
+            }
+            return;
+        }
+        const rtl = isRtl(container) ? -1 : 1;
+        const column = (from - pageStart(from)) % columns;
+        const moves: Record<string, number> = {
+            ArrowLeft: -rtl,
+            ArrowRight: rtl,
+            ArrowUp: -columns,
+            ArrowDown: columns,
+            Home: -column,
+            End: columns - 1 - column,
+            PageUp: -12,
+            PageDown: 12,
+        };
+        const step = moves[event.key];
+        if (step !== undefined) {
+            event.preventDefault();
+            go(from + step);
+        }
+    }
+
+    return {
+        update(nextValue: string | null, nextMin: string | null, nextMax: string | null, nextCurrent: string): void {
+            value = nextValue;
+            min = nextMin;
+            max = nextMax;
+            current = nextCurrent;
+            closeYears();
+            active = clamp(indexOf(value ?? current));
+            render();
+        },
+        focus(): void {
+            activeCell()?.focus();
+        },
+        destroy(): void {
+            previous.removeEventListener('click', onPrevious);
+            next.removeEventListener('click', onNext);
+            body.removeEventListener('click', onClick);
+            body.removeEventListener('keydown', onKeydown);
+            stopSwipe();
+            closeYears();
+            head.remove();
+            table.remove();
+            container.classList.remove('am-calendar');
+            delete container.dataset['amPeriod'];
+        },
+    };
+}
+
+// ---------- swipe ----------
+
+const SWIPE_STEP = 50;
+
+/** Horizontal swipe with a finger: 1 goes forward, -1 back (mirrored in right to left). */
+function onSwipe(element: HTMLElement, step: (direction: 1 | -1) => void): () => void {
+    let start: { x: number; y: number } | null = null;
+    const down = (event: PointerEvent): void => {
+        start = event.pointerType === 'mouse' ? null : { x: event.clientX, y: event.clientY };
+    };
+    const up = (event: PointerEvent): void => {
+        if (!start) {
+            return;
+        }
+        const x = event.clientX - start.x;
+        const y = event.clientY - start.y;
+        start = null;
+        if (Math.abs(x) >= SWIPE_STEP && Math.abs(x) > Math.abs(y)) {
+            step((x < 0) !== isRtl(element) ? 1 : -1);
+        }
+    };
+    element.addEventListener('pointerdown', down);
+    element.addEventListener('pointerup', up);
+    return () => {
+        element.removeEventListener('pointerdown', down);
+        element.removeEventListener('pointerup', up);
     };
 }

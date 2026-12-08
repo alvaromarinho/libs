@@ -63,6 +63,9 @@ const release = lockScroll(dialog); // on every open
 - Chrome's close watcher closes a dialog on a second Esc with no interaction in between, without firing `cancel`: a guard against unsaved changes must also offer an explicit discard button.
 - `lockScroll(dialog)`: locks the page scroll until the dialog closes, keeping the scrollbar width. Nested dialogs share the lock. Calling it again for the same dialog returns the same release function; a `close` that arrives after a reopen in the same task is ignored. A dialog removed from the page while open fires no `close`: call the returned function on destroy.
 
+- `followViewport()`: while the phone keyboard is up, writes `--am-visible-height`, `--am-viewport-top` and `--am-keyboard-inset` on the root, and dialogs, sheets and panels stay above it. `lockScroll` already calls it. Returns the release function.
+- `swipeToClose(panel, handle, close)`: drag down on the handle (touch or pen) moves the panel and calls `close` past 80px. `.am-dialog-header` works as the handle of a `.am-sheet`.
+
 ## Table
 
 ```ts
@@ -96,6 +99,8 @@ table.destroy();
 - Only its own `thead` and `tbody` are created (after `caption` and `colgroup`); a `tfoot` or another `tbody` of the project stays. `destroy()` removes them.
 - Card mode (opt-in): `.am-table-cards` on the `.am-table-wrap` turns each row into a card below 36rem of the **wrapper** width, with the column label before each value (from `data-label`, kept out of the accessible name). The wrapper is required: size containment does not apply to table boxes. The table, its header cells and cells stay in the accessibility tree (Chromium and WebKit). Sorting is not offered in card mode.
 
+- `sortControl: true` (default false): in card mode the header is hidden, so a "Sort by" button with a menu takes its place on narrow wrappers. Label: `labels.sortBy`.
+
 ## Pagination
 
 ```ts
@@ -108,6 +113,8 @@ pageRange(3, 10, 25);   // { start: 21, end: 25 }, for "Showing 21–25 of 25"
 
 - `pages(current, total, span = 5)`: the first, the last and `span` pages around the current one; a gap that would hide a single page shows the page.
 - The markup is the project's: `<nav class="am-pagination" aria-label="…">` with buttons or links, `aria-current="page"` on the current one, `disabled` on previous or next at the edges and `aria-label` on icon-only buttons. The stylesheet gives every control a 24 px target (44 px with a coarse pointer).
+
+Compact mode (CSS only): mark the number and ellipsis items with `am-pagination-page`, leave the arrows unmarked and add one `am-pagination-status` item ("3 of 12") before the next arrow. Below 36rem the numbers give way to it.
 
 ## Calendar grid
 
@@ -134,6 +141,8 @@ grid.destroy();
 - The first day of the week comes from the locale (`Intl.Locale` week info, else CLDR data for the region); `firstDay` (1 = Monday … 7 = Sunday) overrides it.
 - `renderDay(date)` adds content after the day number (`Node`, or a string as text). In the plain grid it sits on the bottom edge of the cell, out of the flow, so the number never moves: use small marks (a dot, a letter). In the calendar with events the cell grows for it; `describeDay(date)` adds text to the day's accessible name, which hides that content.
 - Pure helpers for the same strings: `isDate`, `today`, `addDays`, `addMonths` (31/01 + 1 month = last day of February), `weekday`, `firstDayOfWeek`, `monthWeeks`, `moveDate`, `clampDate`, `resolveLocale`, `toUtcDate` (a `Date` at 00:00 UTC, for `Intl.DateTimeFormat` with `timeZone: 'UTC'`) and `isRtl(element)`.
+
+The title is a button: it opens the months of the year, and the title there opens the years (labels `previousYear` and `nextYear`; arrows of the years: `previousYears` and `nextYears`). On touch, a horizontal swipe changes the month.
 
 ## Calendar with events
 
@@ -202,6 +211,8 @@ function load(start: string, end: string): void {
 - The week starts on the locale's first day (`firstDay`, 1 = Monday … 7 = Sunday, overrides it). The Angular `ng-bs-calendar` always starts on Sunday: that is on purpose here. On a phone the caller picks `view: 'day'`; a week narrower than its seven columns need (about 46rem) scrolls sideways inside the grid, never the page.
 - `header` is a node placed before the title (a legend, a view switch). The color goes in `--am-event-color`; the side bar and the dot mix it with the text color (60%) to keep contrast in light and dark. Titles are text.
 
+On touch, an event shorter than 44px grows into the free time below it, never over the next event.
+
 ## Date picker
 
 ```html
@@ -237,6 +248,9 @@ picker.update({ min: '2026-11-01' });
 - `name` adds an `<input type="hidden">` with the value, for a native form. In a framework, bind the value through `onChange` and `update({ value })`.
 - `parseValue(text, mode, locale)` returns the value, `''` for empty text or `null`; `formatValue(value, mode, locale)` gives the text for the field.
 
+- `format(value)`: text of the chosen value on the button and in its accessible name (a billing cycle, a short month). `update({})` calls it again.
+- On touch it opens as a bottom panel that closes by dragging its top. `panel: false` keeps the popover.
+
 ## Input mask
 
 ```html
@@ -269,6 +283,8 @@ formatNumber(1234.5, { currency: 'BRL', locale: 'pt-BR' });       // 'R$ 1.234,5
 - The caret stays next to the same character on edits in the middle and on paste (formatted or raw text). Backspace or Delete next to a literal removes the nearest character instead of the literal; Backspace after a separator typed at the end removes just the separator. Text composed with an IME is formatted when the composition ends. `inputmode` follows the pattern (`numeric`, or `text` with `A`) and comes back on `destroy()`.
 - `createNumberInput` types from the right, as on a card machine (`1`, `12`, `123` give `0,01`, `0,12`, `1,23`), formatted with `Intl.NumberFormat`: `currency` (ISO code), `decimals` (default: the currency's, or 2), `prefix`/`suffix` for units, `locale`. Digits are 0–9 in any locale. The value is a number, `null` when empty; erasing down to zero empties the field. Digits of `prefix` and `suffix` (`m2`) are not part of the value. Paste replaces the value and reads the locale's decimal separator (`12,5` is 12.50 in `pt-BR`, `1.500` is 1500). `allowNegative: true` lets `-` toggle the sign and sets `inputmode="text"` (the iOS numeric and decimal keyboards have no minus). 15 digits at most, the precision of a JavaScript number: a 16th typed digit is refused. Without `value`, the field's text is the start (`1234.5` or `1.234,50`); a form reset goes back to it. `value` and `update({ value })` are rounded to `decimals`, made positive without `allowNegative` and become `null` past 15 digits; `onChange` tells when that changed what was passed, even before `createNumberInput` returns.
 - In a framework, bind through `onChange` and `update`, not the field's text: the text holds the mask.
+
+The masked field gets `data-am-field`: on touch the stylesheet keeps its text at 16px or more, so iOS does not zoom in.
 
 ## Combobox
 
@@ -315,6 +331,10 @@ const users = createCombobox(document.querySelector('#users'), {
 - Validation is the project's: `required` on the input works in single choice (the text is the chosen label), not with `multiple` (the input stays empty next to the chips); check `values().length`.
 - In a framework, bind through `onChange` and `update`, not the input's text.
 
+- On touch the list opens as a bottom panel with its own header and search. The field gets `inputmode="none"` and the list takes the focus, so the keyboard only rises when the search is tapped. `panel: false` keeps the popover. Labels: `close`, `search`.
+- `searchable: false`: for a short fixed list. The field takes no text (it is not `readonly`, so `required` still works), there is no search, and typing a letter jumps to the next item that starts with it.
+- `renderSelected(item)`: content of the chosen item (a color dot, a second line), drawn over the field in single choice and inside the chip in `multiple`.
+
 ## CSS
 
 ```css
@@ -338,6 +358,8 @@ const users = createCombobox(document.querySelector('#users'), {
 Drawer next to a fixed column on wider screens: render the content twice (a `<nav>` column shown from the breakpoint and the `.am-drawer` for small screens; in Angular, one `ng-template` used in both). A closed `<dialog>` shown as a column keeps the `dialog` role in the accessibility tree, so the library does not offer that.
 
 Selectors weigh one class (the component's); states and children sit in `:where()`. They beat the element rules of a CSS reset (Bootstrap's reboot) and lose to any project rule with a class loaded later. Tokens (all optional): `--am-bg`, `--am-bg-raised` (dialog, menu, toast and list: a lighter surface in dark mode), `--am-fg`, `--am-border-color`, `--am-border-width`, `--am-radius`, `--am-radius-lg`, `--am-shadow`, `--am-shadow-lg`, `--am-space`, `--am-dialog-width`, `--am-drawer-width`, `--am-menu-gap`, `--am-toast-width`, `--am-toast-z`, `--am-toast-progress`, `--am-toast-bg`, `--am-toast-fg`, `--am-toast-border`, `--am-toast-icon-color`, `--am-primary`, `--am-success`, `--am-danger`, `--am-warning`, `--am-info`, `--am-primary-fg`, `--am-muted`, `--am-hover`, `--am-active` (pressed, on touch), `--am-focus`, `--am-field-padding`, `--am-field-border-color`, `--am-disabled-bg`.
+
+- On `pointer: coarse`, `.am-menu` also opens as a bottom panel.
 
 ## Credits
 

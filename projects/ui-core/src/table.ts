@@ -22,6 +22,8 @@ export interface TableLabels {
     empty: string | (() => Node);
     loading: string;
     missing: string;
+    /** Button of the sort control of the card mode. */
+    sortBy: string;
 }
 
 export interface TableOptions<T> {
@@ -30,6 +32,8 @@ export interface TableOptions<T> {
     sort?: TableSort | null;
     loading?: boolean;
     onSort?: (sort: TableSort | null) => void;
+    /** In card mode (`.am-table-cards` on a narrow wrapper) the header is hidden: adds a "Sort by" menu. Default: false. */
+    sortControl?: boolean;
     labels?: Partial<TableLabels>;
 }
 
@@ -54,7 +58,9 @@ function accessibleName(element: Element): string {
     return element.getAttribute('aria-label') ?? element.textContent?.trim() ?? '';
 }
 
-const DEFAULT_LABELS: TableLabels = { empty: 'No data', loading: 'Loading…', missing: '—' };
+const DEFAULT_LABELS: TableLabels = { empty: 'No data', loading: 'Loading…', missing: '—', sortBy: 'Sort by' };
+
+let nextId = 0;
 
 const ARIA_SORT: Record<SortDirection, 'ascending' | 'descending'> = { asc: 'ascending', desc: 'descending' };
 
@@ -87,6 +93,47 @@ export function createTable<T>(table: HTMLTableElement, options: TableOptions<T>
     table.insertBefore(head, firstSection());
     table.insertBefore(body, firstSection(head));
     table.classList.add('am-table');
+    const sortBar = options.sortControl && columns.some(column => column.sortable && column.field) ? sortMenu() : null;
+
+    // ---------- sort control (card mode) ----------
+
+    function sortMenu(): HTMLElement {
+        const bar = document.createElement('div');
+        bar.className = 'am-table-sortbar';
+        const trigger = document.createElement('button');
+        trigger.type = 'button';
+        trigger.className = 'am-table-sortbar-button';
+        const menu = document.createElement('div');
+        menu.id = `am-table-sort-${++nextId}`;
+        menu.className = 'am-menu';
+        menu.popover = 'auto';
+        for (const column of columns) {
+            if (column.sortable && column.field) {
+                const item = document.createElement('button');
+                item.type = 'button';
+                item.dataset['amField'] = column.field;
+                item.textContent = column.label;
+                menu.append(item);
+            }
+        }
+        trigger.setAttribute('popovertarget', menu.id);
+        menu.addEventListener('click', event => {
+            const field = (event.target as Element).closest<HTMLButtonElement>('button')?.dataset['amField'];
+            if (field) {
+                menu.hidePopover?.();
+                applySort(field);
+            }
+        });
+        bar.append(trigger, menu);
+        table.before(bar);
+        return bar;
+    }
+
+    function applySort(field: string): void {
+        sort = nextSort(field);
+        paintSort();
+        options.onSort?.(sort);
+    }
 
     // ---------- header ----------
 
@@ -120,7 +167,22 @@ export function createTable<T>(table: HTMLTableElement, options: TableOptions<T>
         return tr;
     }
 
+    function arrow(field: string | undefined): string {
+        if (!sort || sort.field !== field) {
+            return '';
+        }
+        return sort.direction === 'asc' ? ' ↑' : ' ↓';
+    }
+
     function paintSort(): void {
+        if (sortBar) {
+            const column = sort ? columns.find(other => other.field === sort?.field) : undefined;
+            sortBar.querySelector('.am-table-sortbar-button')!.textContent = column ? `${labels.sortBy}: ${column.label}${arrow(column.field)}` : labels.sortBy;
+            sortBar.querySelectorAll<HTMLButtonElement>('.am-menu button').forEach(item => {
+                const isCurrent = sort?.field === item.dataset['amField'];
+                item.setAttribute('aria-pressed', String(isCurrent));
+            });
+        }
         head.querySelectorAll<HTMLButtonElement>('.am-table-sort').forEach(button => {
             const th = button.parentElement;
             if (!th) {
@@ -150,9 +212,7 @@ export function createTable<T>(table: HTMLTableElement, options: TableOptions<T>
         if (!field) {
             return;
         }
-        sort = nextSort(field);
-        paintSort();
-        options.onSort?.(sort);
+        applySort(field);
     };
 
     // ---------- body ----------
@@ -297,6 +357,7 @@ export function createTable<T>(table: HTMLTableElement, options: TableOptions<T>
             destroyed = true;
             head.removeEventListener('click', onHeadClick);
             body.removeEventListener('click', onBodyClick);
+            sortBar?.remove();
             head.remove();
             body.remove();
             table.classList.remove('am-table');

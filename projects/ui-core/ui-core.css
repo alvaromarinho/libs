@@ -68,7 +68,7 @@
 .am-dialog {
     inline-size: min(var(--am-dialog-width, 32rem), 100% - 2 * var(--am-space, 1rem));
     max-inline-size: none;
-    max-block-size: calc(100svh - 2 * var(--am-space, 1rem));
+    max-block-size: calc(var(--am-visible-height, 100svh) - 2 * var(--am-space, 1rem));
     border-radius: var(--am-radius-lg, 0.5rem);
 }
 
@@ -109,7 +109,7 @@
     margin-inline: 0 auto;
     inline-size: min(var(--am-drawer-width, 20rem), 85vw);
     max-inline-size: none;
-    block-size: 100svh;
+    block-size: var(--am-visible-height, 100svh);
     max-block-size: none;
     border-block: 0;
     border-inline-start: 0;
@@ -124,12 +124,17 @@
     padding-inline: 0 env(safe-area-inset-right);
 }
 
+/* Keyboard up (set by followViewport): dialogs and sheets stay inside the visible band. */
+:is(.am-dialog, .am-sheet) {
+    inset-block: var(--am-viewport-top, 0px) var(--am-keyboard-inset, 0px);
+}
+
 /* Bottom sheet: pinned to the bottom, rounded top corners, above the gesture bar. */
 .am-sheet {
     margin: auto 0 0;
     inline-size: 100%;
     max-inline-size: none;
-    max-block-size: calc(100svh - 2 * var(--am-space, 1rem));
+    max-block-size: calc(var(--am-visible-height, 100svh) - 2 * var(--am-space, 1rem));
     border-block-end: 0;
     border-inline: 0;
     border-radius: var(--am-radius-lg, 0.5rem) var(--am-radius-lg, 0.5rem) 0 0;
@@ -1646,6 +1651,277 @@
     /* 16px or more: below that, iOS zooms in on focus. */
     .am-combobox > :where(input) {
         font-size: max(16px, 1em);
+    }
+}
+
+/* =====================================================================
+   Bottom panel on touch: combobox list, date picker and menu
+   ===================================================================== */
+
+.am-panel-header {
+    display: none;
+}
+
+.am-panel .am-panel-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    flex: none;
+    padding: 0.5rem 0.75rem 0.25rem;
+    touch-action: none;
+}
+
+.am-panel-header :where(.am-panel-handle) {
+    flex-basis: 100%;
+    block-size: 0.25rem;
+    background: linear-gradient(var(--am-border-color, rgb(0 0 0 / 0.175)) 0 0) center / 2.5rem 100% no-repeat;
+}
+
+.am-panel-header :where(.am-panel-close) {
+    min-inline-size: 2.75rem;
+    min-block-size: 2.75rem;
+    margin-inline-start: auto;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 1.25rem;
+}
+
+.am-combobox-popup :where(.am-panel-search) {
+    flex: none;
+    margin: 0 0.75rem 0.5rem;
+    min-block-size: 2.75rem;
+    padding: 0.375rem 0.75rem;
+    border: var(--am-border-width, 1px) solid var(--am-border-color, rgb(0 0 0 / 0.175));
+    border-radius: var(--am-radius, 0.375rem);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: max(16px, 1em);
+}
+
+:is(.am-combobox-popup, .am-datepicker).am-panel {
+    position: fixed;
+    inset: auto 0 var(--am-keyboard-inset, 0px) 0;
+    position-area: none;
+    position-try-fallbacks: none;
+    inline-size: 100%;
+    min-inline-size: 0;
+    max-inline-size: none;
+    max-block-size: min(75svh, var(--am-visible-height, 100svh) - 1rem);
+    margin: 0;
+    border-inline: 0;
+    border-block-end: 0;
+    border-radius: var(--am-radius-lg, 0.5rem) var(--am-radius-lg, 0.5rem) 0 0;
+    padding-block-end: env(safe-area-inset-bottom);
+    transform-origin: bottom;
+}
+
+.am-combobox-popup.am-panel:popover-open {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+/* With a search the height does not jump while the list is filtered. */
+.am-combobox-popup.am-panel:has(> .am-panel-search) {
+    block-size: min(75svh, var(--am-visible-height, 100svh) - 1rem);
+}
+
+.am-combobox-popup.am-panel :where([role="listbox"]) {
+    flex: 1 1 auto;
+    min-block-size: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    outline: 0;
+}
+
+.am-datepicker.am-panel :where(.am-calendar) {
+    display: grid;
+    justify-items: stretch;
+}
+
+.am-datepicker.am-panel :where(.am-calendar-grid) {
+    inline-size: 100%;
+    table-layout: fixed;
+}
+
+.am-datepicker.am-panel .am-calendar :where(td) {
+    inline-size: auto;
+    min-inline-size: 0;
+}
+
+@media (pointer: coarse) {
+    .am-menu {
+        position: fixed;
+        inset: auto 0 0;
+        position-area: none;
+        position-try-fallbacks: none;
+        inline-size: 100%;
+        max-inline-size: none;
+        max-block-size: 75svh;
+        margin: 0;
+        border-radius: var(--am-radius-lg, 0.5rem) var(--am-radius-lg, 0.5rem) 0 0;
+        padding-block-end: env(safe-area-inset-bottom);
+    }
+}
+
+:is(.am-panel, .am-menu):popover-open::backdrop {
+    background: transparent;
+}
+
+.am-panel:popover-open::backdrop {
+    background: rgb(0 0 0 / 0.5);
+}
+
+@media (pointer: coarse) {
+    .am-menu:popover-open::backdrop {
+        background: rgb(0 0 0 / 0.5);
+    }
+}
+
+:where(html:has(.am-panel:popover-open)) {
+    overflow: hidden;
+}
+
+/* =====================================================================
+   Touch fields, calendar jump, card sort, compact pagination, short events
+   ===================================================================== */
+
+@media (pointer: coarse) {
+    /* 16px or more: below that, iOS zooms in on focus. */
+    input[data-am-field] {
+        font-size: max(16px, 1em);
+    }
+
+    .am-week .am-week-event {
+        min-block-size: min(2.75rem, calc(var(--am-room, 1) * var(--am-slot-height)));
+    }
+}
+
+/* Selected content drawn over the field: the input stays there, invisible, until there is text to type. */
+.am-combobox :where(.am-combobox-value) {
+    display: inline-flex;
+    flex: 1;
+    align-items: center;
+    gap: 0.5rem;
+    min-inline-size: 0;
+}
+
+.am-combobox :where(.am-combobox-value[hidden]) {
+    display: none;
+}
+
+.am-combobox[data-am-selected] > input {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    opacity: 0;
+    cursor: pointer;
+}
+
+.am-combobox[data-am-selected]:has(> input[aria-expanded="true"]:not([readonly], [inputmode="none"])) > input {
+    position: static;
+    opacity: 1;
+}
+
+.am-combobox[data-am-selected]:has(> input[aria-expanded="true"]:not([readonly], [inputmode="none"])) > .am-combobox-value {
+    display: none;
+}
+
+.am-combobox > :where(input[aria-autocomplete="none"]:not(:disabled)) {
+    cursor: pointer;
+}
+
+.am-calendar > [hidden] {
+    display: none;
+}
+
+.am-calendar :where(button.am-calendar-title) {
+    min-block-size: 2.25rem;
+    border: 0;
+    border-radius: var(--am-radius, 0.375rem);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+
+@media (hover: hover) {
+    .am-calendar :where(button.am-calendar-title:hover) {
+        background: var(--am-hover, rgb(0 0 0 / 0.06));
+    }
+}
+
+.am-calendar :where(button.am-calendar-title:focus-visible) {
+    outline: 2px solid var(--am-focus, Highlight);
+}
+
+.am-calendar :where(.am-calendar-grid td) {
+    touch-action: pan-y pinch-zoom;
+}
+
+@media (pointer: coarse) {
+    .am-calendar :where(button.am-calendar-title) {
+        min-block-size: 2.75rem;
+    }
+
+    /* Seven columns of 44px do not fit a 320px screen: they shrink only there. */
+    .am-calendar {
+        max-inline-size: 100%;
+    }
+
+    .am-calendar:where(:not([data-am-period])) :where(td) {
+        min-inline-size: 0;
+        inline-size: min(2.75rem, (100vw - 3rem) / 7);
+    }
+}
+
+.am-table-sortbar {
+    display: none;
+}
+
+.am-table-sortbar :where(.am-table-sortbar-button) {
+    min-block-size: 2.75rem;
+    margin-block-end: calc(var(--am-space, 1rem) / 2);
+    padding: 0.375rem 0.75rem;
+    border: var(--am-border-width, 1px) solid var(--am-border-color, rgb(0 0 0 / 0.175));
+    border-radius: var(--am-radius, 0.375rem);
+    background: var(--am-bg, Canvas);
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+}
+
+.am-table-sortbar :where(.am-menu button[aria-pressed="true"]) {
+    font-weight: 600;
+}
+
+@container am-table (width < 36rem) {
+    .am-table-cards .am-table-sortbar {
+        display: flex;
+        justify-content: flex-end;
+    }
+}
+
+/* Compact pagination: on a narrow screen the numbers give way to "3 of 12". */
+.am-pagination .am-pagination-status {
+    display: none;
+}
+
+@media (width < 36rem) {
+    .am-pagination:has(.am-pagination-status) .am-pagination-page {
+        display: none;
+    }
+
+    .am-pagination .am-pagination-status {
+        display: inline-flex;
+        align-items: center;
     }
 }
 

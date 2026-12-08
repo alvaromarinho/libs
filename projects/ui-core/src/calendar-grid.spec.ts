@@ -418,4 +418,17 @@ describe('createCalendarGrid', () => {
         expect(container.children).toHaveLength(0);
         expect(container.classList.contains('am-calendar')).toBe(false);
     });
+
+    it('tells the host when the title picks another month, and reset leaves the month list', () => {
+        const onMonthChange = vi.fn();
+        grid = createCalendarGrid(container, { month: '2026-12', onMonthChange });
+        container.querySelector<HTMLButtonElement>('button.am-calendar-title')!.click();
+        container.querySelector<HTMLElement>('td[data-am-value="2026-03"]')!.click();
+        expect(onMonthChange).toHaveBeenCalledWith('2026-03');
+
+        container.querySelector<HTMLButtonElement>('button.am-calendar-title')!.click();
+        grid.reset();
+        expect(container.querySelector('td[data-am-value]')).toBeNull();
+        expect(container.querySelector<HTMLElement>('.am-calendar-grid')!.hidden).toBe(false);
+    });
 });

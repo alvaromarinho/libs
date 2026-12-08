@@ -86,14 +86,129 @@ export function lockScroll(dialog: HTMLDialogElement): () => void {
     return release;
 }
 
+let releaseViewport: () => void = () => undefined;
+
 function lock(): void {
     const root = document.documentElement;
+    releaseViewport = followViewport();
     root.style.setProperty('--am-scrollbar-width', `${Math.max(window.innerWidth - root.clientWidth, 0)}px`);
     root.setAttribute('data-am-scroll-lock', '');
 }
 
 function unlock(): void {
     const root = document.documentElement;
+    releaseViewport();
     root.removeAttribute('data-am-scroll-lock');
     root.style.removeProperty('--am-scrollbar-width');
+}
+
+// ---------- visible viewport ----------
+
+// Below this, the difference is a browser toolbar and not a keyboard.
+const KEYBOARD_MIN = 100;
+const VIEWPORT_VARS = ['--am-visible-height', '--am-viewport-top', '--am-keyboard-inset'];
+let viewportUsers = 0;
+let stopViewport: () => void = () => undefined;
+
+/**
+ * While the keyboard is up, writes the visible band on the root element (`--am-visible-height`,
+ * `--am-viewport-top`, `--am-keyboard-inset`): iOS keeps the layout viewport at full height, so a dialog
+ * or sheet would stay under the keyboard. `lockScroll` already calls it. Returns the release function.
+ */
+export function followViewport(): () => void {
+    const view = window.visualViewport;
+    if (!view) {
+        return () => undefined;
+    }
+    if (viewportUsers++ === 0) {
+        const root = document.documentElement;
+        const clear = (): void => {
+            for (const name of VIEWPORT_VARS) {
+                root.style.removeProperty(name);
+            }
+        };
+        const apply = (): void => {
+            // Pinch zoom also shrinks the visual viewport; and iOS 26 may leave `offsetTop` set after the keyboard goes.
+            if (view.scale > 1.01 || window.innerHeight - view.height < KEYBOARD_MIN) {
+                clear();
+                return;
+            }
+            const values = [view.height, view.offsetTop, Math.max(window.innerHeight - view.height - view.offsetTop, 0)];
+            VIEWPORT_VARS.forEach((name, i) => root.style.setProperty(name, `${values[i]}px`));
+        };
+        view.addEventListener('resize', apply);
+        view.addEventListener('scroll', apply);
+        apply();
+        stopViewport = () => {
+            view.removeEventListener('resize', apply);
+            view.removeEventListener('scroll', apply);
+            clear();
+        };
+    }
+    let released = false;
+    return () => {
+        if (!released) {
+            released = true;
+            if (--viewportUsers === 0) {
+                stopViewport();
+            }
+        }
+    };
+}
+
+// ---------- swipe to close ----------
+
+const SWIPE_CLOSE = 80;
+
+export function isCoarse(): boolean {
+    return typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
+}
+
+/**
+ * Drag down on `handle` moves `panel` with the finger and calls `close` past the threshold.
+ * Touch and pen only; a press on a control inside the handle is left alone. The handle needs
+ * `touch-action: none` (`.am-dialog-header` and `.am-panel-header` have it). Returns the removal function.
+ */
+export function swipeToClose(panel: HTMLElement, handle: HTMLElement, close: () => void): () => void {
+    let start: number | null = null;
+    let distance = 0;
+    const reset = (): void => {
+        start = null;
+        distance = 0;
+        panel.style.removeProperty('translate');
+        panel.style.removeProperty('transition');
+    };
+    const down = (event: PointerEvent): void => {
+        if (event.pointerType === 'mouse' || (event.target as Element).closest('button, a, input')) {
+            return;
+        }
+        start = event.clientY;
+        handle.setPointerCapture?.(event.pointerId);
+    };
+    const move = (event: PointerEvent): void => {
+        if (start === null) {
+            return;
+        }
+        distance = Math.max(event.clientY - start, 0);
+        panel.style.transition = 'none';
+        panel.style.translate = `0 ${distance}px`;
+    };
+    const up = (): void => {
+        const isPast = start !== null && distance > SWIPE_CLOSE;
+        reset();
+        if (isPast) {
+            close();
+        }
+    };
+    handle.addEventListener('pointerdown', down);
+    handle.addEventListener('pointermove', move);
+    handle.addEventListener('pointerup', up);
+    handle.addEventListener('pointercancel', reset);
+    return () => {
+        handle.removeEventListener('pointerdown', down);
+        handle.removeEventListener('pointermove', move);
+        handle.removeEventListener('pointerup', up);
+        handle.removeEventListener('pointercancel', reset);
+        reset();
+    };
 }

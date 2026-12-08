@@ -22,6 +22,10 @@ export interface CalendarLabels {
     /** Shown in the list of a day with no events. */
     empty: string;
     allDay: string;
+    previousYear: string;
+    nextYear: string;
+    previousYears: string;
+    nextYears: string;
 }
 
 export interface CalendarRange {
@@ -67,6 +71,10 @@ export interface CalendarHandle<T extends CalendarEvent> {
 }
 
 const DEFAULT_LABELS: CalendarLabels = {
+    previousYear: 'Previous year',
+    nextYear: 'Next year',
+    previousYears: 'Previous years',
+    nextYears: 'Next years',
     previous: 'Previous month',
     next: 'Next month',
     count: count => (count === 1 ? '1 event' : `${count} events`),
@@ -123,7 +131,7 @@ export function createCalendar<T extends CalendarEvent>(container: HTMLElement, 
         today: todayDate,
         locale,
         firstDay,
-        labels: { previous: labels.previous, next: labels.next },
+        labels: { previous: labels.previous, next: labels.next, previousYear: labels.previousYear, nextYear: labels.nextYear, previousYears: labels.previousYears, nextYears: labels.nextYears },
         renderDay,
         describeDay,
         onSelect: date => {

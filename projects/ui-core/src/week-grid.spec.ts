@@ -397,4 +397,14 @@ describe('createWeekGrid', () => {
         expect(host.classList.contains('am-week')).toBe(false);
     });
 
+
+    it('gives a short event the free slots up to the next one, so it never grows over it', () => {
+        create({ events: [
+            { start: `${DAY}T09:00`, end: `${DAY}T09:15`, title: 'A' },
+            { start: `${DAY}T10:00`, end: `${DAY}T10:30`, title: 'B' },
+            { start: `${DAY}T10:30`, end: `${DAY}T11:00`, title: 'C' },
+        ] });
+        const rooms = [...host.querySelectorAll<HTMLElement>('.am-week-event')].map(button => button.style.getPropertyValue('--am-room'));
+        expect(rooms.slice(0, 2)).toEqual(['2', '1']);
+    });
 });

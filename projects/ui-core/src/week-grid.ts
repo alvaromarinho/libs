@@ -522,7 +522,7 @@ export function createWeekGrid<T extends CalendarEvent>(container: HTMLElement, 
                 }
                 for (const item of layouts[index].timed) {
                     if (slotIndex(item.from) === slots.indexOf(minute)) {
-                        slot.append(timedButton(item, minute));
+                        slot.append(timedButton(item, minute, layouts[index].timed));
                     }
                 }
                 line.append(slot);
@@ -588,11 +588,14 @@ export function createWeekGrid<T extends CalendarEvent>(container: HTMLElement, 
         return button;
     }
 
-    function timedButton(item: TimedItem<T>, slotStart: number): HTMLButtonElement {
+    function timedButton(item: TimedItem<T>, slotStart: number, day: readonly TimedItem<T>[]): HTMLButtonElement {
         const button = eventButton(item.event, period(item.event), 'am-week-event');
         const span = (item.to - item.from) / config.slotMinutes;
         button.style.setProperty('--am-top', String((item.from - slotStart) / config.slotMinutes));
         button.style.setProperty('--am-span', String(span));
+        // Free slots until the next event: on touch a short one grows into them and covers nothing.
+        const nextStart = Math.min(config.endMin, ...day.filter(other => other !== item && other.from >= item.to).map(other => other.from));
+        button.style.setProperty('--am-room', String((nextStart - item.from) / config.slotMinutes));
         button.style.setProperty('--am-col', String(item.column));
         button.style.setProperty('--am-cols', String(item.columns));
         if (span >= 2) {
