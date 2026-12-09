@@ -94,6 +94,7 @@ test.describe('grade de semana', () => {
         await expect(aviso).toHaveText('Carregando…');
         await expect(aviso).toHaveAttribute('role', 'status');
         await expect(page.locator('.am-week-scroll')).toBeHidden();
+        await page.getByRole('button', { name: 'Carregar' }).click();
         await expect(page.locator('.am-week-scroll')).toBeVisible();
         await expect(aviso).toBeHidden();
     });

@@ -48,9 +48,10 @@
                 document.querySelector('#intervalo').value = `${start} a ${end}`;
             },
         });
+        let carregando = false;
         document.querySelector('#carregar').addEventListener('click', () => {
-            grade.update({ loading: true });
-            setTimeout(() => grade.update({ loading: false }), 300);
+            carregando = !carregando;
+            grade.update({ loading: carregando });
         });
         document.querySelector('#dia').addEventListener('click', () => grade.update({ view: 'day' }));
     </script>
