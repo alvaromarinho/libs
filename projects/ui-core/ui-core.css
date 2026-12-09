@@ -1544,7 +1544,7 @@
     margin: auto;
     padding: 0.25rem 0;
     max-block-size: min(20rem, 50svh);
-    overflow-y: auto;
+    overflow: hidden auto;
     overscroll-behavior: contain;
     border: var(--am-border-width, 1px) solid var(--am-border-color, rgb(0 0 0 / 0.175));
     border-radius: var(--am-radius, 0.375rem);
@@ -1672,13 +1672,14 @@
 }
 
 .am-panel .am-panel-header {
+    position: relative;
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem;
+    justify-content: center;
     flex: none;
-    padding: 1rem 1rem 0.75rem;
+    padding: 1rem 3.25rem 0.75rem;
     line-height: 1.5;
+    text-align: center;
 }
 
 .am-panel-header :where(.am-panel-close) {
@@ -1686,8 +1687,12 @@
     place-items: center;
     min-inline-size: 2.75rem;
     min-block-size: 2.75rem;
-    /* The 44px target does not make the header taller than its title. */
-    margin: -0.625rem -0.625rem -0.625rem auto;
+    /* Out of the flow: the title stays centered and the 44px target does not make the header taller. */
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-end: 0.375rem;
+    translate: 0 -50%;
+    margin: 0;
     flex: none;
     padding: 0;
     border: 0;
@@ -1763,6 +1768,13 @@
     display: flex;
 }
 
+/* Fits its options, not the screen: a floor so a short list is not a sliver, the card width as the ceiling. */
+.am-combobox-popup.am-panel {
+    inline-size: fit-content;
+    min-inline-size: min(var(--am-panel-min-width, 16rem), 100% - var(--am-space, 1rem));
+    max-inline-size: min(var(--am-panel-width, 22rem), 100% - var(--am-space, 1rem));
+}
+
 /* The card is as tall as its list, up to the visible screen; from there only the list scrolls. */
 .am-combobox-popup.am-panel {
     padding: 0 0 0.5rem;
@@ -1783,7 +1795,7 @@
 .am-combobox-popup.am-panel :where([role="listbox"]) {
     flex: 1 1 auto;
     min-block-size: 0;
-    overflow-y: auto;
+    overflow: hidden auto;
     overscroll-behavior: contain;
     outline: 0;
 }

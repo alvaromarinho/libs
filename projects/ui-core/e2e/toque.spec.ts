@@ -21,11 +21,11 @@ test('combobox abre como cartão, sem focar a busca, e a escolha fecha', async (
     await expect(panel.locator('.am-panel-search')).not.toBeFocused();
     await expect(page.locator('#cidade')).toHaveAttribute('inputmode', 'none');
     await expectCard(page, '.am-combobox-popup.am-panel:popover-open');
-    // Centered, and the title is as far from the top as from the side.
+    // Centered, and so is the title.
     await expect.poll(() => panel.evaluate(element => {
         const card = element.getBoundingClientRect();
         const title = element.querySelector('strong')!.getBoundingClientRect();
-        return [Math.abs(card.top - (innerHeight - card.bottom)) <= 1, Math.abs((title.top - card.top) - (title.left - card.left)) <= 1];
+        return [Math.abs(card.top - (innerHeight - card.bottom)) <= 1, Math.abs((title.left + title.right) / 2 - (card.left + card.right) / 2) <= 1];
     })).toEqual([true, true]);
 
     await panel.locator('.am-panel-search').tap();
@@ -260,11 +260,38 @@ test('sem label, o cartão usa o aria-label como título; o seletor traduz o fec
     await expect(panel).toHaveCount(0);
 });
 
-test('--am-panel-width muda a largura do cartão', async ({ page }) => {
+test('--am-panel-width é o teto da largura do cartão', async ({ page }) => {
     await page.setViewportSize({ width: 700, height: 800 });
     await page.goto(`${base}/combobox.html`);
-    await page.evaluate(() => document.documentElement.style.setProperty('--am-panel-width', '18rem'));
-    await page.locator('#cidade').tap();
+    await page.evaluate(async path => {
+        const { createCombobox } = await import(`${path}/combobox.js`);
+        document.querySelector('main')!.insertAdjacentHTML('afterbegin', '<div class="am-combobox"><input id="largo"></div>');
+        createCombobox(document.querySelector('#largo'), { items: ['Uma opção com um texto bem comprido para esticar o cartão até o teto'], searchable: false });
+        document.documentElement.style.setProperty('--am-panel-width', '18rem');
+    }, '/projects/ui-core/dist');
+    await page.locator('#largo').tap();
     const panel = page.locator('.am-combobox-popup.am-panel:popover-open');
     await expect.poll(() => panel.evaluate(element => Math.round(element.getBoundingClientRect().width))).toBe(288);
+});
+
+test('o título vem do label ligado depois da criação, e o cartão se ajusta às opções', async ({ page }) => {
+    await page.goto(`${base}/combobox.html`);
+    await page.evaluate(async path => {
+        const { createCombobox } = await import(`${path}/combobox.js`);
+        document.querySelector('main')!.insertAdjacentHTML('afterbegin', '<div class="am-combobox"><input id="curto"></div><div class="am-combobox"><input id="largo"></div>');
+        createCombobox(document.querySelector('#curto'), { items: ['08:00', '09:00'], searchable: false });
+        createCombobox(document.querySelector('#largo'), { items: ['Uma opção com um texto bem comprido para esticar o cartão até o limite da tela do aparelho'], searchable: false });
+        document.querySelector('main')!.insertAdjacentHTML('afterbegin', '<label for="curto">Hora</label>');
+    }, '/projects/ui-core/dist');
+
+    const panel = page.locator('.am-combobox-popup.am-panel:popover-open');
+    await page.locator('#curto').tap();
+    await expect(panel.locator('.am-panel-header strong')).toHaveText('Hora');
+    const short = await expect.poll(() => panel.evaluate(element => element.getBoundingClientRect().width)).toBeGreaterThanOrEqual(255).then(() => panel.evaluate(element => element.getBoundingClientRect().width));
+    expect(short).toBeLessThan(300);
+    await page.touchscreen.tap(5, 5);
+    await expect(panel).toHaveCount(0);
+
+    await page.locator('#largo').tap();
+    await expect.poll(() => panel.evaluate(element => element.getBoundingClientRect().width)).toBeGreaterThan(short + 30);
 });

@@ -186,7 +186,9 @@ export function createCombobox<T>(input: HTMLInputElement, options: ComboboxOpti
     const listbox = document.createElement('div');
     listbox.id = `${id}-list`;
     listbox.setAttribute('role', 'listbox');
-    const name = input.labels?.[0]?.textContent?.trim() || input.getAttribute('aria-label') || undefined;
+    // Read on every open too: a framework may bind the label's `for` after this runs.
+    const fieldName = (): string | undefined => input.labels?.[0]?.textContent?.trim() || input.getAttribute('aria-label') || undefined;
+    const name = fieldName();
     if (name) {
         listbox.setAttribute('aria-label', name);
     }
@@ -597,6 +599,11 @@ export function createCombobox<T>(input: HTMLInputElement, options: ComboboxOpti
         }
         isOpen = true;
         isPanel = canPanel && (lastPointer ? lastPointer === 'touch' : isCoarse());
+        const currentName = fieldName();
+        heading.textContent = currentName ?? '';
+        if (currentName) {
+            listbox.setAttribute('aria-label', currentName);
+        }
         dress();
         popup.showPopover();
         isShown = true;

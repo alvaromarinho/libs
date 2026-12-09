@@ -235,3 +235,18 @@ test('no canto direito de baixo a lista abre para cima e cabe na tela', async ({
     expect(lista.x + lista.width).toBeLessThanOrEqual(tela.width);
     expect(lista.x).toBeGreaterThanOrEqual(0);
 });
+
+test('a lista no desktop não rola na horizontal, nem com a barra vertical e o item escolhido', async ({ page }) => {
+    await page.evaluate(async path => {
+        const { createCombobox } = await import(`${path}/combobox.js`);
+        document.querySelector('main')!.insertAdjacentHTML('afterbegin', '<div class="am-combobox" style="width: 7rem"><input id="hora"></div>');
+        const hours = Array.from({ length: 24 }, (_, hour) => `${String(hour).padStart(2, '0')}:00`);
+        createCombobox(document.querySelector('#hora'), { items: hours, searchable: false, values: ['16:00'] });
+    }, '/projects/ui-core/dist');
+    await page.locator('#hora').click();
+    const lista = await listaDe(page, '#hora');
+    await expect(lista).toBeVisible();
+    await parado(lista);
+    const medidas = await lista.evaluate(item => { const element = item.closest('.am-combobox-popup') ?? item; return { vertical: element.scrollHeight > element.clientHeight, horizontal: element.scrollWidth > element.clientWidth }; });
+    expect(medidas).toEqual({ vertical: true, horizontal: false });
+});
