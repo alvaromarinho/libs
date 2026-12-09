@@ -60,7 +60,19 @@ resetGuard(note: HTMLTextAreaElement): void {
     'dl-drawer': `<dialog #drawer class="am-drawer" data-am-side="start" aria-labelledby="drawer-title">...</dialog>
 <dialog class="am-drawer" data-am-side="end" aria-labelledby="drawer-end-title">...</dialog>
 <dialog #sheet class="am-sheet" aria-labelledby="sheet-title">...</dialog>
-<dialog #sheetTop class="am-sheet" data-am-side="top" aria-labelledby="sheet-top-title">...</dialog>`,
+<dialog #sheetTop class="am-sheet" data-am-side="top" aria-labelledby="sheet-top-title">...</dialog>
+
+<!-- no X dentro da alça, para sumir no toque -->
+<button type="button" class="btn-close" aria-label="Fechar" data-am-hide-on-swipe></button>
+
+// folha: arrasta o cabeçalho para baixo
+const offSheet = swipeToClose(sheet, sheet.querySelector('.am-dialog-header'), () => sheet.close());
+
+// gaveta: arrasta a própria gaveta para o lado dela
+const offDrawer = swipeToClose(drawer, drawer, () => drawer.close());
+
+// fora do lockScroll, para o painel ficar acima do teclado
+const release = followViewport();`,
 
     'dl-lock': `// sem trava: só dialog.showModal();
 

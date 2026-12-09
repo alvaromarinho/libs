@@ -1,5 +1,7 @@
 # ng-month-year-picker
 
+> **Maintenance mode:** only bug and security fixes. New projects: [`@alvaromarinho/ui-core`](https://www.npmjs.com/package/@alvaromarinho/ui-core).
+
 [![npm version](https://badge.fury.io/js/ng-month-year-picker.svg)](https://www.npmjs.com/package/ng-month-year-picker)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 

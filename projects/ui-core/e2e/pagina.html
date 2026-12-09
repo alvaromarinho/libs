@@ -63,7 +63,7 @@
     <dialog id="gaveta" class="am-drawer" aria-labelledby="gaveta-titulo">
         <div class="am-dialog-header">
             <h2 id="gaveta-titulo" class="am-dialog-title">Menu</h2>
-            <button type="button" class="btn-close" aria-label="Fechar" data-close></button>
+            <button type="button" class="btn-close" aria-label="Fechar" data-close data-am-hide-on-swipe></button>
         </div>
         <nav class="am-dialog-body" aria-label="Menu">
             <a href="#inicio" class="d-block">Início</a>
@@ -103,10 +103,12 @@
 
     <script type="module">
         import { configureToast, toast } from '/projects/ui-core/dist/toast.js';
-        import { lightDismiss, lockScroll } from '/projects/ui-core/dist/dialog.js';
+        import { lightDismiss, lockScroll, swipeToClose } from '/projects/ui-core/dist/dialog.js';
 
         configureToast({ regionLabel: 'Notificações', closeLabel: 'Fechar' });
         document.querySelectorAll('dialog').forEach(dialog => lightDismiss(dialog));
+        const drawer = document.getElementById('gaveta');
+        swipeToClose(drawer, drawer, () => drawer.close());
         document.querySelectorAll('[data-open]').forEach(button => {
             button.addEventListener('click', () => {
                 const dialog = document.getElementById(button.dataset.open);

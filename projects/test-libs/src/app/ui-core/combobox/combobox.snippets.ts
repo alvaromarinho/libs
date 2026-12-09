@@ -52,6 +52,23 @@ createCombobox<string>(input, {
     labels: { createError: 'Não foi possível adicionar' },
 });`,
 
+    'cb-toque': `// lista curta e fixa, sem busca
+createCombobox<string>(input, { items: repeats, searchable: false, clearable: false });
+
+createCombobox<Account>(input, {
+    items: accounts,
+    searchable: false,
+    label: account => account.name,
+    render: account => optionWithDot(account),
+    renderSelected: account => optionWithDot(account),
+});
+
+// sem cartão no toque
+createCombobox<string>(input, { items: tags, panel: false });
+
+// textos do cartão
+createCombobox<string>(input, { items: tags, labels: { close: 'Fechar', search: 'Pesquisar' } });`,
+
     'cb-estados': `const handle = createCombobox<City>(input, { items: cities, label: city => city.name, value: city => city.id });
 
 handle.update({ disabled: true });

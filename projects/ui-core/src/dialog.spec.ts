@@ -177,6 +177,7 @@ describe('swipeToClose', () => {
         const handle = panel.appendChild(document.createElement('div'));
         let closed = 0;
         const stop = swipeToClose(panel, handle, () => closed++);
+        expect(handle.hasAttribute('data-am-swipe-handle')).toBe(true);
 
         drag(handle, 40);
         drag(handle, 200, 'mouse');
@@ -185,7 +186,35 @@ describe('swipeToClose', () => {
         expect(closed).toBe(1);
         expect(panel.style.translate ?? '').toBe('');
         stop();
+        expect(handle.hasAttribute('data-am-swipe-handle')).toBe(false);
         drag(handle, 120);
         expect(closed).toBe(1);
+    });
+
+    it('gaveta: arrasta para o próprio lado e ignora rolagem vertical', () => {
+        const move = (target: HTMLElement, x: number, y: number) => {
+            for (const [type, clientX, clientY] of [['pointerdown', 0, 0], ['pointermove', x, y], ['pointerup', x, y]] as const) {
+                target.dispatchEvent(Object.assign(new MouseEvent(type, { bubbles: true, clientX, clientY }), { pointerType: 'touch', pointerId: 1 }));
+            }
+        };
+        const panel = document.body.appendChild(document.createElement('div'));
+        panel.className = 'am-drawer';
+        const link = panel.appendChild(document.createElement('a'));
+        let closed = 0;
+        const stop = swipeToClose(panel, panel, () => closed++);
+        expect(panel.getAttribute('data-am-swipe-handle')).toBe('x');
+
+        move(link, 120, 0);
+        move(link, -120, 200);
+        expect(closed).toBe(0);
+        move(link, -120, 0);
+        expect(closed).toBe(1);
+        panel.setAttribute('data-am-side', 'end');
+        move(link, -120, 0);
+        expect(closed).toBe(1);
+        move(link, 120, 0);
+        expect(closed).toBe(2);
+        stop();
+        panel.remove();
     });
 });

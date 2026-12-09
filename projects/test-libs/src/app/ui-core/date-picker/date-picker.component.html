@@ -4,7 +4,8 @@
 <p class="text-body-secondary">
     Campo de texto no formato do idioma, que aceita só os dígitos (o teclado numérico do iPhone não tem barra), e um botão
     que abre a grade num popover. O popover nunca abre no foco: no celular o teclado o cobriria. Valores são texto
-    (<code>AAAA-MM-DD</code>, <code>AAAA-MM</code> ou <code>AAAA</code>); data inválida avisa pelo <code>onChange</code> e pela validação nativa.
+    (<code>AAAA-MM-DD</code>, <code>AAAA-MM</code> ou <code>AAAA</code>); data inválida avisa pelo <code>onChange</code> e pela validação nativa. No toque a grade abre num cartão no centro, com o
+    <code>&lt;label&gt;</code> do campo como título e um X; <code>panel: false</code> mantém o popover.
 </p>
 
 <ui-page-index [sections]="sections" />
@@ -207,7 +208,8 @@
                 <tr><td><code>name</code></td><td>—</td><td>Cria <code>&lt;input type="hidden" name&gt;</code> com o valor.</td></tr>
                 <tr><td><code>popoverAfter</code></td><td>o botão</td><td>Onde o popover nasce; no <code>.input-group</code> do Bootstrap, passe o grupo.</td></tr>
                 <tr><td><code>todayButton</code></td><td><code>false</code></td><td>Atalho abaixo da grade que escolhe hoje (este mês, este ano, conforme o modo) e fecha. Fica desabilitado enquanto o valor estiver fora de <code>min</code> e <code>max</code>.</td></tr>
-                <tr><td><code>labels</code></td><td>inglês</td><td><code>open</code>, <code>previous</code>, <code>next</code>, <code>invalid</code>, <code>empty</code> e <code>today</code> (Today, This month, This year).</td></tr>
+                <tr><td><code>labels</code></td><td>inglês</td><td><code>open</code>, <code>previous</code>, <code>next</code>, <code>invalid</code>, <code>empty</code>, <code>close</code> (X do cartão) e <code>today</code> (Today, This month, This year).</td></tr>
+                <tr><td><code>panel</code></td><td><code>true</code></td><td>Cartão no toque; <code>false</code> mantém o popover.</td></tr>
                 <tr><td><code>onChange(value, {{ '{' }} invalid {{ '}' }})</code></td><td>—</td><td>Valor novo, ou <code>''</code> com <code>invalid: true</code> para texto que não é data.</td></tr>
                 <tr><td><code>parseValue</code>, <code>formatValue</code></td><td>—</td><td>Texto para valor (<code>null</code> se inválido) e valor para o texto do campo.</td></tr>
             </tbody>

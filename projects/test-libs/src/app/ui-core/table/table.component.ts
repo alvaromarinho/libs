@@ -159,6 +159,8 @@ export class TableExampleComponent {
                     { label: 'Prazo', field: 'term', align: 'end', format: value => this.term(value) },
                     { label: 'Ações', align: 'end', render: client => this.editButton(client), click: client => this.edit(client) },
                 ],
+                sortControl: true,
+                labels: { sortBy: 'Ordenar por' },
                 onSort: sort => {
                     this.cardSort.set(sort);
                     this.renderCards();

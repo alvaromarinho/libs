@@ -1,5 +1,7 @@
 # ng-collapse
 
+> **Maintenance mode:** only bug and security fixes. New projects: [`@alvaromarinho/ui-core`](https://www.npmjs.com/package/@alvaromarinho/ui-core).
+
 [![npm version](https://badge.fury.io/js/ng-collapse.svg)](https://www.npmjs.com/package/ng-collapse)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
@@ -37,7 +39,7 @@ yarn add ng-collapse
 
 ## 🚀 Usage
 
-### Method 1: Standalone Component (Angular 14+) ⚡ Recommended
+### Method 1: Standalone Component (Angular 18+) ⚡ Recommended
 
 **app.component.ts:**
 ```typescript
@@ -280,8 +282,8 @@ export class FaqComponent {
       answer: 'You can install it using npm install ng-collapse'
     },
     {
-      question: 'Is it compatible with Angular 17?',
-      answer: 'Yes! It works with Angular 14 through 18.'
+      question: 'Is it compatible with Angular 22?',
+      answer: 'Yes! 2.x works with Angular 18 through 22; Angular 14 to 17 stay on 1.x.'
     },
     {
       question: 'Can I customize the animation?',

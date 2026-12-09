@@ -1,4 +1,4 @@
-import { followViewport, isCoarse, swipeToClose } from './dialog.js';
+import { followViewport, isCoarse } from './dialog.js';
 
 // ---------- types ----------
 
@@ -40,7 +40,7 @@ export interface ComboboxOptions<T> {
     renderSelected?: (item: T) => Node | string;
     /** False for a short fixed list: the field takes no text (it works like a select). Default: true. */
     searchable?: boolean;
-    /** On touch, the list opens as a bottom panel and the keyboard waits for a tap on its search. Default: true. */
+    /** On touch, the list opens as a card over the page and the keyboard waits for a tap on its search. Default: true. */
     panel?: boolean;
     /** Group of the item; groups keep the order of their first item. */
     group?: (item: T) => string | null | undefined;
@@ -186,7 +186,7 @@ export function createCombobox<T>(input: HTMLInputElement, options: ComboboxOpti
     const listbox = document.createElement('div');
     listbox.id = `${id}-list`;
     listbox.setAttribute('role', 'listbox');
-    const name = input.labels?.[0]?.textContent?.trim();
+    const name = input.labels?.[0]?.textContent?.trim() || input.getAttribute('aria-label') || undefined;
     if (name) {
         listbox.setAttribute('aria-label', name);
     }
@@ -225,20 +225,17 @@ export function createCombobox<T>(input: HTMLInputElement, options: ComboboxOpti
         field.append(arrow);
     }
 
-    // ---------- touch panel ----------
+    // ---------- touch panel (a card) ----------
 
     const header = document.createElement('div');
     header.className = 'am-panel-header';
-    const handle = document.createElement('span');
-    handle.className = 'am-panel-handle';
     const heading = document.createElement('strong');
     heading.textContent = name ?? '';
     const closeButton = document.createElement('button');
     closeButton.type = 'button';
     closeButton.className = 'am-panel-close';
     closeButton.setAttribute('aria-label', labels.close);
-    closeButton.textContent = '×';
-    header.append(handle, heading, closeButton);
+    header.append(heading, closeButton);
     const search = document.createElement('input');
     search.type = 'search';
     search.className = 'am-panel-search';
@@ -247,7 +244,6 @@ export function createCombobox<T>(input: HTMLInputElement, options: ComboboxOpti
     search.setAttribute('aria-controls', listbox.id);
     search.setAttribute('autocomplete', 'off');
     search.setAttribute('enterkeyhint', 'done');
-    const stopSwipe = swipeToClose(popup, header, () => close());
 
     const shownValue = document.createElement('span');
     shownValue.className = 'am-combobox-value';
@@ -622,6 +618,10 @@ export function createCombobox<T>(input: HTMLInputElement, options: ComboboxOpti
         clearTimeout(timer);
         controller?.abort();
         controller = null;
+        // The exit still paints the card: without a fixed height it would grow as the keyboard leaves.
+        if (isPanel && popup.offsetHeight > 0) {
+            popup.style.blockSize = `${popup.offsetHeight}px`;
+        }
         releaseViewport();
         const focused = document.activeElement;
         if (isPanel && (focused === null || focused === document.body || popup.contains(focused))) {
@@ -651,9 +651,10 @@ export function createCombobox<T>(input: HTMLInputElement, options: ComboboxOpti
         options.onOpenChange?.(false);
     }
 
-    /** Popover next to the field, or bottom panel with its own header and search. Set on open: the exit keeps it. */
+    /** Popover next to the field, or card with its own header and search. Set on open: the exit keeps it. */
     function dress(): void {
         popup.popover = isPanel ? 'auto' : 'manual';
+        popup.style.removeProperty('block-size');
         popup.classList.toggle('am-panel', isPanel);
         search.value = '';
         header.remove();
@@ -990,7 +991,6 @@ export function createCombobox<T>(input: HTMLInputElement, options: ComboboxOpti
             field.removeEventListener('pointerdown', onFieldPointerDown);
             field.removeEventListener('focusout', onFocusOut);
             form?.removeEventListener('reset', onReset);
-            stopSwipe();
             popup.remove();
             shownValue.remove();
             field.removeAttribute('data-am-selected');

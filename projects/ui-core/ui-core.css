@@ -1655,7 +1655,7 @@
 }
 
 /* =====================================================================
-   Bottom panel on touch: combobox list, date picker and menu
+   Card on touch: combobox list and date picker
    ===================================================================== */
 
 .am-panel-header {
@@ -1664,35 +1664,60 @@
 
 .am-panel .am-panel-header {
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 0.5rem;
     flex: none;
-    padding: 0.5rem 0.75rem 0.25rem;
-    touch-action: none;
-}
-
-.am-panel-header :where(.am-panel-handle) {
-    flex-basis: 100%;
-    block-size: 0.25rem;
-    background: linear-gradient(var(--am-border-color, rgb(0 0 0 / 0.175)) 0 0) center / 2.5rem 100% no-repeat;
+    padding: 1rem 1rem 0.75rem;
+    line-height: 1.5;
 }
 
 .am-panel-header :where(.am-panel-close) {
+    display: grid;
+    place-items: center;
     min-inline-size: 2.75rem;
     min-block-size: 2.75rem;
-    margin-inline-start: auto;
+    /* The 44px target does not make the header taller than its title. */
+    margin: -0.625rem -0.625rem -0.625rem auto;
+    flex: none;
+    padding: 0;
     border: 0;
+    border-radius: var(--am-radius, 0.375rem);
     background: transparent;
     color: inherit;
-    font: inherit;
-    font-size: 1.25rem;
+}
+
+/* Same drawing and weight as Bootstrap's .btn-close, which the dialog headers use. */
+.am-panel-header :where(.am-panel-close)::before {
+    content: "";
+    inline-size: 1rem;
+    block-size: 1rem;
+    background: currentColor;
+    opacity: 0.5;
+    mask: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath d='M.293.293a1 1 0 0 1 1.414 0L8 6.586 14.293.293a1 1 0 1 1 1.414 1.414L9.414 8l6.293 6.293a1 1 0 0 1-1.414 1.414L8 9.414l-6.293 6.293a1 1 0 0 1-1.414-1.414L6.586 8 .293 1.707a1 1 0 0 1 0-1.414z'/%3e%3c/svg%3e") center / contain no-repeat;
+}
+
+.am-panel-header :where(.am-panel-close):active::before,
+.am-panel-header :where(.am-panel-close):focus-visible::before {
+    opacity: 1;
+}
+
+@media (hover: hover) {
+    .am-panel-header :where(.am-panel-close):hover::before {
+        opacity: 0.75;
+    }
+}
+
+@media (forced-colors: active) {
+    .am-panel-header :where(.am-panel-close)::before {
+        background: CanvasText;
+        opacity: 1;
+    }
 }
 
 .am-combobox-popup :where(.am-panel-search) {
     flex: none;
-    margin: 0 0.75rem 0.5rem;
+    margin: 0 1rem 0.5rem;
     min-block-size: 2.75rem;
     padding: 0.375rem 0.75rem;
     border: var(--am-border-width, 1px) solid var(--am-border-color, rgb(0 0 0 / 0.175));
@@ -1705,30 +1730,45 @@
 
 :is(.am-combobox-popup, .am-datepicker).am-panel {
     position: fixed;
-    inset: auto 0 var(--am-keyboard-inset, 0px) 0;
+    inset: var(--am-viewport-top, 0px) 0 var(--am-keyboard-inset, 0px) 0;
     position-area: none;
     position-try-fallbacks: none;
-    inline-size: 100%;
+    inline-size: min(var(--am-panel-width, 22rem), 100% - var(--am-space, 1rem));
+    block-size: fit-content;
     min-inline-size: 0;
     max-inline-size: none;
-    max-block-size: min(75svh, var(--am-visible-height, 100svh) - 1rem);
-    margin: 0;
-    border-inline: 0;
-    border-block-end: 0;
-    border-radius: var(--am-radius-lg, 0.5rem) var(--am-radius-lg, 0.5rem) 0 0;
-    padding-block-end: env(safe-area-inset-bottom);
-    transform-origin: bottom;
+    max-block-size: calc(var(--am-visible-height, 100svh) - max(1rem, env(safe-area-inset-top) + env(safe-area-inset-bottom)));
+    margin: auto;
+    border-radius: var(--am-radius-lg, 0.5rem);
+    transform-origin: center;
 }
 
-.am-combobox-popup.am-panel:popover-open {
-    display: flex;
+/* The layout does not depend on :popover-open: during the exit transition the card keeps `display: flex`,
+   and anything tied to the open state would fall apart on screen. */
+.am-combobox-popup.am-panel {
     flex-direction: column;
     overflow: hidden;
 }
 
-/* With a search the height does not jump while the list is filtered. */
-.am-combobox-popup.am-panel:has(> .am-panel-search) {
-    block-size: min(75svh, var(--am-visible-height, 100svh) - 1rem);
+.am-combobox-popup.am-panel:popover-open {
+    display: flex;
+}
+
+/* The card is as tall as its list, up to the visible screen; from there only the list scrolls. */
+.am-combobox-popup.am-panel {
+    padding: 0 0 0.5rem;
+}
+
+.am-combobox-popup.am-panel :where([role="option"], .am-combobox-group, .am-combobox-status:not(:empty)) {
+    padding-inline: 1rem;
+}
+
+.am-datepicker.am-panel {
+    padding: 0 0.75rem 0.75rem;
+}
+
+.am-datepicker.am-panel :where(.am-panel-header) {
+    margin-inline: -0.75rem;
 }
 
 .am-combobox-popup.am-panel :where([role="listbox"]) {
@@ -1754,22 +1794,7 @@
     min-inline-size: 0;
 }
 
-@media (pointer: coarse) {
-    .am-menu {
-        position: fixed;
-        inset: auto 0 0;
-        position-area: none;
-        position-try-fallbacks: none;
-        inline-size: 100%;
-        max-inline-size: none;
-        max-block-size: 75svh;
-        margin: 0;
-        border-radius: var(--am-radius-lg, 0.5rem) var(--am-radius-lg, 0.5rem) 0 0;
-        padding-block-end: env(safe-area-inset-bottom);
-    }
-}
-
-:is(.am-panel, .am-menu):popover-open::backdrop {
+.am-menu:popover-open::backdrop {
     background: transparent;
 }
 
@@ -1777,14 +1802,53 @@
     background: rgb(0 0 0 / 0.5);
 }
 
-@media (pointer: coarse) {
-    .am-menu:popover-open::backdrop {
-        background: rgb(0 0 0 / 0.5);
-    }
-}
-
 :where(html:has(.am-panel:popover-open)) {
     overflow: hidden;
+}
+
+/* =====================================================================
+   Swipe handle (marked by swipeToClose): grabber bar on touch
+   ===================================================================== */
+
+:where([data-am-swipe-handle=""]) {
+    position: relative;
+    touch-action: none;
+}
+
+/* Drawer: vertical scroll stays with the browser, the sideways drag is ours. */
+[data-am-swipe-handle="x"],
+[data-am-swipe-handle="x"] * {
+    touch-action: pan-y pinch-zoom;
+}
+
+@media (pointer: coarse) {
+    [data-am-swipe-handle=""]::before {
+        content: "";
+        position: absolute;
+        inset-block-start: 0.375rem;
+        inset-inline-start: calc(50% - 1.25rem);
+        inline-size: 2.5rem;
+        block-size: 0.25rem;
+        border-radius: 1rem;
+        background: var(--am-border-color, rgb(0 0 0 / 0.175));
+        pointer-events: none;
+    }
+
+    /* Close button that the drag makes redundant to the eye: still there for screen readers.
+       No reveal on focus: WebKit focuses it, as focus-visible, when a tap opens the dialog. Keyboards close with Esc. */
+    [data-am-swipe-handle] [data-am-hide-on-swipe] {
+        position: absolute !important;
+        inline-size: 1px !important;
+        block-size: 1px !important;
+        min-inline-size: 0 !important;
+        min-block-size: 0 !important;
+        margin: -1px !important;
+        padding: 0 !important;
+        border: 0 !important;
+        overflow: hidden !important;
+        clip-path: inset(50%) !important;
+        white-space: nowrap !important;
+    }
 }
 
 /* =====================================================================

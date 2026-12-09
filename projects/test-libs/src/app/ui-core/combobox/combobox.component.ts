@@ -19,6 +19,11 @@ interface Client {
     description: string;
 }
 
+interface Account {
+    name: string;
+    color: string;
+}
+
 const CITIES: City[] = [
     { id: 'bsb', name: 'Brasília', state: 'DF' },
     { id: 'gyn', name: 'Goiânia', state: 'GO' },
@@ -39,6 +44,12 @@ const CLIENTS: Client[] = [
     { code: 'cora', name: 'Cora Logística', description: 'Transporte e armazenagem' },
     { code: 'duna', name: 'Duna Consultoria', description: 'Assessoria financeira' },
 ];
+const REPEATS = ['Não repete', 'Semanal', 'Quinzenal', 'Mensal', 'Anual'];
+const ACCOUNTS: Account[] = [
+    { name: 'Carteira', color: 'text-success' },
+    { name: 'Banco', color: 'text-primary' },
+    { name: 'Cartão de crédito', color: 'text-danger' },
+];
 const USERS = ['Ana Souza', 'Mariana Lima', 'Bruno Alves', 'Juliana Rocha', 'Marcos Prado', 'Ana Beatriz Melo'];
 const TAGS = ['Urgente', 'Interno', 'Revisar', 'Arquivado'];
 const MANY = Array.from({ length: 300 }, (_, index) => `Município ${String(index + 1).padStart(3, '0')}`);
@@ -53,6 +64,8 @@ const WORST = [
 const TWELVE_TAGS = ['Urgente', 'Interno', 'Revisar', 'Arquivado', 'Financeiro', 'Jurídico', 'Comercial', 'Suporte', 'Contrato', 'Cobrança', 'Renovação', 'Auditoria'];
 
 const LABELS: Partial<ComboboxLabels> = {
+    close: 'Fechar',
+    search: 'Pesquisar',
     empty: 'Nenhum item encontrado',
     loading: 'Buscando…',
     error: 'Não foi possível carregar',
@@ -87,6 +100,7 @@ export class ComboboxExampleComponent {
         { id: 'cb-remota', label: 'Busca remota' },
         { id: 'cb-criar', label: 'Criar item' },
         { id: 'cb-estados', label: 'Estados' },
+        { id: 'cb-toque', label: 'Toque e lista curta' },
         { id: 'cb-formulario', label: 'Formulário' },
         { id: 'cb-codigo', label: 'Controle por código' },
         { id: 'cb-pior', label: 'Pior caso' },
@@ -130,6 +144,7 @@ export class ComboboxExampleComponent {
             this.makeRemote();
             this.makeCreate();
             this.makeStates();
+            this.makeTouch();
             this.makeForm();
             this.makeControlled();
             this.makeWorstCase();
@@ -302,6 +317,30 @@ export class ComboboxExampleComponent {
             },
         });
         this.make<City>('empty', { ...cityOptions, items: [] });
+    }
+
+    private makeTouch(): void {
+        this.make<string>('fixed', { items: REPEATS, searchable: false, clearable: false, values: [REPEATS[0]!], labels: LABELS });
+        this.make<Account>('color', {
+            items: ACCOUNTS,
+            label: account => account.name,
+            value: account => account.name,
+            searchable: false,
+            values: [ACCOUNTS[0]!.name],
+            render: account => this.accountOption(account),
+            renderSelected: account => this.accountOption(account),
+            labels: LABELS,
+        });
+        this.make<string>('popover', { items: TAGS, panel: false, labels: LABELS });
+    }
+
+    private accountOption(account: Account): Node {
+        const option = document.createElement('span');
+        const dot = document.createElement('i');
+        dot.className = `bi bi-circle-fill me-2 ${account.color}`;
+        dot.setAttribute('aria-hidden', 'true');
+        option.append(dot, account.name);
+        return option;
     }
 
     private makeForm(): void {

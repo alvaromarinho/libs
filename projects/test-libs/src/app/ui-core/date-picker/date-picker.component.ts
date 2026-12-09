@@ -20,7 +20,7 @@ interface Sample {
     label: string;
 }
 
-const LABELS = { previous: 'Anterior', next: 'Próximo', invalid: 'Data inválida', empty: 'Escolher', today: 'Hoje' };
+const LABELS = { previous: 'Anterior', next: 'Próximo', invalid: 'Data inválida', empty: 'Escolher', today: 'Hoje', close: 'Fechar' };
 const LOCALES: LocaleOption[] = [
     { locale: 'pt-BR', label: 'Português (Brasil)' },
     { locale: 'en-US', label: 'English (US)' },

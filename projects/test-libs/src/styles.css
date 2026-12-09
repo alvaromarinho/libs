@@ -148,7 +148,7 @@ demo-card h2 { scroll-margin-block-start: calc(var(--topbar-h) + 1.5rem); }
 }
 .demo-head { display: flex; align-items: center; justify-content: space-between; gap: .5rem; min-block-size: 3rem; }
 .demo-split { display: grid; grid-template-columns: minmax(0, 1fr); }
-.demo-split > .card-body { min-inline-size: 0; overflow-wrap: anywhere; }
+.demo-split > .card-body { min-inline-size: 0; overflow-wrap: break-word; }
 .demo-drawer { display: grid; grid-template: 0fr / minmax(0, 1fr); min-inline-size: 0; visibility: hidden; transition: grid-template-rows .3s ease, visibility 0s .3s; }
 .demo-open .demo-drawer { grid-template-rows: 1fr; visibility: visible; transition: grid-template-rows .3s ease; }
 .demo-clip { min-block-size: 0; overflow: hidden; }
@@ -188,6 +188,8 @@ demo-card h2 { scroll-margin-block-start: calc(var(--topbar-h) + 1.5rem); }
 .home-lead { max-inline-size: 46rem; color: var(--shell-muted); }
 .home-filters { display: flex; flex-wrap: wrap; gap: .75rem; margin-block-end: 1rem; }
 .home-search { max-inline-size: 22rem; min-block-size: 2.75rem; }
+.home-filters .segmented { flex-wrap: nowrap; max-inline-size: 100%; overflow-x: auto; }
+.home-filters .segmented button { flex: none; }
 .catalog { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 1rem; padding: 0; margin-block-end: 2rem; list-style: none; }
 .catalog-card { position: relative; display: flex; flex-direction: column; padding: 1rem; border: 1px solid var(--shell-line); border-radius: .75rem; background-color: var(--shell-card); }
 .catalog-card:focus-within { border-color: var(--shell-accent); }

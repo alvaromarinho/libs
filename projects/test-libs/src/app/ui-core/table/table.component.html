@@ -78,7 +78,7 @@
 <!-- Modo cartão -->
 <demo-card cardId="tb-cartao" heading="Modo cartão" [code]="snippets['tb-cartao']">
     <p class="small text-body-secondary">
-        O corte é pela largura do <strong>contêiner</strong>, não da janela: abaixo de 36rem cada linha vira um cartão, com o nome da coluna antes de cada valor. Sem ordenação nesse modo.
+        O corte é pela largura do <strong>contêiner</strong>, não da janela: abaixo de 36rem cada linha vira um cartão, com o nome da coluna antes de cada valor. O cabeçalho some; com <code>sortControl: true</code>, um botão "Ordenar por" com menu assume a ordenação.
     </p>
     <div class="d-flex flex-wrap gap-2 mb-3" role="group" aria-label="Largura do contêiner">
         @for (width of widths; track width.id) {
@@ -95,7 +95,7 @@
 <!-- Pior caso -->
 <demo-card cardId="tb-pior" heading="Pior caso" [code]="snippets['tb-pior']">
     <p class="small text-body-secondary">
-        Nomes longos quebram a linha; palavra sem espaço não estoura a coluna. Cem itens com 10 por página mostram as reticências; um item tem uma única página; sem itens aparece o vazio.
+        Nomes longos quebram a linha; palavra sem espaço não estoura a coluna. Cem itens com 10 por página mostram as reticências em tela larga (no celular, o modo compacto); um item tem uma única página; sem itens aparece o vazio.
     </p>
     <div class="d-flex flex-wrap gap-2 mb-3">
         <button type="button" class="btn btn-outline-secondary" (click)="setWorstMode('cem')">100 itens</button>
@@ -144,6 +144,7 @@
                 <tr><td><code>labels</code></td><td><code>No data</code>, <code>Loading…</code>, <code>—</code></td><td><code>empty</code> (texto ou função), <code>loading</code>, <code>missing</code>.</td></tr>
                 <tr><td><code>update({{ '{' }} rows, loading, sort {{ '}' }})</code></td><td>—</td><td>Troca as linhas; <code>sort</code> pinta o cabeçalho sem refazê-lo.</td></tr>
                 <tr><td><code>.am-table-wrap</code> + <code>.am-table-cards</code></td><td>—</td><td>Contêiner obrigatório; o modo cartão é opcional.</td></tr>
+                <tr><td><code>sortControl</code></td><td><code>false</code></td><td>Botão de ordenar no modo cartão; o texto vem de <code>labels.sortBy</code> (<code>Sort by</code>).</td></tr>
             </tbody>
         </table>
     </div>

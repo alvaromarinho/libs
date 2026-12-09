@@ -9,7 +9,7 @@
 
 <!-- Cálculo -->
 <demo-card cardId="pgc-calculo" heading="pages, pageCount e pageRange" [code]="snippets['pgc-calculo']">
-    <p class="small text-body-secondary">Mude os números: o resultado das três funções e o markup mudam juntos. Um intervalo que esconderia uma página só mostra essa página.</p>
+    <p class="small text-body-secondary">Mude os números: o resultado das três funções e o markup mudam juntos. Um intervalo que esconderia uma página só mostra essa página. Abaixo de 36rem de tela os números dão lugar a "3 de 12" (modo compacto, só CSS).</p>
     <div class="d-flex flex-wrap align-items-end gap-3 mb-3">
         <div>
             <label class="form-label small" for="pg-total">Itens</label>
@@ -56,6 +56,7 @@
                 <tr><td><code>pages(current, total, span)</code></td><td><code>span</code> 5</td><td>Primeira, última e a janela; <code>'…'</code> nos vãos.</td></tr>
                 <tr><td><code>pageCount(items, perPage)</code></td><td>—</td><td>Número de páginas, no mínimo 1.</td></tr>
                 <tr><td><code>pageRange(current, perPage, items)</code></td><td>—</td><td>Primeiro e último item da página, para "Mostrando 11–20 de 25".</td></tr>
+                <tr><td><code>.am-pagination-page</code>, <code>.am-pagination-status</code></td><td>—</td><td>Modo compacto: marque números e reticências com a primeira e ponha um item com a segunda antes da seta de avançar.</td></tr>
             </tbody>
         </table>
     </div>

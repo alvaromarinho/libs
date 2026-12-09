@@ -159,39 +159,67 @@ export function followViewport(): () => void {
 // ---------- swipe to close ----------
 
 const SWIPE_CLOSE = 80;
+const SWIPE_SLOP = 10;
 
 export function isCoarse(): boolean {
     return typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
 }
 
 /**
- * Drag down on `handle` moves `panel` with the finger and calls `close` past the threshold.
- * Touch and pen only; a press on a control inside the handle is left alone. The handle needs
- * `touch-action: none` (`.am-dialog-header` and `.am-panel-header` have it). Returns the removal function.
+ * Drag on `handle` moves `panel` with the finger and calls `close` past the threshold: down for a sheet,
+ * towards its own side for a `.am-drawer` (pass the drawer as both, so it can be dragged from anywhere).
+ * Touch and pen only; on a sheet a press on a control inside the handle is left alone. The handle is marked
+ * with `data-am-swipe-handle`, which `ui-core.css` uses for `touch-action`, the grabber bar of a sheet and
+ * `data-am-hide-on-swipe`. Returns the removal function.
  */
 export function swipeToClose(panel: HTMLElement, handle: HTMLElement, close: () => void): () => void {
-    let start: number | null = null;
+    const isSideways = panel.classList.contains('am-drawer');
+    const skipped = isSideways ? 'input, select, textarea' : 'button, a, input';
+    let start: { x: number; y: number } | null = null;
+    let direction = 1;
     let distance = 0;
+    let isDragging = false;
     const reset = (): void => {
         start = null;
         distance = 0;
+        isDragging = false;
         panel.style.removeProperty('translate');
         panel.style.removeProperty('transition');
     };
     const down = (event: PointerEvent): void => {
-        if (event.pointerType === 'mouse' || (event.target as Element).closest('button, a, input')) {
+        if (event.pointerType === 'mouse' || (event.target as Element).closest(skipped)) {
             return;
         }
-        start = event.clientY;
-        handle.setPointerCapture?.(event.pointerId);
+        start = { x: event.clientX, y: event.clientY };
+        if (isSideways) {
+            const towardsEnd = panel.getAttribute('data-am-side') === 'end';
+            direction = towardsEnd === (getComputedStyle(panel).direction !== 'rtl') ? 1 : -1;
+        } else {
+            handle.setPointerCapture?.(event.pointerId);
+        }
     };
     const move = (event: PointerEvent): void => {
         if (start === null) {
             return;
         }
-        distance = Math.max(event.clientY - start, 0);
+        if (isSideways && !isDragging) {
+            const across = Math.abs(event.clientX - start.x);
+            const along = Math.abs(event.clientY - start.y);
+            if (Math.max(across, along) < SWIPE_SLOP) {
+                return;
+            }
+            // Mostly vertical: it is a scroll of the drawer's own list.
+            if (along > across) {
+                reset();
+                return;
+            }
+            // Only now: capturing on press would take the click away from the links.
+            handle.setPointerCapture?.(event.pointerId);
+        }
+        isDragging = true;
+        distance = Math.max(isSideways ? (event.clientX - start.x) * direction : event.clientY - start.y, 0);
         panel.style.transition = 'none';
-        panel.style.translate = `0 ${distance}px`;
+        panel.style.translate = isSideways ? `${distance * direction}px 0` : `0 ${distance}px`;
     };
     const up = (): void => {
         const isPast = start !== null && distance > SWIPE_CLOSE;
@@ -200,11 +228,13 @@ export function swipeToClose(panel: HTMLElement, handle: HTMLElement, close: () 
             close();
         }
     };
+    handle.setAttribute('data-am-swipe-handle', isSideways ? 'x' : '');
     handle.addEventListener('pointerdown', down);
     handle.addEventListener('pointermove', move);
     handle.addEventListener('pointerup', up);
     handle.addEventListener('pointercancel', reset);
     return () => {
+        handle.removeAttribute('data-am-swipe-handle');
         handle.removeEventListener('pointerdown', down);
         handle.removeEventListener('pointermove', move);
         handle.removeEventListener('pointerup', up);

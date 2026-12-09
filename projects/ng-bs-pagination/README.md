@@ -1,5 +1,7 @@
 # ng-bs-pagination
 
+> **Maintenance mode:** only bug and security fixes. New projects: [`@alvaromarinho/ui-core`](https://www.npmjs.com/package/@alvaromarinho/ui-core).
+
 [![npm version](https://badge.fury.io/js/ng-bs-pagination.svg)](https://www.npmjs.com/package/ng-bs-pagination)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 

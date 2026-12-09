@@ -1,10 +1,12 @@
 import { createCalendarGrid, createPeriodGrid, isDate, resolveLocale, toUtcDate, today } from './calendar-grid.js';
 import type { CalendarGridHandle, PeriodGrid, Weekday } from './calendar-grid.js';
-import { isCoarse, swipeToClose } from './dialog.js';
+import { isCoarse } from './dialog.js';
 
 export type DatePickerMode = 'date' | 'month' | 'year';
 
 export interface DatePickerLabels {
+    /** Button that closes the touch card. */
+    close: string;
     /** Name of the popover and start of the button's name. */
     open: string;
     previous: string;
@@ -79,9 +81,9 @@ export interface DatePickerHandle {
 }
 
 const DEFAULT_LABELS: Record<DatePickerMode, DatePickerLabels> = {
-    date: { open: 'Choose date', previous: 'Previous month', next: 'Next month', invalid: 'Enter a valid date', empty: 'Choose date', today: 'Today', previousYear: 'Previous year', nextYear: 'Next year', previousYears: 'Previous years', nextYears: 'Next years' },
-    month: { open: 'Choose month', previous: 'Previous year', next: 'Next year', invalid: 'Enter a valid month', empty: 'Choose month', today: 'This month', previousYear: 'Previous year', nextYear: 'Next year', previousYears: 'Previous years', nextYears: 'Next years' },
-    year: { open: 'Choose year', previous: 'Previous years', next: 'Next years', invalid: 'Enter a valid year', empty: 'Choose year', today: 'This year', previousYear: 'Previous year', nextYear: 'Next year', previousYears: 'Previous years', nextYears: 'Next years' },
+    date: { open: 'Choose date', previous: 'Previous month', next: 'Next month', invalid: 'Enter a valid date', empty: 'Choose date', today: 'Today', close: 'Close', previousYear: 'Previous year', nextYear: 'Next year', previousYears: 'Previous years', nextYears: 'Next years' },
+    month: { open: 'Choose month', previous: 'Previous year', next: 'Next year', invalid: 'Enter a valid month', empty: 'Choose month', today: 'This month', close: 'Close', previousYear: 'Previous year', nextYear: 'Next year', previousYears: 'Previous years', nextYears: 'Next years' },
+    year: { open: 'Choose year', previous: 'Previous years', next: 'Next years', invalid: 'Enter a valid year', empty: 'Choose year', today: 'This year', close: 'Close', previousYear: 'Previous year', nextYear: 'Next year', previousYears: 'Previous years', nextYears: 'Next years' },
 };
 
 // Year 0 is 1 BC in Intl; years 0001 to 9999 keep four digits both ways. The grid stops at 9999-12-31.
@@ -242,14 +244,19 @@ export function createDatePicker(options: DatePickerOptions): DatePickerHandle {
     popover.className = 'am-datepicker';
     popover.popover = 'auto';
     popover.setAttribute('role', 'dialog');
+    const title = (input?.labels?.[0] ?? button.labels?.[0])?.textContent?.trim() || labels.open;
     popover.setAttribute('aria-label', labels.open);
     const header = document.createElement('div');
     header.className = 'am-panel-header';
-    const handle = document.createElement('span');
-    handle.className = 'am-panel-handle';
-    header.append(handle);
+    const heading = document.createElement('strong');
+    heading.textContent = title;
+    const closeButton = document.createElement('button');
+    closeButton.type = 'button';
+    closeButton.className = 'am-panel-close';
+    closeButton.setAttribute('aria-label', labels.close);
+    closeButton.addEventListener('click', () => popover.hidePopover());
+    header.append(heading, closeButton);
     popover.append(header);
-    const stopSwipe = swipeToClose(popover, header, () => popover.hidePopover());
     let lastPointer: string | null = null;
     button.addEventListener('pointerdown', onPointerDown);
     button.addEventListener('keydown', onButtonKey);
@@ -408,7 +415,9 @@ export function createDatePicker(options: DatePickerOptions): DatePickerHandle {
         // beforetoggle is synchronous; toggle is queued, so open() and close() in the same task need this.
         isOpen = (event as ToggleEvent).newState === 'open';
         if (isOpen) {
-            popover.classList.toggle('am-panel', options.panel !== false && (lastPointer ? lastPointer === 'touch' : isCoarse()));
+            const isPanel = options.panel !== false && (lastPointer ? lastPointer === 'touch' : isCoarse());
+            popover.classList.toggle('am-panel', isPanel);
+            popover.setAttribute('aria-label', isPanel ? title : labels.open);
             grid?.reset();
             refreshGrid();
         }
@@ -501,7 +510,6 @@ export function createDatePicker(options: DatePickerOptions): DatePickerHandle {
                 popover.hidePopover();
             }
             todayControl?.removeEventListener('click', onToday);
-            stopSwipe();
             button.removeEventListener('pointerdown', onPointerDown);
             button.removeEventListener('keydown', onButtonKey);
             input?.removeAttribute('data-am-field');

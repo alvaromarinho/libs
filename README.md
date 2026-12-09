@@ -1,8 +1,24 @@
-# Angular Libs by Alvaro Marinho
+# UI libs by Alvaro Marinho
 
-A collection of Angular libraries for common UI needs, compatible with **Angular 14–21**.
+UI libraries published on npm, in two families. Demo with every example: https://libs.alvaromarinho.com.br/
 
-## Libraries
+## `@alvaromarinho/ui-*` (current)
+
+Plain TypeScript and CSS on top of native HTML (`<dialog>`, popover, `<details>`). No framework and no dependencies, so they work in Angular or any other project. New features go here.
+
+| Package | npm | Description |
+|---------|-----|-------------|
+| [@alvaromarinho/ui-core](https://github.com/alvaromarinho/libs/tree/master/projects/ui-core) | [![npm](https://img.shields.io/npm/v/@alvaromarinho/ui-core.svg)](https://www.npmjs.com/package/@alvaromarinho/ui-core) | Toast, dialog (drawer, sheet, menu), table, pagination, calendar grid, calendar with events, week grid, date picker, input mask and combobox, plus a neutral stylesheet. One entry point per piece |
+| [@alvaromarinho/ui-bootstrap](https://github.com/alvaromarinho/libs/tree/master/projects/ui-bootstrap) | [![npm](https://img.shields.io/npm/v/@alvaromarinho/ui-bootstrap.svg)](https://www.npmjs.com/package/@alvaromarinho/ui-bootstrap) | Bootstrap 5.3 skin for ui-core, CSS only |
+
+```bash
+npm install @alvaromarinho/ui-core
+npm install @alvaromarinho/ui-bootstrap   # only in Bootstrap projects
+```
+
+## Angular libraries (`ng-*`, maintenance)
+
+Frozen: only bug and security fixes. For new projects, use `ui-core`.
 
 ### Angular only
 
@@ -24,7 +40,7 @@ A collection of Angular libraries for common UI needs, compatible with **Angular
 
 ## Compatibility
 
-All libraries support **Angular 14–21** and are available as **standalone components** or **NgModules**.
+The `ng-*` libraries 2.x support **Angular 18–22** and are available as **standalone components** or **NgModules**; Angular 14 to 17 stay on 1.x. `ui-core` does not depend on a framework; it targets browsers with Baseline Widely features, iOS 17.0 and later.
 
 ## Development
 
@@ -44,7 +60,8 @@ Runs `scripts/build-all.sh`, building every library plus `test-libs`. The librar
 
 ### Build individually
 ```bash
-ng build <library-name>
+ng build <library-name>                 # Angular library
+cd projects/ui-core && npm run build     # plain npm package
 ```
 
 ### Watch mode
@@ -63,11 +80,12 @@ Runs `scripts/test-all.sh` for every library whose local version is not on npm y
 
 ### Before publishing
 - Update version in `package.json`
-- Build the library: `ng build <library-name>`
+- Build the library (see above)
 
 ### Publish a single library
 ```bash
-cd dist/<library-name>
+cd dist/<library-name>      # Angular library
+cd projects/ui-core         # plain npm package, published from its own folder
 npm publish
 ```
 

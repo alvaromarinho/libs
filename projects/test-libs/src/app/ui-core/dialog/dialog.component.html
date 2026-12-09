@@ -1,5 +1,5 @@
 <page-header />
-<ui-page-intro entry="@alvaromarinho/ui-core/dialog" names="lightDismiss, lockScroll" />
+<ui-page-intro entry="@alvaromarinho/ui-core/dialog" names="lightDismiss, lockScroll, followViewport, swipeToClose" />
 
 <p class="text-body-secondary">
     Cada tela tem o próprio <code>&lt;dialog&gt;</code> e chama <code>showModal()</code>: o navegador cuida do foco, do Esc
@@ -37,7 +37,7 @@
 
 <!-- Gaveta e folha -->
 <demo-card cardId="dl-drawer" heading="Gaveta lateral e folha" [code]="snippets['dl-drawer']">
-    <p class="small text-body-secondary">O mesmo <code>&lt;dialog&gt;</code> com outra classe: <code>.am-drawer</code> (<code>data-am-side="start|end"</code>) e <code>.am-sheet</code> (<code>data-am-side="top"</code> prende no topo). Em celular a folha respeita a área segura.</p>
+    <p class="small text-body-secondary">O mesmo <code>&lt;dialog&gt;</code> com outra classe: <code>.am-drawer</code> (<code>data-am-side="start|end"</code>) e <code>.am-sheet</code> (<code>data-am-side="top"</code> prende no topo). Em celular a folha respeita a área segura; a inferior fecha arrastando o topo, onde aparece o traço, e a gaveta arrastando para o próprio lado (<code>swipeToClose</code>). Na folha e na primeira gaveta o X só some da vista no toque (<code>data-am-hide-on-swipe</code>).</p>
     <div class="d-flex flex-wrap gap-2">
         <button type="button" class="btn btn-outline-secondary" (click)="open(drawer)">Gaveta à esquerda</button>
         <button type="button" class="btn btn-outline-secondary" (click)="open(drawerEnd)">Gaveta à direita</button>
@@ -128,6 +128,7 @@
                 <tr><td>Dialog</td><td><kbd>Tab</kbd></td><td>Anda só dentro dele; o fundo fica inerte.</td></tr>
                 <tr><td>Dialog</td><td>Toque fora</td><td>Fecha, com <code>lightDismiss</code>; só conta se o toque começa e termina fora.</td></tr>
                 <tr><td>Menu e dica</td><td><kbd>Enter</kbd> ou <kbd>Espaço</kbd></td><td>Abre; <kbd>Esc</kbd> fecha e devolve o foco ao botão.</td></tr>
+                <tr><td>Folha inferior e gaveta</td><td>Arrastar (toque ou caneta)</td><td>Passando de 80 px, fecha: a folha para baixo, a gaveta para o próprio lado.</td></tr>
                 <tr><td>Detalhes</td><td><kbd>Enter</kbd> ou <kbd>Espaço</kbd></td><td>Abre ou fecha o <code>summary</code> focado.</td></tr>
             </tbody>
         </table>
@@ -141,13 +142,16 @@
             <caption class="visually-hidden">Classes e funções do dialog</caption>
             <thead><tr><th scope="col">Nome</th><th scope="col">Efeito</th></tr></thead>
             <tbody>
-                <tr><td><code>.am-dialog</code> (<code>-header</code>, <code>-title</code>, <code>-body</code>, <code>-footer</code>)</td><td>Modal centralizado, com no máximo a altura útil; passando disso, rola por inteiro.</td></tr>
+                <tr><td><code>.am-dialog</code> (<code>-header</code>, <code>-title</code>, <code>-body</code>, <code>-footer</code>)</td><td>Modal centralizado, com no máximo a altura útil; passando disso, só o <code>-body</code> rola.</td></tr>
                 <tr><td><code>.am-drawer</code> + <code>data-am-side</code></td><td>Gaveta lateral em altura total (<code>start</code> ou <code>end</code>).</td></tr>
                 <tr><td><code>.am-sheet</code> + <code>data-am-side="top"</code></td><td>Folha inferior; com <code>top</code>, presa no topo.</td></tr>
                 <tr><td><code>.am-menu</code>, <code>.am-tip</code></td><td>Menu e dica em <code>popover</code>, ancorados ao botão.</td></tr>
                 <tr><td><code>details.am-details</code></td><td>Seta que gira e altura animada onde o navegador permite.</td></tr>
                 <tr><td><code>lightDismiss(dialog)</code></td><td>Fecha ao tocar fora. Devolve a função que remove os ouvintes.</td></tr>
                 <tr><td><code>lockScroll(dialog)</code></td><td>Trava a rolagem da página até fechar. Devolve a função de soltar.</td></tr>
+                <tr><td><code>swipeToClose(panel, handle, close)</code></td><td>Arrastar a alça fecha. Na folha, passe o cabeçalho (no toque aparece o traço); na gaveta, passe a própria gaveta como <code>panel</code> e <code>handle</code>. Devolve a função que remove.</td></tr>
+                <tr><td><code>data-am-hide-on-swipe</code></td><td>No botão de fechar dentro da alça: some da vista no toque; leitor de tela e teclado continuam. Não use onde um arrasto sem querer perde o que foi digitado.</td></tr>
+                <tr><td><code>followViewport()</code></td><td>Com o teclado do celular aberto, dialog, folha e cartão ficam acima dele. O <code>lockScroll</code> já chama. Devolve a função de soltar.</td></tr>
             </tbody>
         </table>
     </div>
@@ -275,7 +279,7 @@
 <dialog #drawer class="am-drawer" data-am-side="start" aria-labelledby="drawer-title">
     <div class="am-dialog-header">
         <h2 id="drawer-title" class="am-dialog-title">Menu</h2>
-        <button type="button" class="btn-close" aria-label="Fechar" (click)="drawer.close()"></button>
+        <button type="button" class="btn-close" aria-label="Fechar" data-am-hide-on-swipe (click)="drawer.close()"></button>
     </div>
     <nav class="am-dialog-body nav flex-column" aria-label="Menu da gaveta">
         <a class="nav-link px-0" href="#" (click)="$event.preventDefault(); drawer.close()">Início</a>
@@ -305,7 +309,7 @@
 <dialog #sheet class="am-sheet" aria-labelledby="sheet-title">
     <div class="am-dialog-header">
         <h2 id="sheet-title" class="am-dialog-title">Tarefa de hoje</h2>
-        <button type="button" class="btn-close" aria-label="Fechar" (click)="sheet.close()"></button>
+        <button type="button" class="btn-close" aria-label="Fechar" data-am-hide-on-swipe (click)="sheet.close()"></button>
     </div>
     <div class="am-dialog-body d-grid gap-2">
         <button type="button" class="btn btn-primary" (click)="save(sheet)">Marcar como feita</button>

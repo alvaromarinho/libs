@@ -7,20 +7,26 @@ const bottomOf = (page: Page, selector: string) => page.locator(selector).evalua
     return { left: box.left, right: box.right, bottom: Math.round(box.bottom), width: innerWidth, height: innerHeight };
 });
 
-// The panel enters from scale(.97): wait for it to rest against the three edges.
-const expectDocked = (page: Page, selector: string) => expect.poll(async () => {
+// The card enters from scale(.97): wait for it to rest with equal side margins and clear of the bottom.
+const expectCard = (page: Page, selector: string) => expect.poll(async () => {
     const box = await bottomOf(page, selector);
-    return [Math.round(box.left), box.width - Math.round(box.right), box.height - box.bottom];
-}).toEqual([0, 0, 0]);
+    return Math.abs(box.left - (box.width - box.right)) <= 1 && box.left >= 4 && box.height - box.bottom >= 4;
+}).toBe(true);
 
-test('combobox abre como painel, sem focar a busca, e a escolha fecha', async ({ page }) => {
+test('combobox abre como cartão, sem focar a busca, e a escolha fecha', async ({ page }) => {
     await page.goto(`${base}/combobox.html`);
     await page.locator('#cidade').tap();
     const panel = page.locator('.am-combobox-popup.am-panel:popover-open');
     await expect(panel).toBeVisible();
     await expect(panel.locator('.am-panel-search')).not.toBeFocused();
     await expect(page.locator('#cidade')).toHaveAttribute('inputmode', 'none');
-    await expectDocked(page, '.am-combobox-popup.am-panel:popover-open');
+    await expectCard(page, '.am-combobox-popup.am-panel:popover-open');
+    // Centered, and the title is as far from the top as from the side.
+    await expect.poll(() => panel.evaluate(element => {
+        const card = element.getBoundingClientRect();
+        const title = element.querySelector('strong')!.getBoundingClientRect();
+        return [Math.abs(card.top - (innerHeight - card.bottom)) <= 1, Math.abs((title.top - card.top) - (title.left - card.left)) <= 1];
+    })).toEqual([true, true]);
 
     await panel.locator('.am-panel-search').tap();
     await panel.locator('.am-panel-search').fill('camp');
@@ -40,7 +46,7 @@ test('toque no cabeçalho não fecha; Fechar e toque fora fecham', async ({ page
 
     await page.locator('#cidade').tap();
     await expect(panel).toBeVisible();
-    await page.touchscreen.tap(20, 20);
+    await page.touchscreen.tap(5, 5);
     await expect(panel).toHaveCount(0);
 });
 
@@ -63,12 +69,16 @@ test('painel dentro de um diálogo: escolher fecha só o painel', async ({ page 
     await expect(page.locator('#cidade-modal')).toHaveValue('Goiânia');
 });
 
-test('seletor de data abre como painel que cabe em 320px e o título leva a outro ano', async ({ page }) => {
+test('seletor de data abre como cartão com título que cabe em 320px e o título leva a outro ano', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 640 });
     await page.goto(`${base}/data.html`);
     await page.locator('#inicio-abrir').tap();
     const picker = page.locator('.am-datepicker.am-panel:popover-open');
-    await expectDocked(page, '.am-datepicker.am-panel:popover-open');
+    await expectCard(page, '.am-datepicker.am-panel:popover-open');
+    await expect(picker.locator('.am-panel-header strong')).not.toBeEmpty();
+    await picker.getByRole('button', { name: 'Close' }).tap();
+    await expect(picker).toHaveCount(0);
+    await page.locator('#inicio-abrir').tap();
     expect(await picker.locator('.am-calendar-grid').first().evaluate(table => table.getBoundingClientRect().right <= innerWidth)).toBe(true);
 
     await picker.locator('button.am-calendar-title').first().tap();
@@ -100,10 +110,11 @@ test('teclado simulado: o diálogo termina acima dele', async ({ page }) => {
     await expect.poll(async () => (await bottomOf(page, '#dialog-a')).bottom).toBeLessThanOrEqual((page.viewportSize()?.height ?? 0) - 300);
 });
 
-test('menu vira painel e a tabela em cartões ordena pelo controle', async ({ page }) => {
+test('menu abre junto do botão e a tabela em cartões ordena pelo controle', async ({ page }) => {
     await page.goto(`${base}/pagina.html`);
     await page.locator('#menu-botao').tap();
-    await expect.poll(async () => (await bottomOf(page, '#menu')).bottom).toBe(page.viewportSize()?.height);
+    await expect(page.locator('#menu')).toBeVisible();
+    expect((await bottomOf(page, '#menu')).right - (await bottomOf(page, '#menu')).left).toBeLessThan(page.viewportSize()!.width);
 
     await page.goto(`${base}/tabela.html`);
     const trigger = page.locator('.am-table-sortbar-button').first();
@@ -132,3 +143,77 @@ test('arrastar a grade para o lado troca o mês', async ({ page, context, browse
     await expect(day).not.toHaveAttribute('data-am-date', before!);
 });
 
+
+test('gaveta: o X some da vista, arrastar para o lado fecha e um arrasto curto não segue o link', async ({ page, context, browserName }) => {
+    await page.goto(`${base}/pagina.html`);
+    await page.locator('[data-open="gaveta"]').tap();
+    const drawer = page.locator('#gaveta');
+    const close = drawer.getByRole('button', { name: 'Fechar' });
+    await expect(close).toHaveCount(1);
+    expect(await close.evaluate(element => element.getBoundingClientRect().width)).toBeLessThanOrEqual(1);
+
+    test.skip(browserName !== 'chromium', 'toque real só pelo CDP');
+    const link = drawer.getByRole('link', { name: 'Plantas' });
+    await expect.poll(() => drawer.evaluate(element => Math.round(element.getBoundingClientRect().left))).toBe(0);
+    const box = (await link.boundingBox())!;
+    const cdp = await context.newCDPSession(page);
+    const swipe = async (distance: number) => {
+        const point = (x: number) => [{ x, y: box.y + box.height / 2 }];
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: point(box.x + 150) });
+        for (let step = 1; step <= 6; step++) {
+            await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: point(box.x + 150 - step * distance / 6) });
+        }
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    };
+    await swipe(48);
+    await expect(drawer).toBeVisible();
+    expect(new URL(page.url()).hash).toBe('');
+    await swipe(140);
+    await expect(drawer).toBeHidden();
+    expect(new URL(page.url()).hash).toBe('');
+});
+
+test('fechar o cartão não desmonta o layout durante a saída, nem com o teclado aberto', async ({ page }) => {
+    await page.addInitScript(() => {
+        Object.defineProperty(window, 'visualViewport', { value: Object.assign(new EventTarget(), { height: innerHeight, offsetTop: 0, scale: 1 }) });
+    });
+    await page.goto(`${base}/combobox.html`);
+    for (const [field, keyboard] of [['#cidade', 300], ['#conta', 0]] as const) {
+        await page.locator(field).tap();
+        await page.evaluate(hidden => {
+            const view = window.visualViewport as unknown as { height: number } & EventTarget;
+            view.height = innerHeight - hidden;
+            view.dispatchEvent(new Event('resize'));
+        }, keyboard);
+        const frames = await page.locator('.am-combobox-popup.am-panel:popover-open').evaluate(popup => new Promise<string[]>(done => {
+            const header = popup.querySelector<HTMLElement>('.am-panel-header')!;
+            const read = () => `${(popup as HTMLElement).offsetHeight} ${header.offsetWidth}`;
+            // Only after the entry ends: the card enters scaled.
+            void Promise.all(popup.getAnimations().map(animation => animation.finished)).then(() => {
+                const seen = [read()];
+                popup.querySelector<HTMLElement>('.am-panel-close')!.click();
+                const tick = () => {
+                    // WebKit hides at once, with no exit to look at.
+                    if (getComputedStyle(popup).display !== 'none') {
+                        seen.push(read());
+                        requestAnimationFrame(tick);
+                    } else {
+                        done(seen);
+                    }
+                };
+                tick();
+            });
+        }));
+        expect([...new Set(frames)]).toHaveLength(1);
+    }
+});
+
+test('cartão com lista longa vai até a tela e só a lista rola', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 320 });
+    await page.goto(`${base}/combobox.html`);
+    await page.locator('#cidade').tap();
+    await expect.poll(() => page.locator('.am-combobox-popup.am-panel:popover-open').evaluate(popup => {
+        const list = popup.querySelector('[role="listbox"]')!;
+        return [(popup as HTMLElement).offsetHeight, popup.scrollHeight <= popup.clientHeight, list.scrollHeight > list.clientHeight];
+    })).toEqual([304, true, true]);
+});

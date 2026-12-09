@@ -1,5 +1,7 @@
 # ng-bs-toast-service
 
+> **Maintenance mode:** only bug and security fixes. New projects: [`@alvaromarinho/ui-core`](https://www.npmjs.com/package/@alvaromarinho/ui-core).
+
 [![npm version](https://badge.fury.io/js/ng-bs-toast-service.svg)](https://www.npmjs.com/package/ng-bs-toast-service)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 

@@ -38,7 +38,14 @@ createTable(element, {
     'tb-cartao': `<div class="am-table-wrap am-table-cards">   <!-- o contêiner é obrigatório -->
     <table class="table"></table>
 </div>
-<!-- abaixo de 36rem de largura do contêiner cada linha vira um cartão -->`,
+<!-- abaixo de 36rem de largura do contêiner cada linha vira um cartão -->
+
+createTable(table, {
+    columns,
+    sortControl: true,                 // botão de ordenar no lugar do cabeçalho
+    labels: { sortBy: 'Ordenar por' },
+    onSort: sort => load(sort),
+});`,
 
     'tb-pior': `table.update({ rows: [] });                            // vazio
 table.update({ rows: [one] });                         // uma linha

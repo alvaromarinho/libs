@@ -146,6 +146,34 @@
     </div>
 </demo-card>
 
+<!-- Toque e lista curta -->
+<demo-card cardId="cb-toque" heading="Toque e lista curta" [code]="snippets['cb-toque']">
+    <p class="small text-body-secondary">No toque a lista abre num cartão no centro, com o <code>&lt;label&gt;</code> do campo como título e um X (<code>labels.close</code>); a altura acompanha a lista até a tela, e o teclado só sobe ao tocar na busca. No computador continua o popover.</p>
+    <div class="row g-3">
+        <div class="col-12 col-md-4">
+            <label class="form-label" for="cb-fixed">Repetição</label>
+            <div class="am-combobox">
+                <input id="cb-fixed" aria-describedby="cb-fixed-hint">
+            </div>
+            <div class="form-text" id="cb-fixed-hint"><code>searchable: false</code>: lista curta e fixa, sem busca; digitar uma letra pula para o item.</div>
+        </div>
+        <div class="col-12 col-md-4">
+            <label class="form-label" for="cb-color">Conta</label>
+            <div class="am-combobox">
+                <input id="cb-color" aria-describedby="cb-color-hint">
+            </div>
+            <div class="form-text" id="cb-color-hint"><code>renderSelected</code>: o escolhido aparece com o ponto de cor no campo.</div>
+        </div>
+        <div class="col-12 col-md-4">
+            <label class="form-label" for="cb-popover">Sempre popover</label>
+            <div class="am-combobox">
+                <input id="cb-popover" aria-describedby="cb-popover-hint">
+            </div>
+            <div class="form-text" id="cb-popover-hint"><code>panel: false</code>: sem cartão no toque, para comparar.</div>
+        </div>
+    </div>
+</demo-card>
+
 <!-- Formulário nativo -->
 <demo-card cardId="cb-formulario" heading="Formulário nativo" [code]="snippets['cb-formulario']">
     <p class="small text-body-secondary">Com <code>name</code>, o combobox cria um <code>input</code> escondido por valor, e o <code>FormData</code> enxerga tudo. O reset do formulário devolve os valores iniciais. Enter com a lista aberta escolhe e não envia.</p>
@@ -251,6 +279,7 @@
                 <tr><td><kbd>Enter</kbd></td><td>Escolhe a opção ativa sem enviar o formulário; com a lista fechada, envia normalmente.</td></tr>
                 <tr><td><kbd>Esc</kbd></td><td>Fecha só a lista, não o dialog em volta.</td></tr>
                 <tr><td><kbd>Tab</kbd></td><td>Fecha a lista e segue o foco.</td></tr>
+                <tr><td>Letra</td><td>Com <code>searchable: false</code>, vai para o próximo item que começa com ela.</td></tr>
                 <tr><td><kbd>Backspace</kbd></td><td>Em escolha múltipla e campo vazio, tira o último chip.</td></tr>
             </tbody>
         </table>
@@ -275,7 +304,10 @@
                 <tr><td><code>create</code></td><td>—</td><td>Oferece o termo digitado; aceita promessa.</td></tr>
                 <tr><td><code>name</code></td><td>—</td><td>Um <code>input</code> escondido por valor, para formulário nativo.</td></tr>
                 <tr><td><code>values</code>, <code>selected</code></td><td>—</td><td>Escolha inicial por valor ou por item.</td></tr>
-                <tr><td><code>labels</code></td><td>inglês</td><td>Textos da interface.</td></tr>
+                <tr><td><code>labels</code></td><td>inglês</td><td>Textos da interface; <code>close</code> e <code>search</code> valem no cartão do toque.</td></tr>
+                <tr><td><code>searchable</code></td><td>true</td><td><code>false</code> tira a busca, para lista curta e fixa.</td></tr>
+                <tr><td><code>renderSelected</code></td><td>o rótulo</td><td>Conteúdo do item escolhido, no campo ou no chip.</td></tr>
+                <tr><td><code>panel</code></td><td>true</td><td>Cartão no toque; <code>false</code> mantém o popover.</td></tr>
                 <tr><td><code>onChange</code>, <code>onOpenChange</code></td><td>—</td><td>Avisos de escolha e de abrir ou fechar.</td></tr>
                 <tr><td><code>update</code>, <code>selected()</code>, <code>values()</code>, <code>open()</code>, <code>close()</code>, <code>destroy()</code></td><td></td><td>Métodos do retorno.</td></tr>
             </tbody>

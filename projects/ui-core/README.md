@@ -5,7 +5,7 @@ Framework-free helpers on top of native HTML (`<dialog>`, popover, `<details>`),
 | Entry | What it gives |
 |---|---|
 | `@alvaromarinho/ui-core/toast` | `toast.send`, `dismiss`, `dismissAll`, `configureToast`, `toastDuration` |
-| `@alvaromarinho/ui-core/dialog` | `lightDismiss`, `lockScroll` |
+| `@alvaromarinho/ui-core/dialog` | `lightDismiss`, `lockScroll`, `followViewport`, `swipeToClose` |
 | `@alvaromarinho/ui-core/table` | `createTable` |
 | `@alvaromarinho/ui-core/pagination` | `pages`, `pageCount`, `pageRange` |
 | `@alvaromarinho/ui-core/calendar-grid` | `createCalendarGrid` and date-string helpers |
@@ -59,12 +59,13 @@ const release = lockScroll(dialog); // on every open
 ```
 
 - `lightDismiss(dialog)`: closes when a press starts and ends outside the box (the backdrop). Fallback for `closedby="any"`. Fires `cancel` first (`requestClose()` where available), so `preventDefault()` there keeps it open. The listeners sit on the window: in an installed iOS app a tap on the backdrop only reaches the dialog's own listeners when something above it listens too. Returns the function that removes the listeners.
-- A dialog taller than the viewport scrolls as a whole (header and footer go with it); a fixed header or footer is a layout choice for the project, because a `<form method="dialog">` around the three parts would break a flex layout done here.
+- A dialog taller than the viewport keeps `.am-dialog-header` and `.am-dialog-footer` in place and scrolls only `.am-dialog-body`, also with a `<form method="dialog">` around the three parts. Without `.am-dialog-body` the whole dialog scrolls.
 - Chrome's close watcher closes a dialog on a second Esc with no interaction in between, without firing `cancel`: a guard against unsaved changes must also offer an explicit discard button.
 - `lockScroll(dialog)`: locks the page scroll until the dialog closes, keeping the scrollbar width. Nested dialogs share the lock. Calling it again for the same dialog returns the same release function; a `close` that arrives after a reopen in the same task is ignored. A dialog removed from the page while open fires no `close`: call the returned function on destroy.
 
 - `followViewport()`: while the phone keyboard is up, writes `--am-visible-height`, `--am-viewport-top` and `--am-keyboard-inset` on the root, and dialogs, sheets and panels stay above it. `lockScroll` already calls it. Returns the release function.
-- `swipeToClose(panel, handle, close)`: drag down on the handle (touch or pen) moves the panel and calls `close` past 80px. `.am-dialog-header` works as the handle of a `.am-sheet`.
+- `swipeToClose(panel, handle, close)`: dragging the handle (touch or pen) moves the panel and calls `close` past 80px. A sheet is dragged down by its handle (`.am-dialog-header` works); a `.am-drawer` is dragged towards its side, so pass the drawer as `panel` and `handle`. The handle gets `data-am-swipe-handle` while active, and on touch a sheet's handle shows a grabber bar.
+- `data-am-hide-on-swipe` on a close button inside an active handle hides it from sight on touch, also while focused (screen readers still reach it; a keyboard closes with Esc). Do not use it where a stray drag would lose typed data.
 
 ## Table
 
@@ -97,7 +98,7 @@ table.destroy();
 - Sorting: a sortable header is a `<button>` in the `th`; clicks cycle ascending, descending, none, set `aria-sort` on that `th` and call `onSort({ field, direction } | null)`. `update({ sort })` sets it from outside without rebuilding the header, so focus stays on the button.
 - `update({ rows?, loading?, sort? })`: rows are replaced; while `loading`, the table gets `aria-busy="true"` and the current rows fade (their nodes stay, so focus and input state survive). With no rows, one cell spanning all columns shows `labels.empty` or `labels.loading` (the loading label, marked `data-am-loading`, fades in after 300 ms so a fast response does not flash it). `labels.empty` can be a function that returns a node, to say why the list is empty and offer the action (create the first, clear the filter). New rows keep keyboard focus: the control with the same name in the same row and column gets it back, or the table itself when that row is gone.
 - Only its own `thead` and `tbody` are created (after `caption` and `colgroup`); a `tfoot` or another `tbody` of the project stays. `destroy()` removes them.
-- Card mode (opt-in): `.am-table-cards` on the `.am-table-wrap` turns each row into a card below 36rem of the **wrapper** width, with the column label before each value (from `data-label`, kept out of the accessible name). The wrapper is required: size containment does not apply to table boxes. The table, its header cells and cells stay in the accessibility tree (Chromium and WebKit). Sorting is not offered in card mode.
+- Card mode (opt-in): `.am-table-cards` on the `.am-table-wrap` turns each row into a card below 36rem of the **wrapper** width, with the column label before each value (from `data-label`, kept out of the accessible name). The wrapper is required: size containment does not apply to table boxes. The table, its header cells and cells stay in the accessibility tree (Chromium and WebKit). Without `sortControl`, sorting is not offered in card mode.
 
 - `sortControl: true` (default false): in card mode the header is hidden, so a "Sort by" button with a menu takes its place on narrow wrappers. Label: `labels.sortBy`.
 
@@ -249,7 +250,7 @@ picker.update({ min: '2026-11-01' });
 - `parseValue(text, mode, locale)` returns the value, `''` for empty text or `null`; `formatValue(value, mode, locale)` gives the text for the field.
 
 - `format(value)`: text of the chosen value on the button and in its accessible name (a billing cycle, a short month). `update({})` calls it again.
-- On touch it opens as a bottom panel that closes by dragging its top. `panel: false` keeps the popover.
+- On touch it opens as a centered card, titled by the field's `<label>`, with a close button (`labels.close`). `panel: false` keeps the popover.
 
 ## Input mask
 
@@ -327,11 +328,11 @@ const users = createCombobox(document.querySelector('#users'), {
 - `create(term)` offers the typed term when no option has the same label (ignoring case and accents); a pending creation ignores a second Enter.
 - `selected` (items) or `values` (strings) choose; values not in the list wait for `update({ items })` (the list may arrive later) and are already sent in the hidden inputs (not while the input is disabled). `update` with the same values is silent; `onChange(items, values)` runs on each choice, on a form reset (back to the first choice) and when `update` had to drop a value (more than one in single choice). `onOpenChange(open)` follows the list.
 - The input gets `enterkeyhint="done"` unless it has one. An option without `render` shows its label in `<span class="am-combobox-label" data-am-label="…">`: a hidden bold copy reserves the width, so choosing it does not rewrap the line. With a coarse pointer the input text is 16 px or more (iOS zooms in below that).
-- Labels default to English: `labels: { empty, loading, error, createError, minLength(n), create(term), clear, remove(label) }`. A failed `create` shows `labels.createError` until the next search.
+- Labels default to English: `labels: { empty, loading, error, createError, minLength(n), create(term), clear, remove(label), close, search }`. A failed `create` shows `labels.createError` until the next search.
 - Validation is the project's: `required` on the input works in single choice (the text is the chosen label), not with `multiple` (the input stays empty next to the chips); check `values().length`.
 - In a framework, bind through `onChange` and `update`, not the input's text.
 
-- On touch the list opens as a bottom panel with its own header and search. The field gets `inputmode="none"` and the list takes the focus, so the keyboard only rises when the search is tapped. `panel: false` keeps the popover. Labels: `close`, `search`.
+- On touch the list opens as a card titled by the field's `<label>`, centered, as tall as the list up to the visible screen. The field gets `inputmode="none"` and the list takes the focus, so the keyboard only rises when the search is tapped. `panel: false` keeps the popover. `labels.close` names the close button and `labels.search` the search field.
 - `searchable: false`: for a short fixed list. The field takes no text (it is not `readonly`, so `required` still works), there is no search, and typing a letter jumps to the next item that starts with it.
 - `renderSelected(item)`: content of the chosen item (a color dot, a second line), drawn over the field in single choice and inside the chip in `multiple`.
 
@@ -357,9 +358,10 @@ const users = createCombobox(document.querySelector('#users'), {
 
 Drawer next to a fixed column on wider screens: render the content twice (a `<nav>` column shown from the breakpoint and the `.am-drawer` for small screens; in Angular, one `ng-template` used in both). A closed `<dialog>` shown as a column keeps the `dialog` role in the accessibility tree, so the library does not offer that.
 
-Selectors weigh one class (the component's); states and children sit in `:where()`. They beat the element rules of a CSS reset (Bootstrap's reboot) and lose to any project rule with a class loaded later. Tokens (all optional): `--am-bg`, `--am-bg-raised` (dialog, menu, toast and list: a lighter surface in dark mode), `--am-fg`, `--am-border-color`, `--am-border-width`, `--am-radius`, `--am-radius-lg`, `--am-shadow`, `--am-shadow-lg`, `--am-space`, `--am-dialog-width`, `--am-drawer-width`, `--am-menu-gap`, `--am-toast-width`, `--am-toast-z`, `--am-toast-progress`, `--am-toast-bg`, `--am-toast-fg`, `--am-toast-border`, `--am-toast-icon-color`, `--am-primary`, `--am-success`, `--am-danger`, `--am-warning`, `--am-info`, `--am-primary-fg`, `--am-muted`, `--am-hover`, `--am-active` (pressed, on touch), `--am-focus`, `--am-field-padding`, `--am-field-border-color`, `--am-disabled-bg`.
+Card on touch (combobox list and date picker): `--am-panel-width` sets its width (default `22rem`, never wider than the screen). Set it on `:root` or on an ancestor of the field.
 
-- On `pointer: coarse`, `.am-menu` also opens as a bottom panel.
+Selectors weigh one class (the component's); states and children sit in `:where()`. They beat the element rules of a CSS reset (Bootstrap's reboot) and lose to any project rule with a class loaded later. Tokens (all optional): `--am-bg`, `--am-bg-raised` (dialog, menu, toast and list: a lighter surface in dark mode), `--am-fg`, `--am-border-color`, `--am-border-width`, `--am-radius`, `--am-radius-lg`, `--am-shadow`, `--am-shadow-lg`, `--am-space`, `--am-dialog-width`, `--am-drawer-width`, `--am-panel-width`, `--am-menu-gap`, `--am-toast-width`, `--am-toast-z`, `--am-toast-progress`, `--am-toast-bg`, `--am-toast-fg`, `--am-toast-border`, `--am-toast-icon-color`, `--am-primary`, `--am-success`, `--am-danger`, `--am-warning`, `--am-info`, `--am-primary-fg`, `--am-muted`, `--am-hover`, `--am-active` (pressed, on touch), `--am-focus`, `--am-field-padding`, `--am-field-border-color`, `--am-disabled-bg`.
+
 
 ## Credits
 

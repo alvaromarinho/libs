@@ -1,5 +1,5 @@
 import { Component, DestroyRef, ElementRef, afterNextRender, inject, signal } from '@angular/core';
-import { lightDismiss, lockScroll } from '@alvaromarinho/ui-core/dialog';
+import { lightDismiss, lockScroll, swipeToClose } from '@alvaromarinho/ui-core/dialog';
 import { toast } from '@alvaromarinho/ui-core/toast';
 import { PageHeaderComponent } from '../../shared/page-header/page-header.component';
 import { DemoCardComponent } from '../shared/demo-card.component';
@@ -46,6 +46,15 @@ export class DialogExampleComponent {
         afterNextRender(() => {
             this.host.nativeElement.querySelectorAll<HTMLDialogElement>('dialog:not([data-no-dismiss])').forEach(dialog => {
                 this.cleanups.push(lightDismiss(dialog));
+            });
+            this.host.nativeElement.querySelectorAll<HTMLDialogElement>('dialog.am-sheet:not([data-am-side])').forEach(sheet => {
+                const handle = sheet.querySelector<HTMLElement>('.am-dialog-header');
+                if (handle) {
+                    this.cleanups.push(swipeToClose(sheet, handle, () => sheet.close()));
+                }
+            });
+            this.host.nativeElement.querySelectorAll<HTMLDialogElement>('dialog.am-drawer').forEach(drawer => {
+                this.cleanups.push(swipeToClose(drawer, drawer, () => drawer.close()));
             });
         });
         inject(DestroyRef).onDestroy(() => {

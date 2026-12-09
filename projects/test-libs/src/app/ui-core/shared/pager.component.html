@@ -6,7 +6,7 @@
             </button>
         </li>
         @for (item of items(); track $index) {
-            <li class="page-item">
+            <li class="page-item am-pagination-page">
                 @if (item === '…') {
                     <span class="page-link">…</span>
                 } @else {
@@ -14,6 +14,9 @@
                 }
             </li>
         }
+        <li class="page-item am-pagination-status">
+            <span class="page-link">{{ current() }} de {{ last() }}</span>
+        </li>
         <li class="page-item">
             <button type="button" class="page-link" aria-label="Próxima página" [disabled]="current() === last()" (click)="go.emit(current() + 1)">
                 <i class="bi bi-chevron-right" aria-hidden="true"></i>
