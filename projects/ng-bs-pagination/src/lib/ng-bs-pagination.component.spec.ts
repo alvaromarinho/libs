@@ -297,6 +297,11 @@ describe('NgBsPaginationComponent', () => {
             expect(infoText()).toBe('Mostrando 1–1 de 3');
         });
 
+        it('names the nav "Paginação" by default', async () => {
+            await set(() => host.total.set(124));
+            expect(el().querySelector('nav')!.getAttribute('aria-label')).toBe('Paginação');
+        });
+
         it('marks the disabled edge buttons with aria-disabled', async () => {
             await set(() => host.current.set(1));
             const buttons = el().querySelectorAll<HTMLButtonElement>('.page-item.disabled .page-link');

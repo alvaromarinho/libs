@@ -1,5 +1,5 @@
 <button #trigger type="button" class="trigger" aria-haspopup="dialog" [attr.aria-expanded]="showPicker()"
-    [disabled]="disabled()" (click)="toggle()">
+    [disabled]="disabled()" [attr.aria-label]="displayLabel() ? null : 'Selecionar mês'" (click)="toggle()">
     {{ displayLabel() }}
 </button>
 

@@ -1144,6 +1144,15 @@
    Week or day grid (createWeekGrid): .am-week on the container
    ===================================================================== */
 
+.am-week :where(.am-week-corner-label) {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
 .am-week {
     --am-slot-height: 2rem;
     --am-week-gutter: 4rem;

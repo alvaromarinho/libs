@@ -217,3 +217,54 @@ test('cartão com lista longa vai até a tela e só a lista rola', async ({ page
         return [(popup as HTMLElement).offsetHeight, popup.scrollHeight <= popup.clientHeight, list.scrollHeight > list.clientHeight];
     })).toEqual([304, true, true]);
 });
+
+test('panel: false mantém o popover no toque, no combobox e no seletor de data', async ({ page }) => {
+    await page.goto(`${base}/combobox.html`);
+    await page.evaluate(async path => {
+        const { createCombobox } = await import(`${path}/combobox.js`);
+        const { createDatePicker } = await import(`${path}/date-picker.js`);
+        document.querySelector('main')!.insertAdjacentHTML('afterbegin', '<div class="am-combobox"><input id="solto" aria-label="Solto"></div><button type="button" id="data-solta">Data</button>');
+        createCombobox(document.querySelector('#solto'), { items: ['Um', 'Dois'], panel: false });
+        createDatePicker({ button: document.querySelector('#data-solta'), panel: false });
+    }, '/projects/ui-core/dist');
+
+    await page.locator('#solto').tap();
+    await expect(page.locator('.am-combobox-popup:popover-open')).toBeVisible();
+    await expect(page.locator('.am-panel:popover-open')).toHaveCount(0);
+    await page.keyboard.press('Escape');
+
+    await page.locator('#data-solta').tap();
+    await expect(page.locator('.am-datepicker:popover-open')).toBeVisible();
+    await expect(page.locator('.am-panel:popover-open')).toHaveCount(0);
+});
+
+test('sem label, o cartão usa o aria-label como título; o seletor traduz o fechar', async ({ page }) => {
+    await page.goto(`${base}/combobox.html`);
+    await page.evaluate(async path => {
+        const { createCombobox } = await import(`${path}/combobox.js`);
+        const { createDatePicker } = await import(`${path}/date-picker.js`);
+        document.querySelector('main')!.insertAdjacentHTML('afterbegin', '<div class="am-combobox"><input id="solto" aria-label="Fornecedor"></div><button type="button" id="data-solta">Data</button>');
+        createCombobox(document.querySelector('#solto'), { items: ['Um', 'Dois'] });
+        createDatePicker({ button: document.querySelector('#data-solta'), labels: { open: 'Vencimento', close: 'Fechar' } });
+    }, '/projects/ui-core/dist');
+
+    const panel = page.locator('.am-panel:popover-open');
+    await page.locator('#solto').tap();
+    await expect(panel.locator('.am-panel-header strong')).toHaveText('Fornecedor');
+    await page.touchscreen.tap(5, 5);
+    await expect(panel).toHaveCount(0);
+
+    await page.locator('#data-solta').tap();
+    await expect(panel.locator('.am-panel-header strong')).toHaveText('Vencimento');
+    await panel.getByRole('button', { name: 'Fechar' }).tap();
+    await expect(panel).toHaveCount(0);
+});
+
+test('--am-panel-width muda a largura do cartão', async ({ page }) => {
+    await page.setViewportSize({ width: 700, height: 800 });
+    await page.goto(`${base}/combobox.html`);
+    await page.evaluate(() => document.documentElement.style.setProperty('--am-panel-width', '18rem'));
+    await page.locator('#cidade').tap();
+    const panel = page.locator('.am-combobox-popup.am-panel:popover-open');
+    await expect.poll(() => panel.evaluate(element => Math.round(element.getBoundingClientRect().width))).toBe(288);
+});

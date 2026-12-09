@@ -122,6 +122,14 @@ describe('NgBsModalServiceComponent', () => {
             expect(modalEvents).toEqual(['show']);
         });
 
+        it('names each carousel indicator and marks the current one', async () => {
+            service.open({ header: 'Fotos' }, { carousel: { index: 0, images: [{ url: 'a.png', name: 'Sala' }, { url: 'b.png', name: 'Quarto' }] } });
+            await render();
+            const indicators = Array.from(el().querySelectorAll('.carousel-indicators button'));
+            expect(indicators.map(button => button.getAttribute('aria-label'))).toEqual(['Imagem 1 de 2: Sala', 'Imagem 2 de 2: Quarto']);
+            expect(indicators.map(button => button.getAttribute('aria-current'))).toEqual(['true', null]);
+        });
+
         it('names the close button in Portuguese', async () => {
             service.open({ header: 'Título', body: 'x' });
             await render();

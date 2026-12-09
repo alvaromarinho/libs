@@ -277,7 +277,7 @@ describe('NgGenerateTableComponent', () => {
 
         it('emits rowClick (mouse and keyboard) when rowClickable, and no cellClick', async () => {
             await set(() => host.rowClickable.set(true));
-            expect(rows()[1].getAttribute('role')).toBe('button');
+            expect(rows()[1].getAttribute('role')).toBe('row');
             expect(rows()[1].getAttribute('tabindex')).toBe('0');
 
             rows()[1].querySelector<HTMLElement>('td')!.click();
@@ -285,6 +285,10 @@ describe('NgGenerateTableComponent', () => {
 
             expect(host.rowClicks.map(r => r.name)).toEqual(['Bia', 'Ana']);
             expect(host.cellClicks).toEqual([]);
+        });
+
+        it('lets the keyboard reach the scrolling wrapper', () => {
+            expect(rows()[0].closest('.nggt-table-wrapper')!.getAttribute('tabindex')).toBe('0');
         });
 
         it('calls the column click handler of a template column', async () => {

@@ -38,7 +38,8 @@
                                             <div class="carousel-indicators">
                                                 @for (img of carousel.images; track img; let index = $index) {
                                                     <button type="button" [attr.data-bs-target]="'#carousel-' + carouselId" [attr.data-bs-slide-to]="index"
-                                                        [class.active]="index === currentImgIndex()"></button>
+                                                        [class.active]="index === currentImgIndex()" [attr.aria-current]="index === currentImgIndex() ? 'true' : null"
+                                                        [attr.aria-label]="'Imagem ' + (index + 1) + ' de ' + carousel.images.length + ': ' + img.name"></button>
                                                 }
                                             </div>
                                             <div class="carousel-inner">

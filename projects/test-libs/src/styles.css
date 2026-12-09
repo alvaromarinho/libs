@@ -218,10 +218,6 @@ demo-card h2 { scroll-margin-block-start: calc(var(--topbar-h) + 1.5rem); }
 }
 
 /* Páginas nativas */
-.ui-entry code {
-    color: var(--bs-secondary-color);
-}
-
 .value-list {
     display: grid;
     grid-template-columns: fit-content(50%) minmax(0, 1fr);

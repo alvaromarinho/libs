@@ -78,10 +78,6 @@ export class DialogExampleComponent {
         this.lockInfo.set(`data-am-scroll-lock ${root.hasAttribute('data-am-scroll-lock') ? 'ativo' : 'inativo'}, barra de ${width}`);
     }
 
-    openUnlocked(dialog: HTMLDialogElement): void {
-        dialog.showModal();
-    }
-
     save(dialog: HTMLDialogElement): void {
         dialog.close();
         toast.send('Registro salvo', 'As alterações foram gravadas.', 'success');

@@ -12,7 +12,7 @@ import { SNIPPETS } from './week-grid.snippets';
 
 type WorstKind = 'empty' | 'loading' | 'slot' | 'start' | 'end' | 'breaks' | 'crowd' | 'reset';
 
-const LABELS = { previous: 'Anterior', next: 'Próximo', today: 'Hoje', allDay: 'Dia todo', loading: 'Carregando…' };
+const LABELS = { previous: 'Anterior', next: 'Próximo', today: 'Hoje', allDay: 'Dia todo', loading: 'Carregando…', time: 'Hora' };
 const WORST_NOTES: Partial<Record<WorstKind, string>> = {
     loading: 'A grade dá lugar ao aviso de carregamento, no fluxo da página.',
     slot: 'slotMinutes 17 não divide 1440: o componente usa 30 minutos e avisa no console. A grade fica igual à normal.',

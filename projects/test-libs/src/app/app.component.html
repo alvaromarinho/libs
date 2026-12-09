@@ -32,7 +32,7 @@
                 @for (group of groups; track group.name) {
                     <p class="sidebar-group">{{ group.name }}</p>
                     @for (item of group.items; track item.id) {
-                        <a class="sidebar-link" [routerLink]="item.versions[0].path" [attr.aria-current]="item.id === at.item.id ? 'page' : null">{{ item.label }}</a>
+                        <a class="sidebar-link" [routerLink]="item.versions[0].path" [attr.aria-current]="item.id === at.item.id ? 'true' : null">{{ item.label }}</a>
                     }
                 }
             </nav>

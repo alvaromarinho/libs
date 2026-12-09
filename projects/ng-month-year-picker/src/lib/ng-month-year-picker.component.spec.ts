@@ -97,6 +97,15 @@ describe('NgMonthYearPickerComponent', () => {
             expect(trigger().textContent!.trim()).toBe('Mai 2026');
         });
 
+        it('names the button when there is no value, and uses the text when there is one', async () => {
+            host.value.set('');
+            await fixture.whenStable();
+            expect(trigger().getAttribute('aria-label')).toBe('Selecionar mês');
+            host.value.set('2026-05');
+            await fixture.whenStable();
+            expect(trigger().hasAttribute('aria-label')).toBe(false);
+        });
+
         it('is empty when value is empty or invalid', async () => {
             expect(trigger().textContent!.trim()).toBe('');
             host.value.set('not-a-date');

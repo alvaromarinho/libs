@@ -1,6 +1,6 @@
 {
   "name": "ng-bs-pagination",
-  "version": "2.0.2",
+  "version": "2.0.3",
   "description": "Configurable pagination component for Angular and Bootstrap 5",
   "author": "Alvaro Marinho",
   "license": "MIT",

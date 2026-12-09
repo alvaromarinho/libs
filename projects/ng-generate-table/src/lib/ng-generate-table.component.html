@@ -73,7 +73,7 @@
         }
     </div>
 } @else {
-    <div class="nggt-table-wrapper" [class.nggt-table-loading]="loading()">
+    <div class="nggt-table-wrapper" tabindex="0" [class.nggt-table-loading]="loading()">
         <table class="nggt" [class]="tableClass() ?? ''" role="table">
             <!-- Loading overlay -->
             @if (loading()) {
@@ -147,7 +147,7 @@
                 @if (hasData()) {
                     @for (d of data(); track trackByData($index, d); let rowIndex = $index) {
                         <tr role="row" [class.nggt-row-clickable]="rowClickable()" [attr.tabindex]="rowClickable() ? 0 : null"
-                            [attr.role]="rowClickable() ? 'button' : 'row'" (click)="rowClickable() ? onRowClick(d, $event) : null"
+                            (click)="rowClickable() ? onRowClick(d, $event) : null"
                             (keydown.enter)="rowClickable() ? onRowClick(d, $event) : null"
                             (keydown.space)="rowClickable() ? onRowClick(d, $event) : null">
                             @for (column of columns(); track $index; let colIndex = $index) {

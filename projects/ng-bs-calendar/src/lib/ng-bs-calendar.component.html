@@ -27,14 +27,14 @@
                 <!-- MONTH CELL -->
                 @if (firstRow && firstCol) {
                   <div class="py-2">
-                    <div class="opacity-50 text-nowrap">{{ schedule().startWeek | date:'yyyy' }}</div>
+                    <div class="text-body-secondary text-nowrap">{{ schedule().startWeek | date:'yyyy' }}</div>
                     <div class="fs-5 fw-lighter lh-sm text-nowrap">{{ schedule().startWeek | date:'MMM' | uppercase }}</div>
                   </div>
                 }
                 <!-- HEADER ROW -->
                 @if (firstRow && !firstCol) {
                   <div class="py-2">
-                    <span class="opacity-50">{{ schedule().week[indexDay-1].label | date:'E' }}</span>
+                    <span class="text-body-secondary">{{ schedule().week[indexDay-1].label | date:'E' }}</span>
                     <div class="fs-4 fw-lighter lh-1">
                       {{ schedule().week[indexDay-1].label | date:'dd' }}
                       @if (today == schedule().week[indexDay-1].label) {
@@ -46,21 +46,21 @@
                 }
                 <!-- HOURS COLUMN -->
                 @if (!firstRow && indexHour != 1 && firstCol) {
-                  <div class="fs-7 opacity-50 p-1 text-nowrap">
+                  <div class="fs-7 text-body-secondary p-1 text-nowrap">
                     {{ hour }}
                   </div>
                 }
                 <!-- TASK DAY -->
                 @if (indexHour == 1 && firstCol) {
-                  <div class="fs-7 opacity-50 p-1">
+                  <div class="fs-7 text-body-secondary p-1">
                     Dia
                   </div>
                 }
                 @if (indexHour == 1 && !firstCol) {
                   <div class="d-flex flex-column px-1 pb-1 w-100">
                     @for (obj of schedule().week[indexDay-1].allDay; track obj; let index = $index; let count = $count) {
-                      <div class="badge pointer text-truncate border text-start mt-1 w-100" (click)="clickCell.emit(obj)"
-                        style="border-color:rgba(0,0,0, .25) !important;" [style.background-color]="obj.color + '80'"
+                      <div class="badge text-body pointer text-truncate border text-start mt-1 w-100" (click)="clickCell.emit(obj)"
+                        [style.border-color]="obj.color" [style.background-color]="obj.color + '40'"
                         data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-html="true" [attr.data-bs-title]="getTooltipHtml(obj)">
                         <span>{{ obj.title }}</span>
                       </div>
@@ -72,12 +72,12 @@
                     @if (schedule().week[indexDay-1].hours[hour!]) {
                       <div class="position-relative h-100">
                         @for (obj of schedule().week[indexDay-1].hours[hour!]; track obj; let index = $index; let count = $count) {
-                          <div class="position-absolute start-0 end-0 h-100 text-truncate text-start badge rounded-0 border-start border-end pointer"
-                            style="border-color:rgba(0,0,0, .25) !important;"
+                          <div class="position-absolute start-0 end-0 h-100 text-truncate text-start badge text-body rounded-0 border-start border-end pointer"
+                            [style.border-color]="obj.color"
                             [class.border-top]="obj._startNow" [class.rounded-top]="obj._startNow"
                             [class.border-bottom]="obj._endNow" [class.rounded-bottom]="obj._endNow"
                             (click)="clickCell.emit(obj)" data-bs-toggle="tooltip" data-bs-html="true" [attr.data-bs-title]="getTooltipHtml(obj)"
-                            [style.background-color]="obj.color + '80'" [style.z-index]="index"
+                            [style.background-color]="obj.color + '40'" [style.z-index]="index"
                             [style.width.%]="100 / (obj._size >= 5 ? 5 : obj._size)"
                             [style.margin-left.%]="100 / obj._size * getIndexPosition(obj, index)">
                             <span>{{ obj._startNow || hour == '00:00' ? obj.title : '' }}</span>

@@ -137,6 +137,7 @@ export class CalendarExampleComponent {
             });
 
             this.control = createCalendar<Visit>(this.controlRef().nativeElement, {
+                value: addDays(day, 1),
                 events: this.events(day),
                 locale: 'pt-BR',
                 labels: AGENDA_LABELS,
@@ -152,6 +153,7 @@ export class CalendarExampleComponent {
             this.syncControl();
 
             this.worst = createCalendar<Visit>(this.worstRef().nativeElement, {
+                value: addDays(day, 2),
                 events: this.worstEvents(day),
                 locale: 'pt-BR',
                 labels: AGENDA_LABELS,
@@ -161,6 +163,7 @@ export class CalendarExampleComponent {
             });
 
             this.narrow = createCalendar<Visit>(this.narrowRef().nativeElement, {
+                value: addDays(day, 3),
                 events: this.events(day),
                 locale: 'pt-BR',
                 labels: AGENDA_LABELS,

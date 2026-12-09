@@ -32,6 +32,7 @@ function mergeFirstLast(value: PaginationFirstLast | undefined): Required<Pagina
 })
 export class NgBsPaginationComponent {
 
+    readonly ariaLabel = input('Paginação');
     readonly total = input(0);
     readonly current = input(1);
     readonly itemPerPage = input(10);

@@ -1,7 +1,7 @@
 import { Component, computed, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { CopyLineComponent } from '../shared/copy-line.component';
-import { CATALOG, GROUPS, Group, LEGACY } from '../navigation';
+import { CopyLineComponent } from '@demo/shared/copy-line.component';
+import { CATALOG, GROUPS, Group, LEGACY } from '@demo/navigation';
 
 const plain = (text: string) => text.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
 
@@ -36,5 +36,9 @@ export class HomeComponent {
         npm: 'npm i @alvaromarinho/ui-bootstrap',
         css: "@import 'bootstrap/dist/css/bootstrap.css';\n@import '@alvaromarinho/ui-core/ui-core.css';\n@import '@alvaromarinho/ui-bootstrap/ui-bootstrap.css';",
     };
+
+    search(event: Event): void {
+        this.query.set((event.target as HTMLInputElement).value);
+    }
 
 }

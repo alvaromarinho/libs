@@ -55,6 +55,13 @@ describe('NgBsCalendarComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('draws an event with body text on a light tint of its color', async () => {
+    await create([makeEvent({ title: 'Reunião', color: '#ffc107', start: `${SUNDAY} 09:00`, end: `${SUNDAY} 10:00` })]);
+    const badge = fixture.nativeElement.querySelector('.badge') as HTMLElement;
+    expect(badge.classList).toContain('text-body');
+    expect(badge.style.backgroundColor).toBe('rgba(255, 193, 7, 0.25)');
+  });
+
   it('treats null data (async pipe before it resolves) as empty', async () => {
     fixture = TestBed.createComponent(NgBsCalendarComponent);
     component = fixture.componentInstance;

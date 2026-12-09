@@ -18,6 +18,8 @@ Configurable pagination component for Angular and Bootstrap 5.
 - ⚡ **Signals and zoneless** - Signal inputs, works with or without zone.js (Angular 18+)
 - 🔧 **NgModule compatible** (backward compatible)
 
+`ariaLabel` (default `Paginação`) names the `<nav>`; give each one its own name when a page has more than one.
+
 ## 🔧 Compatibility
 
 | ng-bs-pagination | Angular       | Bootstrap | Standalone |

@@ -214,6 +214,11 @@ describe('swipeToClose', () => {
         expect(closed).toBe(1);
         move(link, 120, 0);
         expect(closed).toBe(2);
+        panel.style.direction = 'rtl';
+        move(link, 120, 0);
+        expect(closed).toBe(2);
+        move(link, -120, 0);
+        expect(closed).toBe(3);
         stop();
         panel.remove();
     });

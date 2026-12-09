@@ -17,6 +17,8 @@ export interface WeekGridLabels {
     today: string;
     allDay: string;
     loading: string;
+    /** Accessible name of the corner above the hours. */
+    time: string;
 }
 
 export interface WeekGridRange {
@@ -91,6 +93,7 @@ const DEFAULT_LABELS: WeekGridLabels = {
     today: 'Today',
     allDay: 'All day',
     loading: 'Loading…',
+    time: 'Time',
 };
 
 const DEFAULT_SLOT = 30;
@@ -466,7 +469,12 @@ export function createWeekGrid<T extends CalendarEvent>(container: HTMLElement, 
         grid.style.setProperty('--am-week-days', String(days.length));
 
         const head = row('am-week-head');
-        head.append(cell('columnheader', 'am-week-corner'));
+        const corner = cell('columnheader', 'am-week-corner');
+        const cornerName = document.createElement('span');
+        cornerName.className = 'am-week-corner-label';
+        cornerName.textContent = labels.time;
+        corner.append(cornerName);
+        head.append(corner);
         for (const day of days) {
             const header = cell('columnheader', 'am-week-day');
             header.setAttribute('aria-label', dayFormat.format(toUtcDate(day)));

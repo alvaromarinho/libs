@@ -189,7 +189,7 @@ const week = createWeekGrid<Visit>(document.querySelector('#agenda'), {
     startHour: '07:00', endHour: '13:00', slotMinutes: 30,
     breakHours: [{ start: '12:00', end: '13:00' }],
     header: legend,
-    labels: { previous: 'Semana anterior', next: 'Próxima semana', today: 'Hoje', allDay: 'Dia todo', loading: 'Carregando…' },
+    labels: { previous: 'Semana anterior', next: 'Próxima semana', today: 'Hoje', allDay: 'Dia todo', loading: 'Carregando…', time: 'Hora' },
     onRangeChange: ({ start, end }) => load(start, end),
     onEventClick: visit => openVisit(visit),    // the object given in events
     onSlotClick: ({ day, time }) => create(day, time),   // '2026-12-02', '09:30'

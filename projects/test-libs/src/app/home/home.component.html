@@ -13,7 +13,7 @@
     <div [hidden]="tab() !== 'catalog'">
     <div class="home-filters">
         <input type="search" class="form-control home-search" aria-label="Buscar componente" placeholder="Buscar componente ou lib" autocomplete="off"
-            [value]="query()" (input)="query.set($any($event.target).value)">
+            [value]="query()" (input)="search($event)">
         <div class="segmented" role="group" aria-label="Grupo">
             <button type="button" [attr.aria-pressed]="group() === null" (click)="group.set(null)">Todos</button>
             @for (name of groups; track name) {
@@ -21,7 +21,7 @@
             }
         </div>
     </div>
-    <p class="visually-hidden" role="status">{{ items().length }} componentes</p>
+    <p class="visually-hidden" role="status">{{ items().length }} {{ items().length === 1 ? 'componente' : 'componentes' }}</p>
 
     <ul class="catalog">
         @for (item of items(); track item.id) {
@@ -127,7 +127,11 @@
                         </tbody>
                     </table>
                 </div>
-                <p class="small text-body-secondary mt-2 mb-0">No <code>ng-bs-calendar</code>, a 1.0.0 usa luxon e a 1.4.1 usa dayjs.</p>
+                @for (old of legacy; track old.lib) {
+                    @if (old.note) {
+                        <p class="small text-body-secondary mt-2 mb-0"><code>{{ old.lib }}</code>: {{ old.note }}</p>
+                    }
+                }
             </div>
         </section>
     </div>

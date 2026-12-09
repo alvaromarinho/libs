@@ -51,7 +51,7 @@
     <p class="small text-body-secondary">Com <code>lockScroll</code>, a página não rola com o dialog aberto e a barra não faz o conteúdo pular: a largura dela vira <code>--am-scrollbar-width</code>. Dialogs empilhados dividem a mesma trava. Sem a chamada, o <code>showModal()</code> deixa a página rolar atrás.</p>
     <div class="d-flex flex-wrap gap-2">
         <button type="button" class="btn btn-outline-secondary" (click)="open(lock)">Abrir com trava</button>
-        <button type="button" class="btn btn-outline-secondary" (click)="openUnlocked(free)">Abrir sem trava</button>
+        <button type="button" class="btn btn-outline-secondary" (click)="free.showModal()">Abrir sem trava</button>
     </div>
 </demo-card>
 

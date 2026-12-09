@@ -13,7 +13,7 @@
     <p class="small text-body-secondary">Três layouts (<code>stacked</code>, <code>split</code>, <code>center</code>), cada um com a informação no início ou no fim.</p>
     @for (item of layouts; track item.label; let index = $index) {
         <p class="small fw-semibold mb-1" [class.mt-4]="index > 0">{{ item.label }}</p>
-        <ng-bs-pagination
+        <ng-bs-pagination [ariaLabel]="'Paginação 1.' + (index + 1)"
             [total]="124" [current]="layoutPages()[index]" [itemPerPage]="10"
             [layout]="{ type: item.type, infoPosition: item.end ? 'end' : 'start' }"
             (change)="setLayoutPage(index, $event)" (first)="setLayoutPage(index, $event)" (last)="setLayoutPage(index, $event)" />
@@ -25,7 +25,7 @@
     <p class="small text-body-secondary">Quantos números aparecem ao mesmo tempo; a janela acompanha a página atual e encosta nas pontas.</p>
     @for (size of windows; track size; let index = $index) {
         <p class="small fw-semibold mb-1" [class.mt-4]="index > 0"><code>maxPagesToShow</code> = {{ size }}</p>
-        <ng-bs-pagination
+        <ng-bs-pagination [ariaLabel]="'Paginação 2.' + (index + 1)"
             [total]="124" [current]="windowPages()[index]" [itemPerPage]="10" [maxPagesToShow]="size" [layout]="{ type: 'center', showInfo: false }"
             (change)="setWindowPage(index, $event)" (first)="setWindowPage(index, $event)" (last)="setWindowPage(index, $event)" />
     }
@@ -35,14 +35,14 @@
 <demo-card cardId="pg-botoes" heading="Botões e tamanhos" [code]="snippets['pg-botoes']">
     <p class="small text-body-secondary">Ícones ou texto nos botões de navegação e nas pontas; tamanhos <code>sm</code>, <code>md</code> e <code>lg</code>; pontas opcionais.</p>
     <p class="small fw-semibold mb-1">Ícones (padrão)</p>
-    <ng-bs-pagination [total]="124" [current]="buttons().icons" [layout]="{ type: 'center', showInfo: false }"
+    <ng-bs-pagination ariaLabel="Paginação 3" [total]="124" [current]="buttons().icons" [layout]="{ type: 'center', showInfo: false }"
         (change)="setButtons('icons', $event)" (first)="setButtons('icons', $event)" (last)="setButtons('icons', $event)" />
     <p class="small fw-semibold mb-1 mt-4">Pequeno, sem as pontas, navegação em texto</p>
-    <ng-bs-pagination [total]="124" [current]="buttons().small" size="sm" [layout]="{ type: 'center', showInfo: false }"
+    <ng-bs-pagination ariaLabel="Paginação 4" [total]="124" [current]="buttons().small" size="sm" [layout]="{ type: 'center', showInfo: false }"
         [firstLast]="{ show: false }" [prevNext]="{ mode: 'text', labels: { prev: 'Anterior', next: 'Próxima' } }"
         (change)="setButtons('small', $event)" />
     <p class="small fw-semibold mb-1 mt-4">Grande, pontas em texto</p>
-    <ng-bs-pagination [total]="124" [current]="buttons().large" size="lg" [layout]="{ type: 'center', showInfo: false }"
+    <ng-bs-pagination ariaLabel="Paginação 5" [total]="124" [current]="buttons().large" size="lg" [layout]="{ type: 'center', showInfo: false }"
         [firstLast]="{ mode: 'text', labels: { first: 'Início', last: 'Fim' } }"
         (change)="setButtons('large', $event)" (first)="setButtons('large', $event)" (last)="setButtons('large', $event)" />
 </demo-card>
@@ -51,14 +51,14 @@
 <demo-card cardId="pg-info" heading="Texto de informação" [code]="snippets['pg-info']">
     <p class="small text-body-secondary">Um <code>&lt;ng-template&gt;</code> dentro do componente troca o "Mostrando X–Y de Z". Ele recebe <code>start</code>, <code>end</code>, <code>total</code>, <code>current</code> e <code>totalPages</code>. <code>showInfo: false</code> tira o bloco.</p>
     <p class="small fw-semibold mb-1">Texto próprio</p>
-    <ng-bs-pagination [total]="124" [current]="info().template" [layout]="{ type: 'split' }"
+    <ng-bs-pagination ariaLabel="Paginação 6" [total]="124" [current]="info().template" [layout]="{ type: 'split' }"
         (change)="setInfo('template', $event)" (first)="setInfo('template', $event)" (last)="setInfo('template', $event)">
         <ng-template let-start="start" let-end="end" let-total="total" let-current="current" let-totalPages="totalPages">
             Registros <strong>{{ start }}</strong> a <strong>{{ end }}</strong> de <strong>{{ total }}</strong> (página {{ current }} de {{ totalPages }})
         </ng-template>
     </ng-bs-pagination>
     <p class="small fw-semibold mb-1 mt-4">Sem informação</p>
-    <ng-bs-pagination [total]="124" [current]="info().hidden" [layout]="{ type: 'split', showInfo: false }"
+    <ng-bs-pagination ariaLabel="Paginação 7" [total]="124" [current]="info().hidden" [layout]="{ type: 'split', showInfo: false }"
         (change)="setInfo('hidden', $event)" (first)="setInfo('hidden', $event)" (last)="setInfo('hidden', $event)" />
 </demo-card>
 
@@ -83,7 +83,7 @@
             <input id="pg-current" class="form-control" type="number" [value]="current()" (input)="setNumber('current', $event)">
         </div>
     </div>
-    <ng-bs-pagination
+    <ng-bs-pagination ariaLabel="Paginação 8"
         [total]="total()" [current]="current()" [itemPerPage]="perPage()" [maxPagesToShow]="maxPages()"
         (change)="receive('change', $event)" (first)="receive('first', $event)" (last)="receive('last', $event)" />
     <ol class="small mt-3 mb-0 ps-3" aria-live="polite">
@@ -104,7 +104,7 @@
         }
     </div>
     <p class="small mb-3" role="status">Entradas: <code>total={{ worst().total }}</code>, <code>itemPerPage={{ worst().perPage }}</code>, <code>current={{ worst().current }}</code></p>
-    <ng-bs-pagination
+    <ng-bs-pagination ariaLabel="Paginação 9"
         [total]="worst().total" [current]="worst().current" [itemPerPage]="worst().perPage" [layout]="{ type: 'split' }"
         (change)="setWorstPage($event)" (first)="setWorstPage($event)" (last)="setWorstPage($event)" />
     @if (worst().total === 0 || worst().total <= worst().perPage) {

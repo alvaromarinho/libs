@@ -184,6 +184,11 @@ describe('createWeekGrid', () => {
         host.remove();
     });
 
+    it('names the corner above the hours', () => {
+        create({ labels: { time: 'Hora' } });
+        expect(host.querySelector('.am-week-corner')!.textContent).toBe('Hora');
+    });
+
     it('draws the week with a column per day and a row per slot', () => {
         create();
         expect(host.querySelectorAll('.am-week-day')).toHaveLength(7);
