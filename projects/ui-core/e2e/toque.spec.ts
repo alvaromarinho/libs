@@ -21,11 +21,11 @@ test('combobox abre como cartão, sem focar a busca, e a escolha fecha', async (
     await expect(panel.locator('.am-panel-search')).not.toBeFocused();
     await expect(page.locator('#cidade')).toHaveAttribute('inputmode', 'none');
     await expectCard(page, '.am-combobox-popup.am-panel:popover-open');
-    // Centered, and so is the title.
+    // Centered, and the title is as far from the top as from the side.
     await expect.poll(() => panel.evaluate(element => {
         const card = element.getBoundingClientRect();
         const title = element.querySelector('strong')!.getBoundingClientRect();
-        return [Math.abs(card.top - (innerHeight - card.bottom)) <= 1, Math.abs((title.left + title.right) / 2 - (card.left + card.right) / 2) <= 1];
+        return [Math.abs(card.top - (innerHeight - card.bottom)) <= 1, Math.abs((title.top - card.top) - (title.left - card.left)) <= 1];
     })).toEqual([true, true]);
 
     await panel.locator('.am-panel-search').tap();
