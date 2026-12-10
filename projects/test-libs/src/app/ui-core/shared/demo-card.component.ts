@@ -1,10 +1,12 @@
 import { Component, ElementRef, afterRenderEffect, computed, inject, input, signal, viewChild } from '@angular/core';
 import { ShellService } from '@demo/shared/shell.service';
+import { CopyButtonComponent } from '@demo/shared/copy-button.component';
 import { highlightSnippet } from './prism';
 
 @Component({
     selector: 'demo-card',
     host: { class: 'd-block' },
+    imports: [CopyButtonComponent],
     templateUrl: './demo-card.component.html'
 })
 export class DemoCardComponent {
@@ -13,8 +15,6 @@ export class DemoCardComponent {
     heading = input.required<string>();
     code = input('');
     isOpen = signal(false);
-    copied = signal(false);
-    failed = signal(false);
 
     private shell = inject(ShellService);
     private source = viewChild<ElementRef<HTMLElement>>('source');
@@ -28,18 +28,6 @@ export class DemoCardComponent {
                 highlightSnippet(element, this.code());
             }
         });
-    }
-
-    async copy(): Promise<void> {
-        this.failed.set(false);
-        try {
-            await navigator.clipboard.writeText(this.code());
-            this.copied.set(true);
-        } catch (error) {
-            console.error('Falha ao copiar', error);
-            this.copied.set(false);
-            this.failed.set(true);
-        }
     }
 
 }

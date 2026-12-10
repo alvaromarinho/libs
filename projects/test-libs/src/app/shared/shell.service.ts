@@ -15,7 +15,7 @@ export class ShellService {
             filter(event => event instanceof NavigationEnd),
             map(event => event.urlAfterRedirects),
         ),
-        { initialValue: this.router.url },
+        { initialValue: location.pathname },
     );
 
     current = computed(() => locate(this.url()));
