@@ -610,7 +610,8 @@ export function createWeekGrid<T extends CalendarEvent>(container: HTMLElement, 
             const time = document.createElement('span');
             time.className = 'am-event-time';
             time.textContent = period(item.event);
-            button.append(time);
+            // The space keeps title and time apart in the text, so the accessible name contains what is visible.
+            button.append(' ', time);
         }
         return button;
     }

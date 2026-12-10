@@ -1,6 +1,6 @@
 {
   "name": "@alvaromarinho/ui-core",
-  "version": "0.2.7",
+  "version": "0.2.8",
   "description": "Framework-free UI pieces on top of native HTML: toast, dialog, table, pagination, calendar grid, calendar with events, date picker, input mask and combobox helpers, plus a neutral stylesheet",
   "author": "Alvaro Marinho",
   "license": "MIT",

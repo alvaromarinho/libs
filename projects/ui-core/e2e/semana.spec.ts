@@ -28,6 +28,15 @@ test.describe('grade de semana', () => {
         await expect(page.locator('.am-week-slot')).toHaveCount(12);
     });
 
+    test('o nome de cada evento contém o texto visível, para o controle por voz', async ({ page }) => {
+        const faltando = await page.locator('.am-week-event').evaluateAll(botoes => {
+            const letras = (texto: string) => texto.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+            return botoes.filter(b => !letras(b.getAttribute('aria-label')!).includes(letras(b.textContent!))).map(b => b.textContent);
+        });
+        expect(faltando).toEqual([]);
+        await expect(page.locator('.am-week-event .am-event-time').first()).toBeVisible();
+    });
+
     test('uma parada de Tab: Tab entra no horário ativo e setas movem sem sair da grade', async ({ page }) => {
         await celula(page, '2026-12-02', 420).focus();
         await page.keyboard.press('ArrowDown');
